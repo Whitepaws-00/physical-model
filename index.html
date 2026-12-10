@@ -332,7 +332,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
           <div class="intro-bar" id="introBar"></div>
           <div class="scene-tools">
             <span>画布显示</span>
-            <button class="tool-btn" id="btnInfo" aria-pressed="true" title="控制画布内的公式、定律与状态结论文字（快捷键 I）">公式定律 · 开</button>
+            <button class="tool-btn off" id="btnInfo" aria-pressed="false" title="控制画布内的公式、定律与状态结论文字（快捷键 I）">公式定律 · 关</button>
           </div>
           <div class="scene-wrap">
             <canvas id="scene"></canvas>
@@ -387,7 +387,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.3，构建于 2026-12-10 15:28">版本 <b>v1.3</b> · 2026-12-10</span>
+  <span class="ver" title="版本 v1.4，构建于 2026-12-10 15:53">版本 <b>v1.4</b> · 2026-12-10</span>
 </footer>
 
 <script>
@@ -403,7 +403,7 @@ const Lab = {
     accent:'#1d4ed8', ground:'#94a3b8', steel:'#64748b', wood:'#c98a4b',
     soft:'#e9f0ff', white:'#ffffff'
   },
-  showInfo: true,   /* 画布内公式 / 定律 / 状态结论提示总开关（按钮文案「公式定律」），对所有模型生效 */
+  showInfo: false,   /* 画布内公式 / 定律 / 状态结论提示总开关（按钮文案「公式定律」），默认关闭；需时按 I 或点按钮打开，对所有模型生效 */
   clamp: function(v,a,b){ return v<a?a:(v>b?b:v); },
   fmt: function(v,n){
     if(!isFinite(v)) return '--';
