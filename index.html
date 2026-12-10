@@ -159,7 +159,7 @@ input[type=range]{width:100%;height:22px;margin:0;accent-color:var(--accent);cur
 .status-line.done{color:#b45309;font-weight:700;}
 
 /* 场景 */
-.scene-wrap{position:relative;width:100%;aspect-ratio:900/500;min-height:330px;background:#fff;}
+.scene-wrap{position:relative;width:100%;aspect-ratio:900/600;min-height:360px;background:#fff;}
 #scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;}
 .scene-badge{
   position:absolute;left:14px;top:12px;background:rgba(255,255,255,.92);border:1px solid var(--line);
@@ -312,7 +312,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
           <div class="card-hd"><h3>演示控制</h3></div>
           <div class="card-bd">
             <div class="ctrl">
-              <button class="primary paused" id="btnPlay" title="开始演示（快捷键 空格）。点下后初始量与实时曲线即锁定，暂停时拖动物体只查看中间状态">开始</button>
+              <button class="primary paused" id="btnPlay" title="开始演示（快捷键 空格）。点下后初始量与实时曲线即锁定，暂停时拖动物体只查看中间状态；也可拖动画布内曲线上的回放圆圈回看任意时刻">开始</button>
               <button id="btnStep">单步 +0.1s</button>
               <button id="btnReset">重置</button>
             </div>
@@ -324,12 +324,12 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
               <button data-sp="2">2×</button>
             </div>
             <div class="status-line" id="statusLine">就绪 · 点「开始」开始</div>
-            <div class="ctrl-hint"><b>开始</b>前可拖动物体设定初始位置（初始的弹性势能、重力势能等随之确定）；点下<b>开始</b>后初始量与实时曲线即锁定，暂停时再拖动物体只是查看本次演示的中间状态，点<b>重置</b>才回到初始状态。</div>
+            <div class="ctrl-hint"><b>开始</b>前可拖动物体设定初始位置（初始的弹性势能、重力势能等随之确定）；点下<b>开始</b>后初始量与实时曲线即锁定，暂停时再拖动物体只是查看本次演示的中间状态，点<b>重置</b>才回到初始状态。<br>实时曲线已移到<b>模型画布内</b>（画布底部，左上角可切换速度 / 能量 / 位移等页签）：演示一段后暂停，曲线上会出现一个<b>回放圆圈</b>，拖动它可让模型中的物体回到圆圈所在时刻的状态。</div>
           </div>
         </div>
       </div>
 
-      <!-- 中：场景 + 与模型等宽的实时曲线 -->
+      <!-- 中：模型画布（实时曲线已并入画布底部） -->
       <div class="col-center">
         <div class="card">
           <div class="intro-bar" id="introBar"></div>
@@ -342,15 +342,6 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
             <div class="scene-badge" id="sceneBadge"></div>
           </div>
           <div class="formula-strip" id="formulaStrip"></div>
-        </div>
-        <div class="card chart-card">
-          <div class="card-hd"><h3>实时曲线</h3><span class="hint">横轴 0 ~ 演示最大秒数 + 1 s · 固定不滚动 · 与动画同步</span></div>
-          <div class="chart-topbar">
-            <div class="chart-tabs" id="chartTabs"></div>
-            <span class="vnow" id="chartVNow">v = 0.00 m/s</span>
-          </div>
-          <div class="chart-wrap"><canvas id="chart"></canvas></div>
-          <div class="chart-legend" id="chartLegend"></div>
         </div>
       </div>
 
@@ -390,7 +381,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.8，构建于 2026-12-10 18:15">版本 <b>v1.8</b> · 2026-12-10</span>
+  <span class="ver" title="版本 v1.9，构建于 2026-12-10 18:40">版本 <b>v1.9</b> · 2026-12-10</span>
 </footer>
 
 <script>
@@ -699,39 +690,23 @@ Lab.projectT = function(px,py,x1,y1,x2,y2){
   return Lab.clamp(((px-x1)*dx+(py-y1)*dy)/L2,0,1);
 };
 
-/* ---------------- 实时曲线 ---------------- */
+/* ---------------- 实时曲线：直接绘制在模型画布内 ---------------- */
 class TimeChart{
-  constructor(canvas, windowSec, opts){
-    this.c = canvas; this.g = canvas.getContext('2d');
-    this.win = windowSec||12; this.buf = []; this.max = 1200;
-    opts = opts||{}; this.zeroLabel = opts.zeroLabel||'';   /* 有值则该图始终标出 v = 0 */
-    this.tMax = opts.tMax||0;   /* >0 时横轴固定为 0 ~ tMax，不再滚动展开 */
-    this.yRange = null;         /* 非空时纵轴固定为该量程（{lo,hi}），不随播放进度缩放 */
+  constructor(){
+    this.buf=[]; this.max=1200;
+    this.zeroLabel='';   /* 有值则该图始终标出 v = 0 */
+    this.tMax=0;        /* >0 时横轴固定为 0 ~ tMax，不再滚动展开 */
+    this.yRange=null;   /* 非空时纵轴固定为该量程（{lo,hi}），不随播放进度缩放 */
   }
-  clear(){ this.buf.length = 0; }
+  clear(){ this.buf.length=0; }
   push(t, vals){ this.buf.push({t:t, v:vals}); if(this.buf.length>this.max) this.buf.shift(); }
-  resize(){
-    var dpr = window.devicePixelRatio||1;
-    var r = this.c.getBoundingClientRect();
-    this.c.width = Math.max(1,Math.round(r.width*dpr));
-    this.c.height = Math.max(1,Math.round(r.height*dpr));
-    this.w = r.width; this.h = r.height; this.dpr = dpr;
-  }
-  draw(series, tNow){
-    if(!this.w) this.resize();
-    var g=this.g, w=this.w, h=this.h, dpr=this.dpr;
-    g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
-    /* 宽图：留白与刻度密度按横向比例放宽 */
-    var padL=54, padR=16, padT=14, padB=28;
+  /* 在 scene 画布的指定矩形（CSS 像素）内绘制；返回几何信息，供回放圆圈定位与命中测试 */
+  drawIn(g,rect,series,tNow){
+    var x=rect.x,y=rect.y,w=rect.w,h=rect.h;
+    var padL=48,padR=14,padT=8,padB=20;
     var pw=w-padL-padR, ph=h-padT-padB;
-    if(pw<20||ph<20) return;
-    /* 横轴固定为「演示最大秒数 + 1 s」：不滚动、不拉伸，演示结束刚好画到右端 */
-    var t0=0, t1;
-    if(this.tMax>0) t1=this.tMax;
-    else{
-      var win=Math.min(this.win,Math.max(4,tNow));
-      t0=Math.max(0,tNow-win); t1=Math.max(win,tNow);
-    }
+    if(pw<30||ph<24) return null;
+    var t0=0, t1=this.tMax>0?this.tMax:Math.max(4,tNow);
     var pts=this.buf.filter(function(x){return x.t>=t0-0.001 && x.t<=t1+0.001;});
     var lo=0, hi=0;
     if(this.yRange && isFinite(this.yRange.lo) && isFinite(this.yRange.hi) && this.yRange.hi>=this.yRange.lo){
@@ -751,49 +726,51 @@ class TimeChart{
       if(hi<zp) hi=zp;
     }
     var span=hi-lo; hi+=span*0.10; if(lo<0) lo-=span*0.10; span=hi-lo;
+    var px0=x+padL, py0=y+padT;
     g.save();
-    g.fillStyle='#fbfdff'; Gfx.roundRect(g,padL,padT,pw,ph,6); g.fill();
-    g.strokeStyle='#e6edf7'; g.lineWidth=1;
+    g.fillStyle='#fbfdff'; Gfx.roundRect(g,x,y,w,h,8); g.fill();
+    g.strokeStyle='#dbe5f2'; g.lineWidth=1; Gfx.roundRect(g,x,y,w,h,8); g.stroke();
+    g.strokeStyle='#e6edf7';
     for(var k=0;k<=4;k++){
-      var yy=padT+ph*k/4;
-      g.beginPath(); g.moveTo(padL,yy); g.lineTo(padL+pw,yy); g.stroke();
+      var yy=py0+ph*k/4;
+      g.beginPath(); g.moveTo(px0,yy); g.lineTo(px0+pw,yy); g.stroke();
       var val=hi-(hi-lo)*k/4;
-      g.fillStyle='#7c8fab'; g.font='12px "Microsoft YaHei",sans-serif'; g.textAlign='right'; g.textBaseline='middle';
-      g.fillText((Math.abs(val)>=100?val.toFixed(0):val.toFixed(1)),padL-8,yy);
+      g.fillStyle='#7c8fab'; g.font='11.5px "Microsoft YaHei",sans-serif'; g.textAlign='right'; g.textBaseline='middle';
+      g.fillText((Math.abs(val)>=100?val.toFixed(0):val.toFixed(1)),px0-7,yy);
     }
     for(var k2=0;k2<=6;k2++){
-      var xx=padL+pw*k2/6;
-      g.beginPath(); g.moveTo(xx,padT); g.lineTo(xx,padT+ph); g.stroke();
-      g.fillStyle='#7c8fab'; g.font='12px "Microsoft YaHei",sans-serif';
+      var xx=px0+pw*k2/6;
+      g.beginPath(); g.moveTo(xx,py0); g.lineTo(xx,py0+ph); g.stroke();
+      g.fillStyle='#7c8fab'; g.font='11.5px "Microsoft YaHei",sans-serif';
       g.textAlign='center'; g.textBaseline='top';
-      g.fillText((t0+(t1-t0)*k2/6).toFixed(1)+'s',xx,padT+ph+6);
+      g.fillText((t0+(t1-t0)*k2/6).toFixed(1)+'s',xx,py0+ph+5);
     }
-    function X(t){ return padL + (t-t0)/(t1-t0)*pw; }
-    function Y(v){ return padT + (hi-v)/(hi-lo)*ph; }
+    function X(t){ return px0+(t-t0)/((t1-t0)||1)*pw; }
+    function Y(v){ return py0+(hi-v)/((hi-lo)||1)*ph; }
     /* v–t 图无论是否出现负速度，都在图中明确标出 v = 0 */
     if(this.zeroLabel || (lo<0&&hi>0)){
       g.save();
       g.strokeStyle=this.zeroLabel?'#f59e0b':'#b6c2d6';
       g.lineWidth=this.zeroLabel?1.8:1.6;
       if(this.zeroLabel) g.setLineDash([7,4]);
-      g.beginPath(); g.moveTo(padL,Y(0)); g.lineTo(padL+pw,Y(0)); g.stroke();
+      g.beginPath(); g.moveTo(px0,Y(0)); g.lineTo(px0+pw,Y(0)); g.stroke();
       g.restore();
       if(this.zeroLabel){
         g.save();
-        g.font='700 12px "Microsoft YaHei",sans-serif';
+        g.font='700 11.5px "Microsoft YaHei",sans-serif';
         g.textAlign='right'; g.textBaseline='middle';
         var zt='v = 0', zw=g.measureText(zt).width+12;
-        var zy=Lab.clamp(Y(0)-13,padT+10,padT+ph-10);
-        g.fillStyle='#fffbeb'; Gfx.roundRect(g,padL+pw-zw-5,zy-9,zw,18,4); g.fill();
+        var zy=Lab.clamp(Y(0)-12,py0+10,py0+ph-10);
+        g.fillStyle='#fffbeb'; Gfx.roundRect(g,px0+pw-zw-4,zy-9,zw,18,4); g.fill();
         g.strokeStyle='#fcd34d'; g.lineWidth=1; g.stroke();
-        g.fillStyle='#b45309'; g.fillText(zt,padL+pw-11,zy);
+        g.fillStyle='#b45309'; g.fillText(zt,px0+pw-10,zy);
         g.restore();
       }
     }
-    g.save(); g.beginPath(); g.rect(padL,padT,pw,ph); g.clip();  /* 超出横轴上限的部分不溢出 */
+    g.save(); g.beginPath(); g.rect(px0,py0,pw,ph); g.clip();  /* 超出横轴上限的部分不溢出 */
     for(var s=0;s<series.length;s++){
       if(!pts.length) break;
-      g.beginPath(); g.strokeStyle=series[s].c; g.lineWidth=2.6; g.lineJoin='round';
+      g.beginPath(); g.strokeStyle=series[s].c; g.lineWidth=2.4; g.lineJoin='round';
       if(series[s].dash) g.setLineDash([6,4]); else g.setLineDash([]);
       var started=false;
       for(var i2=0;i2<pts.length;i2++){
@@ -805,6 +782,7 @@ class TimeChart{
     }
     g.restore();
     g.restore();
+    return {x:px0,y:py0,w:pw,h:ph,t0:t0,t1:t1,lo:lo,hi:hi,X:X,Y:Y};
   }
 }
 Lab.TimeChart = TimeChart;
@@ -2192,16 +2170,15 @@ Lab.define({
   const dom={
     tabbar:el('tabbar'), home:el('home'), lab:el('lab'), tiles:el('modelTiles'),
     params:el('params'), intro:el('introBar'), badge:el('sceneBadge'), formulas:el('formulaStrip'),
-    scene:el('scene'), chart:el('chart'),
-    tabs:el('chartTabs'), legend:el('chartLegend'),
-    vNow:el('chartVNow'), infoBtn:el('btnInfo'),
+    scene:el('scene'),
+    infoBtn:el('btnInfo'),
     readouts:el('readouts'), bars:el('bars'), barLegend:el('barLegend'),
     tips:el('tipsList'), questions:el('questionList'), clock:el('clock'),
     status:el('statusLine'), play:el('btnPlay'), step:el('btnStep'), reset:el('btnReset'),
     extraCard:el('extraCard'), extraTitle:el('extraTitle'), extraBody:el('extraBody')
   };
   const sg=dom.scene.getContext('2d');
-  const chart=new TimeChart(dom.chart,12);   /* 速度 / 能量 / 路程共用的可切换曲线 */
+  const chart=new TimeChart();   /* 速度 / 能量 / 路程共用的可切换曲线，直接画在模型画布内 */
 
   let current=null, def=null, st=null, p={}, playing=false, speed=1;
   let sampleAcc=0, lastTs=0, chartIdx=0, seriesDefs=[], barsDef=[], buffers=[], chartRanges=[];
@@ -2211,6 +2188,9 @@ Lab.define({
   /* started：本次演示是否已经点过「开始」（点过之后初始量与曲线锁定）
      initSnap：「点开始之前」的状态快照，重置键就回到这里 */
   let started=false, initSnap=null;
+  /* 回放：hist 存演示过程的状态快照，scrubbing 表示正在拖曲线上的回放圆圈 */
+  let hist=[], scrubbing=false, panelGeo=null, tabHits=[];
+  const HIST_MAX=4000;
 
   /* ---------- 尺寸 ---------- */
   function resizeScene(){
@@ -2219,13 +2199,11 @@ Lab.define({
     sceneW=r.width; sceneH=r.height;
     dom.scene.width=Math.max(1,Math.round(r.width*dpr));
     dom.scene.height=Math.max(1,Math.round(r.height*dpr));
-    chart.resize();
   }
   window.addEventListener('resize',function(){ resizeScene(); if(def) drawAll(); });
   if(window.ResizeObserver){
     const ro=new ResizeObserver(function(){ resizeScene(); if(def) drawAll(); });
     ro.observe(dom.scene.parentElement);
-    ro.observe(dom.chart.parentElement);
   }
 
   /* ---------- 标签 ---------- */
@@ -2347,7 +2325,6 @@ Lab.define({
       return def.vel ? def.vel(s,pp) : [{l:'速度 v',v:0,c:Lab.C.ek}];
     }};
     seriesDefs=[speedTab].concat(modelTabs);
-    buildChartTabs();
     hardReset(true);        /* 进入模型一律停在「未开始」：t = 0、静止、不自动播放 */
     resizeScene(); drawAll();
     window.scrollTo({top:0,behavior:'smooth'});
@@ -2358,14 +2335,12 @@ Lab.define({
     buildTabs();
     window.scrollTo({top:0,behavior:'smooth'});
   }
-  function buildChartTabs(){
-    dom.tabs.innerHTML='';
-    seriesDefs.forEach(function(c,i){
-      const b=document.createElement('button'); b.type='button'; b.textContent=c.name+(c.unit?' / '+c.unit:'');
-      b.className=(i===chartIdx?'on':'');
-      b.onclick=function(){ chartIdx=i; buildChartTabs(); drawChart(); };
-      dom.tabs.appendChild(b);
-    });
+  /* 页签按钮现在画在画布内的曲线面板上（见 drawChartPanel），
+     这里只保留切换逻辑，供画布内的点击热区调用。 */
+  function selectChartTab(i){
+    if(i<0||i>=seriesDefs.length||i===chartIdx) return;
+    chartIdx=i;
+    drawAll();
   }
   /* ---------- 曲线纵坐标：整段演示预扫描，量程从头到尾固定 ---------- */
   /* 深拷贝状态：预扫描在副本上跑，绝不污染正在播放的状态 */
@@ -2429,13 +2404,14 @@ Lab.define({
   /* 重置：fresh=true 按当前参数重新生成初始状态（进入模型 / 改参数）；
        fresh=false 回到「点开始之前」的状态快照（重置键 / 演示结束再点开始） */
   function hardReset(fresh){
-    dragging=false;
+    dragging=false; scrubbing=false;
     if(fresh||!initSnap){ st=def.init(p); st.t=0; st.done=false; initSnap=cloneState(st); }
     else { st=cloneState(initSnap); st.t=0; st.done=false; }
     started=false;          /* 回到未开始：拖动物体又可以重新设定初始条件 */
     sampleAcc=0;
     buffers=seriesDefs.map(function(){ return []; });
     chart.buf=buffers[chartIdx];
+    hist=[];                /* 清空回放快照 */
     playing=false; setPlayUI();
     dom.readouts.innerHTML=''; dom.bars.innerHTML=''; dom.barLegend.innerHTML=def.barLegend||'';
     setStatus('未开始 · 可先拖动物体设定初始位置，点「开始」播放','');
@@ -2451,21 +2427,31 @@ Lab.define({
 
   /* ---------- 渲染 ---------- */
   function designSize(){ return (def&&def.design)||DESIGN; }
+  /* 曲线面板占据画布底部的一条区域，场景绘制区用剩下的高度 */
+  function panelBox(){
+    const h=Math.round(Math.max(140,Math.min(210,sceneH*0.32)));
+    return {x:12,y:sceneH-h+6,w:sceneW-24,h:h-16};
+  }
   function drawScene(){
     if(!def||!sceneW) return;
     const g=sg, D=designSize(), DW=D[0], DH=D[1];
+    const pb=panelBox();
+    const areaH=pb.y-4;                       /* 场景可用高度（曲线面板之上） */
     g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,sceneW,sceneH);
     g.fillStyle='#ffffff'; g.fillRect(0,0,sceneW,sceneH);
     g.save();
-    const s=Math.min(sceneW/DW,sceneH/DH);
-    const ox=(sceneW-DW*s)/2, oy=(sceneH-DH*s)/2;
+    const s=Math.min(sceneW/DW,areaH/DH);
+    const ox=(sceneW-DW*s)/2, oy=(areaH-DH*s)/2;
     view={s:s,ox:ox,oy:oy};
+    g.beginPath(); g.rect(0,0,sceneW,areaH); g.clip();   /* 场景不越到曲线面板上 */
     g.translate(ox,oy); g.scale(s,s);
     Gfx.beginFrame();               /* 清空上一帧的文字框记录 */
     Gfx.grid(g,DW,DH);
     def.draw(g,st,p,D);
     drawVelTag(g,D);                /* 统一速度标签：静止时也必须写出 v = 0 */
     g.restore();
+    /* 实时曲线：直接叠加绘制在模型画布底部 */
+    drawChartPanel(g);
   }
   /* 物体旁常驻速度读数。位置由 Gfx.place 自动避开模型内的其它文字标注 */
   function drawVelTag(g,D){
@@ -2525,39 +2511,182 @@ Lab.define({
     const t=def.demo ? def.demo(st,p) : 12;
     return Math.max(1,Math.min(120,t||12));
   }
-  function drawChart(){
-    if(!def) return;
+  /* ---------- 画布内的实时曲线面板 ---------- */
+  /* 面板结构（CSS 像素）：
+       ┌───────────────────────────────────────────┐
+       │ [速度][能量][位移]          当前值 · 图例  │  ← 标题行（页签可点击切换）
+       │  ┌───────────────────────────────────────┐ │
+       │  │            曲线区                     │ │
+       │  └───────────────────────────────────────┘ │
+       └───────────────────────────────────────────┘ */
+  function drawChartPanel(g){
+    if(!def||!seriesDefs.length||!sceneW) { panelGeo=null; return; }
+    const pb=panelBox();
+    const headH=26;
+    const plot={x:pb.x,y:pb.y+headH,w:pb.w,h:pb.h-headH};
     /* 横轴固定为演示最大秒数 + 1 s */
-    const tEnd=demoSpan()+1;
-    chart.tMax=tEnd;
+    chart.tMax=demoSpan()+1;
     /* 只有「速度」页签标出 v = 0（并把 0 纳入量程），能量 / 路程页签不标 */
     chart.zeroLabel=(seriesDefs[chartIdx] && seriesDefs[chartIdx].name==='速度')?'v = 0':'';
     chart.yRange=chartRanges[chartIdx]||null;   /* 固定量程：整段演示的最大/最小值 */
     const ser=chartSeries();
     chart.buf=buffers[chartIdx]||[];
-    chart.draw(ser,st?st.t:0);
-    dom.legend.innerHTML=ser.map(function(s){
-      return '<span><i style="background:'+s.c+'"></i>'+s.l+'</span>';
-    }).join('');
-    /* 当前速度读数常驻在页签行右侧，静止时明确写「静止」 */
+
+    /* ---- 标题行：页签按钮（画布内可点）---- */
+    tabHits=[];
+    g.save();
+    g.font='600 12.5px "Microsoft YaHei","PingFang SC",sans-serif';
+    g.textBaseline='middle'; g.textAlign='left';
+    let bx=pb.x+2, by=pb.y+3, th=20;
+    for(let i=0;i<seriesDefs.length;i++){
+      const c=seriesDefs[i];
+      const label=c.name;
+      const tw=g.measureText(label).width+18;
+      const on=(i===chartIdx);
+      g.fillStyle=on?'#2563eb':'#eef3fa';
+      Gfx.roundRect(g,bx,by,tw,th,7); g.fill();
+      g.strokeStyle=on?'#2563eb':'#d7e2f0'; g.lineWidth=1; Gfx.roundRect(g,bx,by,tw,th,7); g.stroke();
+      g.fillStyle=on?'#ffffff':'#405578';
+      g.fillText(label,bx+9,by+th/2+0.5);
+      tabHits.push({x:bx,y:by,w:tw,h:th,i:i});
+      bx+=tw+6;
+    }
+    /* 右侧：当前速度读数（常驻，静止时明确写「静止」） */
     const vs=velSeries();
     const v0=vs[0]?vs[0].v:0, still=Math.abs(v0)<0.02;
-    dom.vNow.textContent=still?'v = 0.00 m/s · 静止':'v = '+fmt(v0,2)+' m/s';
-    dom.vNow.classList.toggle('zero',still);
+    const vtxt=still?'v = 0.00 m/s · 静止':'v = '+fmt(v0,2)+' m/s';
+    g.font='700 13px "Microsoft YaHei","PingFang SC",sans-serif';
+    g.textAlign='right';
+    g.fillStyle=still?'#b45309':'#c2410c';
+    g.fillText(vtxt,pb.x+pb.w-4,by+th/2+0.5);
+    g.restore();
+
+    /* ---- 曲线本体 ---- */
+    const geo=chart.drawIn(g,plot,ser,st?st.t:0);
+    panelGeo=geo;
+
+    /* ---- 图例（画在绘图区左上角）---- */
+    if(geo){
+      g.save();
+      g.font='12px "Microsoft YaHei","PingFang SC",sans-serif';
+      g.textBaseline='middle'; g.textAlign='left';
+      let lx=geo.x+8, ly=geo.y+9;
+      for(let i=0;i<ser.length;i++){
+        const w=g.measureText(ser[i].l).width;
+        if(lx+w>geo.x+geo.w-6){ lx=geo.x+8; ly+=15; }
+        g.fillStyle=ser[i].c; Gfx.roundRect(g,lx,ly-4,13,8,3); g.fill();
+        g.fillStyle='#5a6c85'; g.fillText(ser[i].l,lx+18,ly);
+        lx+=w+26;
+      }
+      g.restore();
+    }
+
+    /* ---- 回放圆圈：暂停后可拖动，联动模型回到该时刻 ---- */
+    drawScrubHandle(g,geo);
   }
-  /* 每个页签各存一份缓冲，切换页签互不影响 */
+  /* 圆圈位置：当前时刻在曲线上的点 */
+  function scrubHandlePos(geo){
+    if(!geo||!st) return null;
+    const t=st.t;
+    if(t<geo.t0||t>geo.t1) return null;
+    const v=curveValueAt(t,chartIdx);
+    if(!isFinite(v)) return null;
+    return {x:geo.X(t),y:geo.Y(v),t:t};
+  }
+  function scrubHandleVisible(){
+    return started && !playing && hist.length>1;
+  }
+  function drawScrubHandle(g,geo){
+    if(!scrubHandleVisible()) return;
+    const hp=scrubHandlePos(geo);
+    if(!hp) return;
+    const col=(chartSeries()[0]||{}).c||'#2563eb';
+    g.save();
+    /* 竖直引导线 */
+    g.strokeStyle=col; g.globalAlpha=.45; g.lineWidth=1.6; g.setLineDash([4,3]);
+    g.beginPath(); g.moveTo(hp.x,geo.y); g.lineTo(hp.x,geo.y+geo.h); g.stroke();
+    g.setLineDash([]); g.globalAlpha=1;
+    /* 圆圈 */
+    g.beginPath(); g.arc(hp.x,hp.y,9,0,Math.PI*2);
+    g.fillStyle='#ffffff'; g.fill();
+    g.strokeStyle=col; g.lineWidth=3; g.stroke();
+    g.beginPath(); g.arc(hp.x,hp.y,3.2,0,Math.PI*2);
+    g.fillStyle=col; g.fill();
+    /* 提示文字 */
+    g.font='600 11.5px "Microsoft YaHei","PingFang SC",sans-serif';
+    const tip='拖动回放 t = '+fmt(hp.t,2)+' s';
+    const tw=g.measureText(tip).width+14;
+    let tx=hp.x+14, ty=hp.y-10;
+    if(tx+tw>geo.x+geo.w) tx=hp.x-14-tw;
+    g.fillStyle='rgba(37,99,235,.94)';
+    Gfx.roundRect(g,tx,ty-9,tw,18,5); g.fill();
+    g.fillStyle='#ffffff'; g.textAlign='left'; g.textBaseline='middle';
+    g.fillText(tip,tx+7,ty+0.5);
+    g.restore();
+  }
+  /* 取某个时刻在指定曲线页签上的值（线性插值） */
+  function curveValueAt(t,idx){
+    const buf=buffers[idx]||[];
+    if(!buf.length) return 0;
+    if(t<=buf[0].t) return buf[0].v[0];
+    const last=buf[buf.length-1];
+    if(t>=last.t) return last.v[0];
+    let lo=0,hi=buf.length-1;
+    while(hi-lo>1){ const mid=(lo+hi)>>1; if(buf[mid].t<=t) lo=mid; else hi=mid; }
+    const a=buf[lo],b=buf[hi];
+    const f=(t-a.t)/((b.t-a.t)||1);
+    const va=a.v[0],vb=b.v[0];
+    if(!isFinite(va)||!isFinite(vb)) return va;
+    return va+(vb-va)*f;
+  }
+  /* ---------- 回放：把模型状态恢复到指定时刻 ---------- */
+  function histNearest(t){
+    if(!hist.length) return null;
+    let lo=0,hi=hist.length-1;
+    while(lo<hi){ const mid=(lo+hi)>>1; if(hist[mid].t<t) lo=mid+1; else hi=mid; }
+    const a=hist[lo], b=hist[Math.max(0,lo-1)];
+    return (Math.abs(a.t-t)<=Math.abs(b.t-t))?a:b;
+  }
+  function scrubTo(tTarget){
+    const h=histNearest(tTarget);
+    if(!h) return false;
+    st=cloneState(h.snap);
+    st.t=h.t;
+    st.done=false;
+    drawAll();
+    return true;
+  }
+  /* 屏幕横坐标 → 时间 */
+  function tFromX(px){
+    if(!panelGeo) return 0;
+    const g=panelGeo;
+    const f=(px-g.x)/((g.w)||1);
+    return g.t0+Lab.clamp(f,0,1)*(g.t1-g.t0);
+  }
+  /* 圆圈命中测试（scene 画布 CSS 像素坐标） */
+  function hitScrubHandle(px,py){
+    if(!scrubHandleVisible()||!panelGeo) return null;
+    const hp=scrubHandlePos(panelGeo);
+    if(!hp) return null;
+    return Math.hypot(px-hp.x,py-hp.y)<=14 ? hp : null;
+  }
+  /* 每个页签各存一份缓冲，切换页签互不影响；
+     同时保存一份完整状态快照，供曲线上的回放圆圈把模型拉回该时刻。 */
   function sample(){
     for(let i=0;i<seriesDefs.length;i++){
       const vals=seriesDefs[i].get(st,p).map(function(x){return x.v;});
       buffers[i].push({t:st.t,v:vals});
       if(buffers[i].length>chart.max) buffers[i].shift();
     }
+    hist.push({t:st.t,snap:cloneState(st)});
+    if(hist.length>HIST_MAX) hist.shift();
   }
   function drawAll(){
     if(!def||!st) return;
-    drawScene(); drawReadouts(); drawBars(); drawChart();
+    drawScene(); drawReadouts(); drawBars();   /* 曲线已并入 drawScene 内的面板 */
     dom.clock.textContent='t = '+fmt(st.t,2)+' s';
     if(def.updateExtra) def.updateExtra(dom.extraBody,st,p);
+    if(scrubbing) return;
     if(st.done) setStatus('演示结束 · 点「重置」再来一次','done');
     else if(playing) setStatus('正在演示 · t = '+fmt(st.t,1)+' s','');
   }
@@ -2603,8 +2732,34 @@ Lab.define({
                                         :'拖动中 · 显示的是本次演示的中间状态，初始量与曲线保持不变','');
     else setStatus('拖动中 · 正在设定初始位置（松手即成为本次演示的初始状态）','');
   }
+  /* ---------- 画布内交互：曲线面板的页签 / 回放圆圈，以及物体的轨迹拖动 ---------- */
+  function scenePx(e){
+    const r=dom.scene.getBoundingClientRect();
+    return {x:e.clientX-r.left,y:e.clientY-r.top};
+  }
   dom.scene.addEventListener('pointerdown',function(e){
-    if(!def||!st||!def.drag) return;
+    if(!def||!st) return;
+    const sp=scenePx(e);
+    /* ① 曲线面板上的页签按钮 → 切换曲线 */
+    for(let i=0;i<tabHits.length;i++){
+      const h=tabHits[i];
+      if(sp.x>=h.x&&sp.x<=h.x+h.w&&sp.y>=h.y&&sp.y<=h.y+h.h){
+        e.preventDefault(); selectChartTab(h.i); return;
+      }
+    }
+    /* ② 回放圆圈 → 拖动即把模型拉回该时刻 */
+    const hp=hitScrubHandle(sp.x,sp.y);
+    if(hp){
+      e.preventDefault();
+      scrubbing=true; wasPlaying=playing; playing=false; setPlayUI();
+      try{ dom.scene.setPointerCapture(e.pointerId); }catch(err){}
+      dom.scene.style.cursor='ew-resize';
+      scrubTo(hp.t);
+      setStatus('回放中 · 物体已回到 t = '+fmt(st.t,2)+' s 的状态','');
+      return;
+    }
+    /* ③ 物体本身 → 沿轨迹拖动 */
+    if(!def.drag) return;
     const q=toDesign(e), o=def.drag.pos.call(def,st,p);
     if(Math.hypot(q.x-o.x,q.y-o.y)>o.r) return;
     e.preventDefault();
@@ -2612,19 +2767,42 @@ Lab.define({
     playing=false; setPlayUI();
     try{ dom.scene.setPointerCapture(e.pointerId); }catch(err){}
     dom.scene.style.cursor='grabbing';
-    if(!started) buffers=seriesDefs.map(function(){ return []; }); /* 只有未开始时拖动才清空历史曲线 */
+    if(!started){ buffers=seriesDefs.map(function(){ return []; }); hist=[]; } /* 只有未开始时拖动才清空历史曲线 */
     applyDrag(q);
   });
   dom.scene.addEventListener('pointermove',function(e){
     if(!def||!st) return;
+    if(scrubbing){
+      const sp=scenePx(e);
+      scrubTo(tFromX(sp.x));
+      setStatus('回放中 · 物体已回到 t = '+fmt(st.t,2)+' s 的状态','');
+      return;
+    }
     const q=toDesign(e);
     if(dragging){ applyDrag(q); return; }
+    /* 悬停提示：圆圈 → 横向拖动光标；页签 → 手型 */
+    const sp=scenePx(e);
+    if(hitScrubHandle(sp.x,sp.y)){ dom.scene.style.cursor='ew-resize'; return; }
+    for(let i=0;i<tabHits.length;i++){
+      const h=tabHits[i];
+      if(sp.x>=h.x&&sp.x<=h.x+h.w&&sp.y>=h.y&&sp.y<=h.y+h.h){
+        dom.scene.style.cursor='pointer'; return;
+      }
+    }
     if(def.drag){
       const o=def.drag.pos.call(def,st,p);
       dom.scene.style.cursor=(Math.hypot(q.x-o.x,q.y-o.y)<=o.r)?'grab':'default';
     }
   });
   function endDrag(e){
+    if(scrubbing){
+      scrubbing=false;
+      try{ dom.scene.releasePointerCapture(e.pointerId); }catch(err){}
+      dom.scene.style.cursor='default';
+      setStatus('已回放到 t = '+fmt(st.t,2)+' s · 点「开始」可从此处继续演示','');
+      drawAll();
+      return;
+    }
     if(!dragging) return;
     dragging=false;
     try{ dom.scene.releasePointerCapture(e.pointerId); }catch(err){}
