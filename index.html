@@ -281,7 +281,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
       <div class="hcard">
         <h3><span class="dot" style="background:var(--ep)"></span>动能与势能</h3>
         <div class="fml">E<sub>k</sub> = ½mv²&nbsp;&nbsp;E<sub>p</sub> = mgh&nbsp;&nbsp;E<sub>弹</sub> = ½kx²</div>
-        <p>动能看<span class="key">质量和速度</span>；重力势能看<span class="key">质量和高度</span>（相对零势面）；弹性势能看<span class="key">形变量和劲度系数</span>。</p>
+        <p>动能看<span class="key">质量和速度</span>；重力势能看<span class="key">质量和高度</span>；弹性势能看<span class="key">形变量和劲度系数</span>。</p>
       </div>
       <div class="hcard">
         <h3><span class="dot" style="background:var(--total)"></span>机械能及其转化</h3>
@@ -383,7 +383,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.11，构建于 2026-12-10 19:50">版本 <b>v1.11</b> · 2026-12-10</span>
+  <span class="ver" title="版本 v1.12，构建于 2026-12-10 20:05">版本 <b>v1.12</b> · 2026-12-10</span>
 </footer>
 
 <script>
@@ -815,7 +815,7 @@ Lab.define({
   formulas:['E<sub>p</sub> = mgh','E<sub>k</sub> = ½mv²','mgh = ½mv² &nbsp;(光滑)','Q = f·s = μmg·cosθ·s','v<sub>底</sub> = √(2gh)'],
   barLegend:'条形图满格 = 初始总机械能 mgh。光滑时 E<sub>机</sub> 恒等于初始值；有摩擦时 E<sub>机</sub> + Q = mgh。',
   tips:[
-    '<b>零势面</b>：本模型取水平面为重力势能零点，高度改变时 E<sub>p</sub> 才随之改变。',
+    '<b>重力势能</b>：只看<b>质量</b>和<b>高度</b>——高度降低时 E<sub>p</sub> 减小，减少的部分转化成了动能。',
     '光滑时 <b>mgh = ½mv²</b>，末速度 v = √(2gh)，与小车质量、斜面倾角<b>都无关</b>；倾角只影响下滑时间。',
     '有摩擦时 <b>E<sub>机</sub> + Q = mgh</b> 仍成立：机械能不守恒，但总能量守恒，损失的部分变成内能。',
     '换到月球后 g 变小，同一高度释放的末速度变小，但能量转化关系完全不变。'
@@ -964,8 +964,6 @@ Lab.define({
     /* 斜面 */
     Gfx.ramp(g,[B.x,B.y],[A.x,A.y],B.x,warmSlope);
     Gfx.dimV(g,B.y,430,95,'h = '+fmt(p.h,1)+' m',Lab.C.ep,'right');
-    Gfx.dashed(g,B.x,430,A.x,430,'#94a3b8',1,[5,5]);
-    Gfx.text(g,'零势面 h = 0',A.x+8,412,{size:15,color:'#64748b',bg:'rgba(255,255,255,.9)',pad:5});
     /* 水平段米数刻度：横向拉长后可直观读出小车已滑行距离 */
     for(let m=1;A.x+m*px<rightEdge-12;m++){
       const xx=A.x+m*px;
@@ -995,7 +993,7 @@ Lab.define({
     }
     Gfx.cart(g,cx,cy,cw,ch,ang,'#60a5fa');
     Gfx.text(g,'m = '+fmt(p.m,1)+' kg',cx,cy-40,{size:15,color:'#1e40af',align:'center',bold:true,bg:'rgba(255,255,255,.9)',pad:6});
-    /* 速度矢量：标签交给 Gfx.place，自动避开「零势面」「θ」「m = …」等已有标注 */
+    /* 速度矢量：标签交给 Gfx.place，自动避开「θ」「m = …」「刻度」等已有标注 */
     if(s.v>0.02){   /* v ≤ 0.02 由应用层统一标签写出 v = 0.00 m/s · 静止 */
       const ux=s.phase==='slope'?gg.cosT:1, uy=s.phase==='slope'?gg.sinT:0;
       const len=Math.min(130,26+s.v*10);
@@ -1042,7 +1040,7 @@ Lab.define({
     {k:'forces',label:'显示受力箭头',type:'switch',v:true,live:true}
   ],
   formulas:['E<sub>p</sub> = mgh','E<sub>弹</sub> = ½k(Δl)²','E<sub>k</sub> = ½mv²','F<sub>回</sub> = −kx','T = 2π√(m/k)','b<sub>c</sub> = 2√(km)'],
-  barLegend:'重力势能零点取在小球最低点附近（虚线「零势面」）。三条彩色柱此消彼长，绿色柱（总机械能）在无阻尼时保持不变。',
+  barLegend:'小球下降时重力势能减小、弹性势能与动能增加。三条彩色柱此消彼长，绿色柱（总机械能）在无阻尼时保持不变。',
   tips:[
     '小球受的<b>合力</b>是回复力 F = −kx（x 为相对平衡位置的位移），因此平衡位置不是弹簧原长位置：平衡时弹簧已伸长 <b>mg/k</b>。',
     '通过<b>平衡位置</b>时速度最大、动能最大；到达两端最高/最低点时速度为零，动能全部转化为势能。',
@@ -1068,7 +1066,7 @@ Lab.define({
     const L0=0.30, yEq=L0+e0;
     const yMax=yEq+Math.abs(p.A)+0.08;
     const px=Math.min(300/yMax,430);
-    const H=yMax;                       /* 零势面：小球最低点下方 */
+    const H=yMax;                       /* 重力势能参考高度：小球最低点下方 */
     const s={t:0,x:p.A,v:0,done:false,
       geo:{e0:e0,L0:L0,yEq:yEq,px:px,H:H,topPix:78},
       Ep:0,Ee:0,Ek:0,E:0,Q:0,E0:0,
@@ -1151,7 +1149,7 @@ Lab.define({
   },
   draw:function(g,s,p,D){
     const gg=s.geo, px=gg.px, top=gg.topPix;
-    const yBall=top+s.y*px, yEq=top+gg.yEq*px, yNat=top+gg.L0*px, yZero=top+gg.H*px;
+    const yBall=top+s.y*px, yEq=top+gg.yEq*px, yNat=top+gg.L0*px;
     /* 天花板 */
     Gfx.ground(g,300,top-20,240,20,'#64748b');
     Gfx.text(g,'固定端',300,top-34,{size:13,color:Lab.C.sub});
@@ -1160,8 +1158,6 @@ Lab.define({
     Gfx.text(g,'平衡位置  mg/k = '+fmt(gg.e0,3)+' m',705,yEq,{size:13,color:'#0f766e'});
     Gfx.dashed(g,300,yNat,700,yNat,'#c4b5fd',1.2,[4,5]);
     Gfx.text(g,'弹簧原长位置',705,yNat,{size:12.5,color:'#7c3aed'});
-    Gfx.dashed(g,300,yZero,700,yZero,'#94a3b8',1.2,[5,5]);
-    Gfx.text(g,'零势面',705,yZero,{size:12.5,color:'#7c8fab'});
     /* 弹簧 */
     const len=Math.max(20,yBall-22-top);
     const coils=Lab.clamp(Math.round((len-30)/16),4,11);
@@ -1842,9 +1838,9 @@ Lab.define({
     {k:'forces',label:'显示受力箭头',type:'switch',v:true,live:true}
   ],
   formulas:['E<sub>p</sub> = mgL(1 − cosθ)','E<sub>k</sub> = ½m(Lω)²','T = 2π√(L/g)','θʺ = −(g/L)sinθ','E<sub>机</sub> + Q = E<sub>0</sub>'],
-  barLegend:'零势面取在最低点。无阻尼时蓝色（势能）与橙色（动能）严格互补，绿色（总机械能）保持一条水平线。',
+  barLegend:'摆球在最低点重力势能最小、在最高点最大。无阻尼时蓝色（势能）与橙色（动能）严格互补，绿色（总机械能）保持一条水平线。',
   tips:[
-    '摆球在<b>最高点</b>速度为零、重力势能最大；经过<b>最低点</b>速度最大、动能最大，重力势能最小（取最低点为零势面）。',
+    '摆球在<b>最高点</b>速度为零、重力势能最大；经过<b>最低点</b>速度最大、动能最大，重力势能最小。',
     '只有重力做功（绳的拉力始终与运动方向垂直、不做功）时，<b>机械能守恒</b>；加入空气阻尼后机械能逐渐变成内能。',
     '小角度时 <b>T = 2π√(L/g)</b>：<b>与摆球质量无关，与振幅近似无关</b>，摆长越长周期越大。摆角很大时这个近似会略微失效。',
     '真实单摆最终会停下，不是因为能量消失，而是因为机械能通过阻力做功转化成了内能。'
@@ -1953,7 +1949,7 @@ Lab.define({
     g.beginPath(); g.arc(ox,oy,R,Math.PI/2-th0,Math.PI/2+th0); g.stroke(); g.restore();
     /* 最低点参考线 */
     Gfx.dashed(g,ox-110,lowY,ox+110,lowY,'#0d9488',1.5,[7,6]);
-    Gfx.text(g,'最低点 · 零势面',ox+118,lowY,{size:12.5,color:'#0f766e'});
+    Gfx.text(g,'最低点',ox+118,lowY,{size:12.5,color:'#0f766e'});
     /* 摆线 */
     Gfx.line(g,ox,oy,bx,by,'#475569',3.2);
     g.save(); g.beginPath(); g.arc(ox,oy,5,0,Math.PI*2); g.fillStyle='#334155'; g.fill(); g.restore();
