@@ -390,7 +390,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.7，构建于 2026-12-10 17:55">版本 <b>v1.7</b> · 2026-12-10</span>
+  <span class="ver" title="版本 v1.8，构建于 2026-12-10 18:15">版本 <b>v1.8</b> · 2026-12-10</span>
 </footer>
 
 <script>
@@ -1132,11 +1132,26 @@ Lab.define({
     set:function(s,p,x,y,keepInit){
       const gg=s.geo;
       const yy=Lab.clamp(y,gg.topPix+45,gg.topPix+300);
-      s.x=(yy-gg.topPix)/gg.px-gg.yEq;
-      s.v=0;
-      /* keepInit：本次演示已开始 → 初始总能量 E0 保持不变，只更新当前状态（中间态） */
-      if(keepInit){ this.recalc(s,p); }
-      else { s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0; }
+      const nx=(yy-gg.topPix)/gg.px-gg.yEq;
+      const dir=(nx>s.x)?1:((nx<s.x)?-1:0);   /* 拖动方向 = 接下来的运动方向（向下为正） */
+      s.x=nx;
+      /* keepInit：本次演示已开始 → 初始总能量 E0 保持不变；
+         速度不再清零，而是按能量守恒由「初始能量 − 内能 − 当前势能」反推，
+         即物体在当前位置本就该有的中间态速度（往哪拖就往哪运动）。 */
+      if(keepInit){
+        const Q0=s.Q;                         /* 人为搬动不做功，内能沿用拖动前的值 */
+        this.recalc(s,p);                     /* 先更新势能 Ep、Ee（与速度无关） */
+        const Eavail=s.E0-Q0-s.Ep-s.Ee;     /* 当前可用能量：初始能量 − 已耗散内能 − 当前位置势能 */
+        const Ek=Math.max(0,Eavail);
+        const sp=Math.sqrt(2*Ek/p.m);
+        s.overRange=(Eavail<-1e-6);           /* 势能超过可用能量 → 已越出本次演示的能量范围 */
+        if(dir!==0) s.v=dir*sp;               /* 位置未变则保留原速度 */
+        this.recalc(s,p);
+      }
+      else {
+        s.v=0; s.overRange=false;
+        s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0;
+      }
       s.done=false;
     }
   },
@@ -1292,11 +1307,24 @@ Lab.define({
          左侧弹簧至少保留 46 px（球半径 22 + 最短弹簧 46 = 68）不压穿固定墙，
          右侧不超过地面末端（地面宽 700，末端留 30 余量）。原为写死 ±0.45 m，仅 189 px。 */
       const span=Math.min((gg.x0-gg.wallX-68)/gg.px,(gg.wallX+670-gg.x0)/gg.px);
-      s.x=Lab.clamp((x-gg.x0)/gg.px,-span,span);
-      s.v=0;
-      /* keepInit：本次演示已开始 → 初始总能量 E0 保持不变，只更新当前状态（中间态） */
-      if(keepInit){ this.recalc(s,p); }
-      else { s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0; }
+      const nx=Lab.clamp((x-gg.x0)/gg.px,-span,span);
+      const dir=(nx>s.x)?1:((nx<s.x)?-1:0);   /* 拖动方向 = 接下来的运动方向（向右为正） */
+      s.x=nx;
+      /* keepInit：初始总能量 E0 保持不变；速度按能量守恒反推该位置的中间态速度 */
+      if(keepInit){
+        const Q0=s.Q;                         /* 人为搬动不做功，内能沿用拖动前的值 */
+        this.recalc(s,p);                     /* 先更新弹性势能 Ee */
+        const Eavail=s.E0-Q0-s.Ee;
+        const Ek=Math.max(0,Eavail);
+        const sp=Math.sqrt(2*Ek/p.m);
+        s.overRange=(Eavail<-1e-6);
+        if(dir!==0) s.v=dir*sp;
+        this.recalc(s,p);
+      }
+      else {
+        s.v=0; s.overRange=false;
+        s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0;
+      }
       s.done=false;
     }
   },
@@ -1891,11 +1919,24 @@ Lab.define({
     set:function(s,p,x,y,keepInit){
       const gg=s.geo;
       /* 指针方向决定摆角，半径固定 —— 天然约束在圆弧轨迹上 */
-      s.th=Lab.clamp(Math.atan2(x-gg.ox,y-gg.oy),-1.45,1.45);
-      s.w=0;
-      /* keepInit：本次演示已开始 → 初始总能量 E0 保持不变，只更新当前状态（中间态） */
-      if(keepInit){ this.recalc(s,p); }
-      else { s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0; }
+      const nth=Lab.clamp(Math.atan2(x-gg.ox,y-gg.oy),-1.45,1.45);
+      const dir=(nth>s.th)?1:((nth<s.th)?-1:0); /* 拖动方向 = 接下来的摆动方向 */
+      s.th=nth;
+      /* keepInit：初始总能量 E0 保持不变；角速度按能量守恒反推该位置的中间态角速度 */
+      if(keepInit){
+        const Q0=s.Q;                         /* 人为搬动不做功，内能沿用拖动前的值 */
+        this.recalc(s,p);                     /* 先更新重力势能 Ep */
+        const Eavail=s.E0-Q0-s.Ep;
+        const Ek=Math.max(0,Eavail);
+        const w=Math.sqrt(2*Ek/(p.m*p.L*p.L));
+        s.overRange=(Eavail<-1e-6);
+        if(dir!==0) s.w=dir*w;
+        this.recalc(s,p);
+      }
+      else {
+        s.w=0; s.overRange=false;
+        s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0;
+      }
       s.done=false;
     }
   },
@@ -2558,8 +2599,9 @@ Lab.define({
     def.drag.set.call(def,st,p,q.x,q.y,started);
     st.done=false;
     drawAll();
-    setStatus(started?'拖动中 · 显示的是本次演示的中间状态，初始量与曲线保持不变'
-                     :'拖动中 · 正在设定初始位置（松手即成为本次演示的初始状态）','');
+    if(started) setStatus(st.overRange?'拖动中 · 已超出本次演示的初始能量范围（此处速度只能为 0）'
+                                        :'拖动中 · 显示的是本次演示的中间状态，初始量与曲线保持不变','');
+    else setStatus('拖动中 · 正在设定初始位置（松手即成为本次演示的初始状态）','');
   }
   dom.scene.addEventListener('pointerdown',function(e){
     if(!def||!st||!def.drag) return;
