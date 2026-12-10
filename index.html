@@ -98,6 +98,25 @@ main{padding:16px 22px 26px;max-width:2100px;margin:0 auto;}
 .card-hd h3{margin:0;font-size:15px;letter-spacing:.3px;}
 .card-hd .hint{margin-left:auto;font-size:12px;color:var(--sub);font-weight:400;}
 .card-bd{padding:13px 15px;}
+/* ---------- 可折叠卡片（实时读数 / 能量分解） ---------- */
+.card-hd[data-fold]{cursor:pointer;user-select:none;transition:background .15s;}
+.card-hd[data-fold]:hover{background:#f7faff;}
+.card-hd[data-fold]:hover h3{color:var(--accent-ink);}
+.card-hd[data-fold] h3{transition:color .15s;}
+.fold-btn{
+  flex:none;width:25px;height:25px;padding:0;border-radius:8px;
+  border:1px solid var(--line);background:#fff;color:var(--sub);
+  display:flex;align-items:center;justify-content:center;
+}
+.fold-btn:hover{border-color:#9cb8ee;background:var(--accent-soft);color:var(--accent-ink);}
+.fold-caret{
+  display:block;width:0;height:0;margin-top:2px;
+  border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid currentColor;
+  transition:transform .2s ease;
+}
+.card.folded .fold-caret{transform:rotate(-90deg);margin-top:0;}   /* 折叠时箭头朝右，展开时朝下 */
+.card.folded .card-bd{display:none;}
+.card.folded .card-hd{border-bottom-color:transparent;}
 
 /* 参数控件 */
 .param{margin-bottom:12px;}
@@ -336,12 +355,12 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 
       <!-- 右：数据 -->
       <div class="col-right">
-        <div class="card">
-          <div class="card-hd"><h3>实时读数</h3><span class="hint" id="clock">t = 0.00 s</span></div>
+        <div class="card folded">
+          <div class="card-hd" data-fold="readout"><h3>实时读数</h3><span class="hint" id="clock">t = 0.00 s</span><button class="fold-btn" type="button" aria-expanded="false" title="展开：实时读数"><i class="fold-caret"></i></button></div>
           <div class="card-bd"><div class="readouts" id="readouts"></div></div>
         </div>
-        <div class="card">
-          <div class="card-hd"><h3>能量分解</h3><span class="hint">单位 J</span></div>
+        <div class="card folded">
+          <div class="card-hd" data-fold="energy"><h3>能量分解</h3><span class="hint">单位 J</span><button class="fold-btn" type="button" aria-expanded="false" title="展开：能量分解"><i class="fold-caret"></i></button></div>
           <div class="card-bd">
             <div id="bars"></div>
             <div class="bar-legend" id="barLegend"></div>
@@ -370,7 +389,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.1，构建于 2026-12-10 15:12">版本 <b>v1.1</b> · 2026-12-10</span>
+  <span class="ver" title="版本 v1.2，构建于 2026-12-10 15:23">版本 <b>v1.2</b> · 2026-12-10</span>
 </footer>
 
 <script>
@@ -2537,10 +2556,31 @@ Lab.define({
     else if(e.key==='i'||e.key==='I'){ dom.infoBtn.click(); }
   });
 
+  /* ---------- 折叠卡片：实时读数 / 能量分解 默认收起，按需展开 ---------- */
+  /* 整块标题栏可点击；右侧箭头按钮可聚焦（Tab + Enter），aria-expanded 同步 */
+  function initFold(){
+    document.querySelectorAll('.card-hd[data-fold]').forEach(function(hd){
+      const card=hd.parentElement;
+      const btn=hd.querySelector('.fold-btn');
+      const name=(hd.querySelector('h3')||{}).textContent||'';
+      function set(open){
+        card.classList.toggle('folded',!open);
+        btn.setAttribute('aria-expanded',open?'true':'false');
+        btn.title=(open?'收起：':'展开：')+name;
+      }
+      hd.addEventListener('click',function(e){
+        if(e.target.closest('.fold-btn')) return;   /* 箭头按钮自己处理，避免触发两次 */
+        set(card.classList.contains('folded'));
+      });
+      btn.addEventListener('click',function(e){ e.stopPropagation(); set(card.classList.contains('folded')); });
+      set(false);   /* 每次打开页面都默认折叠 */
+    });
+  }
+
   /* ---------- 启动 ---------- */
   /* 模型脚本在上方注入；这里等到全部定义完成后再构建界面 */
   function boot(){
-    buildTabs(); buildTiles(); resizeScene();
+    buildTabs(); buildTiles(); resizeScene(); initFold();
     /* 支持在文件地址后加 #slope 等直接打开指定模型，方便课堂收藏 */
     const hash=(location.hash||'').replace(/^#/,'');
     if(hash&&Lab.defs[hash]) openModel(hash); else showHome();
