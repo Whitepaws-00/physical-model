@@ -169,6 +169,8 @@ input[type=range]{width:100%;height:22px;margin:0;accent-color:var(--accent);cur
   border-top:1px solid var(--line);padding:10px 15px;background:#f9fbff;
   display:flex;flex-wrap:wrap;gap:8px;align-items:center;
 }
+/* 「公式定律」关闭时，底部公式条整条折叠隐藏（与画布内公式、定律同一个开关） */
+.formula-strip.off{display:none;}
 .fchip{
   font-family:"Cambria Math","Times New Roman",Georgia,serif;font-size:15.5px;
   background:#fff;border:1px solid #dce7f8;border-radius:8px;padding:4px 10px;color:#213a69;white-space:nowrap;
@@ -324,7 +326,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
               <button data-sp="2">2×</button>
             </div>
             <div class="status-line" id="statusLine">就绪 · 点「开始」开始</div>
-            <div class="ctrl-hint"><b>开始</b>前可拖动物体设定初始位置（初始的弹性势能、重力势能等随之确定）；点下<b>开始</b>后初始量与实时曲线即锁定，暂停时再拖动物体只是查看本次演示的中间状态，点<b>重置</b>才回到初始状态。<br>实时曲线已移到<b>模型画布内</b>（画布底部，左上角可切换速度 / 能量 / 位移等页签）：演示一段后暂停，曲线上会出现一个<b>回放圆圈</b>，拖动它可让模型中的物体回到圆圈所在时刻的状态。</div>
+            <div class="ctrl-hint"><b>开始</b>前可拖动物体设定初始位置（初始的弹性势能、重力势能等随之确定）；点下<b>开始</b>后初始量与实时曲线即锁定，暂停时再拖动物体只是查看本次演示的中间状态，点<b>重置</b>才回到初始状态。<br>实时曲线已移到<b>模型画布内</b>（画布底部，左上角可切换速度 / 能量 / 位移等页签）：演示一段后暂停，曲线上会出现一个<b>回放圆圈</b>，拖动它可让模型中的物体回到圆圈所在时刻的状态。<br>画布内的公式、定律、状态结论以及画布下方的<b>公式条</b>，统一由<b>「公式定律」</b>开关控制（快捷键 I）：关＝全部收起只留装置与物理量标注，开＝连同底部公式条一起展开。</div>
           </div>
         </div>
       </div>
@@ -381,7 +383,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.10，构建于 2026-12-10 19:40">版本 <b>v1.10</b> · 2026-12-10</span>
+  <span class="ver" title="版本 v1.11，构建于 2026-12-10 19:50">版本 <b>v1.11</b> · 2026-12-10</span>
 </footer>
 
 <script>
@@ -2333,6 +2335,7 @@ Lab.define({
     (def.formulas||[]).forEach(function(f){
       const c=document.createElement('span'); c.className='fchip'; c.innerHTML=f; dom.formulas.appendChild(c);
     });
+    syncFormulaStrip();      /* 切换模型后公式条跟随「公式定律」开关 */
     dom.tips.innerHTML=''; (def.tips||[]).forEach(function(t){
       const li=document.createElement('li'); li.innerHTML=t; dom.tips.appendChild(li);
     });
@@ -2450,6 +2453,11 @@ Lab.define({
   function setStatus(txt,cls){ dom.status.textContent=txt; dom.status.className='status-line'+(cls?' '+cls:''); }
 
   /* ---------- 渲染 ---------- */
+  /* 「公式定律」总开关：画布内的公式/定律/状态结论（Gfx.text 的 info:1）
+     与底部公式条一起开合 —— 初中阶段很多公式不作要求，默认全部收起来更清爽 */
+  function syncFormulaStrip(){
+    dom.formulas.classList.toggle('off',!Lab.showInfo);
+  }
   function designSize(){ return (def&&def.design)||DESIGN; }
   /* 模型内容外接框 [x0,y0,x1,y1]（design 坐标）：静态数组或随参数计算的函数；
      缩放时按它而不是整个 design 画布，模型才能真正占满可用区域。 */
@@ -2897,6 +2905,7 @@ Lab.define({
     dom.infoBtn.textContent=Lab.showInfo?'公式定律 · 开':'公式定律 · 关';
     dom.infoBtn.classList.toggle('off',!Lab.showInfo);
     dom.infoBtn.setAttribute('aria-pressed',String(Lab.showInfo));
+    syncFormulaStrip();
     if(def) drawAll();
   };
   el('btnFull').onclick=function(){
