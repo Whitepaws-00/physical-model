@@ -196,7 +196,10 @@ input[type=range]{width:100%;height:22px;margin:0;accent-color:var(--accent);cur
 .teach-card li{font-size:13.5px;color:#3d4f6f;margin-bottom:6px;}
 .teach-card li b{color:#1b3057;}
 .q-num{display:inline-block;background:var(--accent-soft);color:var(--accent-ink);border-radius:6px;padding:0 6px;font-weight:700;margin-right:5px;}
-footer{text-align:center;color:#8b9ab3;font-size:12px;padding:6px 0 20px;}
+footer{text-align:center;color:#8b9ab3;font-size:12px;padding:6px 0 20px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;}
+footer .fsep{opacity:.45;}
+footer .ver{font-variant-numeric:tabular-nums;letter-spacing:.3px;cursor:default;}
+footer .ver b{font-weight:600;color:#7d8ca8;}
 
 /* 数据表 */
 .data-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:9px;}
@@ -364,7 +367,11 @@ footer{text-align:center;color:#8b9ab3;font-size:12px;padding:6px 0 20px;}
   </section>
 </main>
 
-<footer>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</footer>
+<footer>
+  <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
+  <span class="fsep">·</span>
+  <span class="ver" title="版本 v1.1，构建于 2026-12-10 15:12">版本 <b>v1.1</b> · 2026-12-10</span>
+</footer>
 
 <script>
 /* =====================================================================
