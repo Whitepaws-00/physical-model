@@ -174,7 +174,6 @@ input[type=range]{width:100%;height:22px;margin:0;accent-color:var(--accent);cur
 .intro-bar{font-size:13.5px;color:var(--sub);padding:9px 15px;border-bottom:1px solid var(--line);background:#fff;}
 /* 画布显示开关：全局唯一，切换模型后保持 */
 .scene-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 15px;background:#fbfdff;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--sub);}
-.scene-tools .tools-note{margin-left:auto;}
 .tool-btn{border:1px solid #a9c3f8;background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:5px 13px;font-size:13px;font-weight:700;cursor:pointer;}
 .tool-btn.off{background:#fff;border-color:var(--line);color:var(--sub);}
 .tool-btn:hover{filter:brightness(.97);}
@@ -334,7 +333,6 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
           <div class="scene-tools">
             <span>画布显示</span>
             <button class="tool-btn" id="btnInfo" aria-pressed="true" title="控制画布内的公式、定律与状态结论文字（快捷键 I）">公式定律 · 开</button>
-            <span class="tools-note">关闭后隐藏画布内的公式 / 定律 / 状态结论文字，只保留物理量标注与运动轨迹（七个模型通用）</span>
           </div>
           <div class="scene-wrap">
             <canvas id="scene"></canvas>
@@ -389,7 +387,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.2，构建于 2026-12-10 15:23">版本 <b>v1.2</b> · 2026-12-10</span>
+  <span class="ver" title="版本 v1.3，构建于 2026-12-10 15:28">版本 <b>v1.3</b> · 2026-12-10</span>
 </footer>
 
 <script>
