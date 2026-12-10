@@ -383,7 +383,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.12，构建于 2026-12-10 20:05">版本 <b>v1.12</b> · 2026-12-10</span>
+  <span class="ver" title="版本 v1.13，构建于 2026-12-10 20:08">版本 <b>v1.13</b> · 2026-12-10</span>
 </footer>
 
 <script>
@@ -1203,20 +1203,20 @@ Lab.define({
 Lab.define({
   id:'springH', name:'水平弹簧', tag:'阻尼 · 机械能衰减',
   content:[110, 22, 865, 485],
-  intro:'小球放在水平面上与弹簧相连。可分别调节平面的粘滞阻尼系数 b 与滑动摩擦系数 μ，观察振幅衰减和机械能向内能的转化。',
+  intro:'小球放在水平面上与弹簧相连。可分别调节平面的黏滞阻尼系数 b 与滑动摩擦系数 μ，观察振幅衰减和机械能向内能的转化。',
   params:[
     {k:'g',  label:'重力环境 g', type:'select', v:10, options:Lab.G_OPTIONS},
     {k:'m', label:'小球质量 m', min:0.2,max:2,step:0.05,v:0.5,unit:'kg'},
-    {k:'k', label:'劲度系数 k', min:10,max:120,step:2,v:40,unit:'N/m'},
-    {k:'A', label:'初始拉伸 A', min:0.05,max:0.40,step:0.01,v:0.25,unit:'m',dec:2},
-    {k:'b', label:'粘滞阻尼系数 b', min:0,max:35,step:0.2,v:0.4,unit:'N·s/m',dec:1,note:'阻力 f = −bv，与速度成正比'},
-    {k:'mu',label:'平面摩擦系数 μ', min:0,max:0.30,step:0.01,v:0,unit:'',dec:2,note:'滑动摩擦 f = μmg，大小恒定'},
+    {k:'k', label:'劲度系数 k', min:10,max:120,step:2,v:50,unit:'N/m'},
+    {k:'A', label:'初始拉伸 A', min:0.05,max:0.40,step:0.01,v:0.40,unit:'m',dec:2},
+    {k:'b', label:'黏滞阻尼系数 b', min:0,max:35,step:0.2,v:0,unit:'N·s/m',dec:1,note:'阻力 f = −bv，与速度成正比'},
+    {k:'mu',label:'平面摩擦系数 μ', min:0,max:0.30,step:0.01,v:0.20,unit:'',dec:2,note:'滑动摩擦 f = μmg，大小恒定'},
     {k:'forces',label:'显示受力箭头',type:'switch',v:true,live:true}
   ],
   formulas:['E<sub>弹</sub> = ½kx²','E<sub>k</sub> = ½mv²','f<sub>阻</sub> = −bv','f<sub>滑</sub> = μmg','b<sub>c</sub> = 2√(km)','E<sub>机</sub> + Q = E<sub>0</sub>'],
   barLegend:'条形图满格 = 初始总机械能 ½kA²。阻尼或摩擦越大，绿色柱（机械能）下降越快，红色柱（内能）上升越快。',
   tips:[
-    '<b>两种阻力不同</b>：粘滞阻尼 f = bv 随速度变化，振幅按指数衰减；滑动摩擦 f = μmg 大小恒定，振幅近似等量递减。',
+    '<b>两种阻力不同</b>：黏滞阻尼 f = bv 随速度变化，振幅按指数衰减；滑动摩擦 f = μmg 大小恒定，振幅近似等量递减。',
     '临界阻尼 <b>b<sub>c</sub> = 2√(km)</b>：小于它是欠阻尼（来回振动），大于它是过阻尼（缓慢爬回平衡位置，不越过）。',
     '只有摩擦时，小球最终停在 <b>|kx| ≤ μmg</b> 的范围内，<b>不一定停在平衡位置</b>——弹簧可能仍留有形变量。',
     '无论哪种阻力，<b>E<sub>机</sub> + Q = E<sub>0</sub></b> 始终成立：机械能不守恒，总能量守恒。',
