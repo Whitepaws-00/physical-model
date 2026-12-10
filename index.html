@@ -154,6 +154,8 @@ input[type=range]{width:100%;height:22px;margin:0;accent-color:var(--accent);cur
 .speed button{border:1px solid var(--line);background:#fff;color:#405578;border-radius:7px;padding:4px 9px;font-size:12.5px;}
 .speed button.on{background:var(--accent-soft);border-color:#a9c3f8;color:var(--accent-ink);font-weight:700;}
 .status-line{margin-top:10px;font-size:12.5px;color:var(--sub);text-align:center;min-height:19px;}
+.ctrl-hint{margin-top:8px;font-size:11.5px;line-height:1.65;color:var(--sub);background:#f7fafe;border:1px solid var(--line);border-radius:9px;padding:8px 10px;}
+.ctrl-hint b{color:var(--accent-ink);}
 .status-line.done{color:#b45309;font-weight:700;}
 
 /* 场景 */
@@ -310,7 +312,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
           <div class="card-hd"><h3>演示控制</h3></div>
           <div class="card-bd">
             <div class="ctrl">
-              <button class="primary paused" id="btnPlay">播放演示</button>
+              <button class="primary paused" id="btnPlay" title="开始播放演示（快捷键 空格）。点下后初始量与曲线锁定，暂停时拖动物体只查看中间状态">开始</button>
               <button id="btnStep">单步 +0.1s</button>
               <button id="btnReset">重置</button>
             </div>
@@ -321,7 +323,8 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
               <button data-sp="1" class="on">1×</button>
               <button data-sp="2">2×</button>
             </div>
-            <div class="status-line" id="statusLine">就绪 · 点「播放演示」开始</div>
+            <div class="status-line" id="statusLine">就绪 · 点「开始」开始</div>
+            <div class="ctrl-hint"><b>开始</b>前可拖动物体设定初始位置（初始的弹性势能、重力势能等随之确定）；点下<b>开始</b>后初始量与实时曲线即锁定，暂停时再拖动物体只是查看本次演示的中间状态，点<b>重置</b>才回到初始状态。</div>
           </div>
         </div>
       </div>
@@ -387,7 +390,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.6，构建于 2026-12-10 17:00">版本 <b>v1.6</b> · 2026-12-10</span>
+  <span class="ver" title="版本 v1.7，构建于 2026-12-10 17:55">版本 <b>v1.7</b> · 2026-12-10</span>
 </footer>
 
 <script>
@@ -1126,12 +1129,14 @@ Lab.define({
   },
   drag:{
     pos:function(s,p){ return {x:450,y:s.geo.topPix+s.y*s.geo.px,r:34}; },
-    set:function(s,p,x,y){
+    set:function(s,p,x,y,keepInit){
       const gg=s.geo;
       const yy=Lab.clamp(y,gg.topPix+45,gg.topPix+300);
       s.x=(yy-gg.topPix)/gg.px-gg.yEq;
       s.v=0;
-      s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0;
+      /* keepInit：本次演示已开始 → 初始总能量 E0 保持不变，只更新当前状态（中间态） */
+      if(keepInit){ this.recalc(s,p); }
+      else { s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0; }
       s.done=false;
     }
   },
@@ -1281,7 +1286,7 @@ Lab.define({
   },
   drag:{
     pos:function(s,p){ return {x:s.geo.x0+s.x*s.geo.px,y:s.geo.ballY,r:34}; },
-    set:function(s,p,x,y){
+    set:function(s,p,x,y,keepInit){
       const gg=s.geo;
       /* 可拖动范围尽量铺满画布，左右对称便于观察振幅：
          左侧弹簧至少保留 46 px（球半径 22 + 最短弹簧 46 = 68）不压穿固定墙，
@@ -1289,7 +1294,9 @@ Lab.define({
       const span=Math.min((gg.x0-gg.wallX-68)/gg.px,(gg.wallX+670-gg.x0)/gg.px);
       s.x=Lab.clamp((x-gg.x0)/gg.px,-span,span);
       s.v=0;
-      s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0;
+      /* keepInit：本次演示已开始 → 初始总能量 E0 保持不变，只更新当前状态（中间态） */
+      if(keepInit){ this.recalc(s,p); }
+      else { s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0; }
       s.done=false;
     }
   },
@@ -1881,12 +1888,14 @@ Lab.define({
       const gg=s.geo, R=p.L*gg.px;
       return {x:gg.ox+R*Math.sin(s.th),y:gg.oy+R*Math.cos(s.th),r:34};
     },
-    set:function(s,p,x,y){
+    set:function(s,p,x,y,keepInit){
       const gg=s.geo;
       /* 指针方向决定摆角，半径固定 —— 天然约束在圆弧轨迹上 */
       s.th=Lab.clamp(Math.atan2(x-gg.ox,y-gg.oy),-1.45,1.45);
       s.w=0;
-      s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0;
+      /* keepInit：本次演示已开始 → 初始总能量 E0 保持不变，只更新当前状态（中间态） */
+      if(keepInit){ this.recalc(s,p); }
+      else { s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0; }
       s.done=false;
     }
   },
@@ -2158,6 +2167,9 @@ Lab.define({
   let sceneW=0, sceneH=0, dpr=1;
   /* 画布视图变换与拖动物体所需状态 */
   let view={s:1,ox:0,oy:0}, dragging=false, wasPlaying=false, wasDone=false;
+  /* started：本次演示是否已经点过「开始」（点过之后初始量与曲线锁定）
+     initSnap：「点开始之前」的状态快照，重置键就回到这里 */
+  let started=false, initSnap=null;
 
   /* ---------- 尺寸 ---------- */
   function resizeScene(){
@@ -2259,7 +2271,7 @@ Lab.define({
     });
   }
   function onParam(cfg){
-    if(!cfg.live) hardReset();
+    if(!cfg.live) hardReset(true);
     else { scanChartRanges(); drawAll(); }
   }
 
@@ -2295,7 +2307,7 @@ Lab.define({
     }};
     seriesDefs=[speedTab].concat(modelTabs);
     buildChartTabs();
-    hardReset();          /* 进入模型一律停在「未开始」：t = 0、静止、不自动播放 */
+    hardReset(true);        /* 进入模型一律停在「未开始」：t = 0、静止、不自动播放 */
     resizeScene(); drawAll();
     window.scrollTo({top:0,behavior:'smooth'});
   }
@@ -2326,7 +2338,8 @@ Lab.define({
   /* 把当前模型的演示在后台先「空跑」一遍，
      统计每条曲线从开始到结束能达到的最大 / 最小值，据此把纵轴量程一次定死；
      这样播放过程中坐标轴不再随进度缩放，曲线峰谷位置一目了然。 */
-  function scanChartRanges(){
+  function scanChartRanges(keepOld){
+    const oldRanges=chartRanges;          /* 旧量程：演示中拖动物体时只放大不缩小 */
     chartRanges=[];
     if(!def||!seriesDefs.length) return;
     let s2;
@@ -2365,26 +2378,32 @@ Lab.define({
         }
       }
     }
-    chartRanges=acc.map(function(a){
-      if(!isFinite(a.lo)||!isFinite(a.hi)||a.hi<a.lo) return null;
+    chartRanges=acc.map(function(a,i){
+      if(!isFinite(a.lo)||!isFinite(a.hi)||a.hi<a.lo) return (keepOld&&oldRanges[i])?oldRanges[i]:null;
+      const old=(keepOld&&oldRanges[i])?oldRanges[i]:null;
+      if(old) return {lo:Math.min(old.lo,a.lo),hi:Math.max(old.hi,a.hi)};
       return {lo:a.lo,hi:a.hi};
     });
   }
-  function hardReset(){
+  /* 重置：fresh=true 按当前参数重新生成初始状态（进入模型 / 改参数）；
+       fresh=false 回到「点开始之前」的状态快照（重置键 / 演示结束再点开始） */
+  function hardReset(fresh){
     dragging=false;
-    st=def.init(p); st.t=0; st.done=false;
+    if(fresh||!initSnap){ st=def.init(p); st.t=0; st.done=false; initSnap=cloneState(st); }
+    else { st=cloneState(initSnap); st.t=0; st.done=false; }
+    started=false;          /* 回到未开始：拖动物体又可以重新设定初始条件 */
     sampleAcc=0;
     buffers=seriesDefs.map(function(){ return []; });
     chart.buf=buffers[chartIdx];
     playing=false; setPlayUI();
     dom.readouts.innerHTML=''; dom.bars.innerHTML=''; dom.barLegend.innerHTML=def.barLegend||'';
-    setStatus('未开始 · 点「播放演示」开始','');
+    setStatus('未开始 · 可先拖动物体设定初始位置，点「开始」播放','');
     scanChartRanges();   /* 量程按整段演示预先固定，播放全程不再缩放 */
     sample();
     drawAll();
   }
   function setPlayUI(){
-    dom.play.textContent=playing?'暂停演示':'播放演示';
+    dom.play.textContent=playing?'暂停':'开始';
     dom.play.classList.toggle('paused',!playing);
   }
   function setStatus(txt,cls){ dom.status.textContent=txt; dom.status.className='status-line'+(cls?' '+cls:''); }
@@ -2535,10 +2554,12 @@ Lab.define({
   }
   function applyDrag(q){
     /* 以模型对象为 this，方便复用 recalc / step */
-    def.drag.set.call(def,st,p,q.x,q.y);
+    /* keepInit=started：本次演示已开始时，模型不要重新定义初始量（E0 等） */
+    def.drag.set.call(def,st,p,q.x,q.y,started);
     st.done=false;
     drawAll();
-    setStatus('拖动中 · 沿轨迹摆放到任意位置，松手后继续','');
+    setStatus(started?'拖动中 · 显示的是本次演示的中间状态，初始量与曲线保持不变'
+                     :'拖动中 · 正在设定初始位置（松手即成为本次演示的初始状态）','');
   }
   dom.scene.addEventListener('pointerdown',function(e){
     if(!def||!st||!def.drag) return;
@@ -2549,7 +2570,7 @@ Lab.define({
     playing=false; setPlayUI();
     try{ dom.scene.setPointerCapture(e.pointerId); }catch(err){}
     dom.scene.style.cursor='grabbing';
-    buffers=seriesDefs.map(function(){ return []; }); /* 拖动期间清空历史曲线 */
+    if(!started) buffers=seriesDefs.map(function(){ return []; }); /* 只有未开始时拖动才清空历史曲线 */
     applyDrag(q);
   });
   dom.scene.addEventListener('pointermove',function(e){
@@ -2566,11 +2587,18 @@ Lab.define({
     dragging=false;
     try{ dom.scene.releasePointerCapture(e.pointerId); }catch(err){}
     dom.scene.style.cursor='grab';
-    sample();                                   /* 拖动后的状态作为曲线新起点 */
-    scanChartRanges();                       /* 拖动改变了运动状态，量程跟着重算 */
+    if(!started){
+      sample();                                 /* 未开始：拖动后的状态成为曲线新起点 */
+      initSnap=cloneState(st);                  /* 未开始时的状态快照跟着更新 */
+      scanChartRanges();                        /* 量程按新的初始状态重算 */
+    }else{
+      scanChartRanges(true);                    /* 已开始：初始量与曲线都不动，量程只放大不缩小 */
+    }
     playing=wasPlaying||wasDone;
     setPlayUI();
-    setStatus(playing?'已松手 · 正在演示':'已松手 · 点「播放演示」继续','');
+    setStatus(playing?'已松手 · 正在演示'
+                :started?'已松手 · 拖动只查看中间状态，初始量与曲线不变，点「开始」继续'
+                        :'已松手 · 点「开始」播放','');
     drawAll();
   }
   dom.scene.addEventListener('pointerup',endDrag);
@@ -2580,9 +2608,11 @@ Lab.define({
   /* ---------- 控件 ---------- */
   dom.play.onclick=function(){
     if(!def) return;
-    if(st.done) hardReset();
+    if(st.done) hardReset(false);         /* 演示结束后再点「开始」：回到初始状态重播 */
+    if(!started) started=true;            /* 「开始」按下后：初始量与曲线就此锁定，之后拖动只当查看中间态 */
     playing=!playing; setPlayUI();
-    setStatus(playing?'正在演示 · t = '+fmt(st.t,1)+' s':'已暂停 · 可单步观察','');
+    setStatus(playing?'正在演示 · t = '+fmt(st.t,1)+' s'
+                        :'已暂停 · 拖动物体只查看中间状态（初始量与曲线不变），点「开始」继续','');
   };
   dom.step.onclick=function(){
     if(!def) return;
@@ -2591,7 +2621,7 @@ Lab.define({
     advance(0.1,true); /* 单步固定推进 0.1 s 物理时间，不受倍速影响 */
     drawAll(); setStatus('单步 +0.10 s · t = '+fmt(st.t,2)+' s','');
   };
-  dom.reset.onclick=function(){ if(def){ hardReset(); setStatus('已重置 · 点「播放演示」开始',''); } };
+  dom.reset.onclick=function(){ if(def){ hardReset(false); setStatus('已重置 · 回到初始状态，点「开始」播放',''); } };
   document.querySelectorAll('.speed button').forEach(function(b){
     b.onclick=function(){
       speed=parseFloat(b.dataset.sp);
