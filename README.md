@@ -2,7 +2,7 @@
 
 八年级物理「机械能 · 势能 · 机械效率」课堂演示模型。**单文件、纯离线、免安装**，浏览器打开即用，可直接拷到教室电脑或 U 盘。
 
-在线地址：<https://whitepaws-00.github.io/jixie-nengdian/>
+在线地址：<https://whitepaws-00.github.io/physical-model/>
 
 ## 七个模型
 
@@ -28,8 +28,8 @@
 
 ## 使用
 
-1. 打开 <https://whitepaws-00.github.io/jixie-nengdian/>，或下载 `index.html` 双击离线打开。
-2. 顶部「知识地图」选模型，或用 `#slope`、`#pulley` 等哈希直达（例如 `.../jixie-nengdian/#pulley`）。
+1. 打开 <https://whitepaws-00.github.io/physical-model/>，或下载 `index.html` 双击离线打开。
+2. 顶部「知识地图」选模型，或用 `#slope`、`#pulley` 等哈希直达（例如 `.../physical-model/#pulley`）。
 3. 空格播放/暂停、`R` 重置、`→` 单步、`I` 切换公式定律；右上「全屏投屏」适合投影。
 
 ## 说明
