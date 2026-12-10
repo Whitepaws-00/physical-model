@@ -1,0 +1,2547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>机械能互动课堂 · 八年级物理</title>
+<style>
+:root{
+  --bg:#eef3fa; --card:#ffffff; --ink:#14213d; --sub:#5a6c8c; --line:#dbe4f0;
+  --accent:#1d4ed8; --accent-soft:#e9f0ff; --accent-ink:#12328f;
+  --ep:#2563eb; --ek:#f97316; --ee:#8b5cf6; --heat:#ef4444; --total:#0d9488;
+  --shadow:0 2px 10px rgba(24,52,96,.07), 0 8px 24px rgba(24,52,96,.04);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg); color:var(--ink); min-height:100vh;
+  font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC","Hiragino Sans GB",Arial,sans-serif;
+  font-size:15px; line-height:1.55;
+}
+button{font-family:inherit;cursor:pointer;}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #93b4ff;outline-offset:2px;}
+
+/* ---------- 顶部 ---------- */
+.topbar{
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:14px 22px 12px;background:#fff;border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto;}
+.brand-mark{
+  width:42px;height:42px;border-radius:12px;flex:none;
+  background:linear-gradient(145deg,#2563eb,#0d9488);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:19px;
+  box-shadow:0 4px 12px rgba(37,99,235,.28);
+}
+.brand h1{margin:0;font-size:21px;letter-spacing:.5px;}
+.brand p{margin:1px 0 0;font-size:12.5px;color:var(--sub);}
+.top-tag{
+  font-size:12.5px;color:var(--accent-ink);background:var(--accent-soft);
+  border:1px solid #cfdeff;padding:5px 11px;border-radius:999px;white-space:nowrap;
+}
+.top-btn{
+  border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;
+  padding:8px 13px;font-size:13.5px;white-space:nowrap;
+}
+.top-btn:hover{border-color:#9cb8ee;background:#f6f9ff;}
+
+/* ---------- 标签栏 ---------- */
+.tabbar{
+  display:flex;gap:6px;padding:10px 22px;background:#fff;border-bottom:1px solid var(--line);
+  overflow-x:auto;scrollbar-width:thin;
+}
+.tab{
+  border:1px solid transparent;background:#f2f6fc;color:#405578;border-radius:10px;
+  padding:8px 15px;font-size:14px;white-space:nowrap;display:flex;align-items:center;gap:7px;
+}
+.tab:hover{background:#e7effc;}
+.tab .num{
+  font-size:11px;font-weight:700;color:#7c8fab;background:#fff;border:1px solid #dde6f3;
+  border-radius:6px;min-width:19px;text-align:center;padding:0 3px;
+}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 3px 10px rgba(29,78,216,.25);}
+.tab.active .num{color:#fff;background:rgba(255,255,255,.2);border-color:transparent;}
+
+main{padding:16px 22px 26px;max-width:2100px;margin:0 auto;}
+
+/* ---------- 首页 ---------- */
+.home-head{
+  background:linear-gradient(110deg,#1d4ed8,#2563eb 55%,#0d9488);
+  color:#fff;border-radius:16px;padding:26px 30px;box-shadow:var(--shadow);margin-bottom:16px;
+}
+.home-head h2{margin:0 0 6px;font-size:26px;}
+.home-head p{margin:0;opacity:.93;font-size:15px;max-width:900px;}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;}
+.hcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);}
+.hcard h3{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:9px;}
+.hcard h3 .dot{width:10px;height:10px;border-radius:50%;flex:none;}
+.hcard .fml{
+  font-family:"Cambria Math","Times New Roman",Georgia,serif;font-size:19px;
+  background:#f5f8fe;border-left:4px solid var(--accent);padding:9px 13px;border-radius:0 8px 8px 0;margin:8px 0;
+}
+.hcard p{margin:7px 0 0;color:var(--sub);font-size:14px;}
+.hcard .key{color:var(--accent-ink);font-weight:600;}
+.model-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px;margin-top:6px;}
+.model-tile{
+  text-align:left;border:1px solid var(--line);background:#fbfdff;border-radius:11px;padding:12px 14px;
+  display:flex;gap:10px;align-items:flex-start;transition:.15s;
+}
+.model-tile:hover{border-color:#8fb0f5;background:#f0f6ff;transform:translateY(-2px);}
+.model-tile .idx{font-weight:800;color:var(--accent);font-size:16px;line-height:1.2;}
+.model-tile b{display:block;font-size:14.5px;}
+.model-tile span{font-size:12.5px;color:var(--sub);}
+
+/* ---------- 实验区三栏 ---------- */
+.lab-grid{display:grid;grid-template-columns:272px minmax(0,1fr) 318px;gap:14px;align-items:start;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;}
+.card-hd{padding:12px 15px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px;}
+.card-hd h3{margin:0;font-size:15px;letter-spacing:.3px;}
+.card-hd .hint{margin-left:auto;font-size:12px;color:var(--sub);font-weight:400;}
+.card-bd{padding:13px 15px;}
+
+/* 参数控件 */
+.param{margin-bottom:12px;}
+.param:last-child{margin-bottom:2px;}
+.param-top{display:flex;align-items:baseline;gap:6px;margin-bottom:3px;}
+.param-top label{font-size:13.5px;color:#35496d;flex:1;}
+.param-val{font-size:14px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;}
+.param-unit{font-size:12px;color:var(--sub);}
+input[type=range]{width:100%;height:22px;margin:0;accent-color:var(--accent);cursor:pointer;}
+.param-note{font-size:11.5px;color:#8796b0;margin-top:1px;}
+.seg{display:flex;gap:5px;flex-wrap:wrap;}
+.seg button{
+  flex:1;min-width:62px;border:1px solid var(--line);background:#f7fafe;color:#405578;
+  border-radius:8px;padding:7px 6px;font-size:12.5px;
+}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
+.seg.seg-4 button{flex:0 0 calc(50% - 3px);}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px;}
+.switch-row span{font-size:13.5px;color:#35496d;}
+.sw{width:46px;height:25px;border-radius:999px;border:1px solid var(--line);background:#dfe7f2;position:relative;flex:none;}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);transition:.16s;}
+.sw.on{background:var(--accent);border-color:var(--accent);}
+.sw.on::after{left:23px;}
+.divider{height:1px;background:var(--line);margin:14px 0;}
+
+/* 播放控制 */
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.ctrl button{border-radius:9px;padding:9px 6px;font-size:13.5px;border:1px solid var(--line);background:#f7fafe;color:#35496d;}
+.ctrl button:hover{background:#eef4ff;border-color:#9db9ee;}
+.ctrl .primary{grid-column:1/-1;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;font-size:15px;padding:11px;}
+.ctrl .primary:hover{background:#1740b8;}
+.ctrl .primary.paused{background:#0d9488;border-color:#0d9488;}
+.speed{display:flex;gap:5px;margin-top:9px;align-items:center;}
+.speed span{font-size:12.5px;color:var(--sub);margin-right:auto;}
+.speed button{border:1px solid var(--line);background:#fff;color:#405578;border-radius:7px;padding:4px 9px;font-size:12.5px;}
+.speed button.on{background:var(--accent-soft);border-color:#a9c3f8;color:var(--accent-ink);font-weight:700;}
+.status-line{margin-top:10px;font-size:12.5px;color:var(--sub);text-align:center;min-height:19px;}
+.status-line.done{color:#b45309;font-weight:700;}
+
+/* 场景 */
+.scene-wrap{position:relative;width:100%;aspect-ratio:900/500;min-height:330px;background:#fff;}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;}
+.scene-badge{
+  position:absolute;left:14px;top:12px;background:rgba(255,255,255,.92);border:1px solid var(--line);
+  border-radius:9px;padding:5px 11px;font-size:12.5px;color:#405578;pointer-events:none;
+}
+.formula-strip{
+  border-top:1px solid var(--line);padding:10px 15px;background:#f9fbff;
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+}
+.fchip{
+  font-family:"Cambria Math","Times New Roman",Georgia,serif;font-size:15.5px;
+  background:#fff;border:1px solid #dce7f8;border-radius:8px;padding:4px 10px;color:#213a69;white-space:nowrap;
+}
+.intro-bar{font-size:13.5px;color:var(--sub);padding:9px 15px;border-bottom:1px solid var(--line);background:#fff;}
+/* 画布显示开关：全局唯一，切换模型后保持 */
+.scene-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 15px;background:#fbfdff;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--sub);}
+.scene-tools .tools-note{margin-left:auto;}
+.tool-btn{border:1px solid #a9c3f8;background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:5px 13px;font-size:13px;font-weight:700;cursor:pointer;}
+.tool-btn.off{background:#fff;border-color:var(--line);color:var(--sub);}
+.tool-btn:hover{filter:brightness(.97);}
+
+/* 读数 */
+.readouts{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.ro{background:#f7fafe;border:1px solid #e7eef9;border-radius:9px;padding:7px 9px;}
+.ro .l{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ro .v{font-size:15.5px;font-weight:700;font-variant-numeric:tabular-nums;color:#1b3057;line-height:1.3;white-space:nowrap;overflow:hidden;display:flex;align-items:baseline;gap:3px;}
+.ro .v small{font-size:10.5px;font-weight:500;color:var(--sub);flex:none;}
+
+/* 能量条 */
+.bar-row{display:grid;grid-template-columns:86px 1fr 66px;gap:7px;align-items:center;margin-bottom:8px;}
+.bar-row .l{font-size:12.5px;color:#35496d;white-space:nowrap;}
+.bar-row .v{font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums;color:#35496d;font-weight:600;}
+.bar-track{height:16px;background:#eef2f8;border-radius:9px;overflow:hidden;border:1px solid #e4eaf4;}
+.bar-fill{height:100%;border-radius:9px;width:0;transition:width .06s linear;}
+.bar-legend{font-size:11.5px;color:var(--sub);margin-top:8px;line-height:1.6;}
+
+/* 曲线 */
+.chart-card{margin-top:14px;}
+.chart-topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 15px 2px;}
+.chart-tabs{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 auto;}
+.chart-tabs button{border:1px solid var(--line);background:#f7fafe;color:#405578;border-radius:7px;padding:5px 12px;font-size:13px;}
+.chart-tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.chart-wrap{position:relative;height:212px;padding:4px 12px 6px;}
+#chart{width:100%;height:100%;display:block;}
+.chart-legend{display:flex;flex-wrap:wrap;gap:14px;padding:0 16px 12px;font-size:12.5px;color:#405578;}
+.chart-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
+.chart-topbar .vnow{margin-left:auto;font-size:14px;font-weight:700;color:#c2410c;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.chart-topbar .vnow.zero{color:#b45309;background:#fff7ed;border:1px solid #fcd34d;border-radius:7px;padding:2px 9px;}
+
+/* 教学区 */
+.teach-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;}
+.teach-card .card-bd{padding:12px 16px 15px;}
+.teach-card h4{margin:0 0 7px;font-size:14.5px;color:var(--accent-ink);}
+.teach-card ul{margin:0;padding-left:20px;}
+.teach-card li{font-size:13.5px;color:#3d4f6f;margin-bottom:6px;}
+.teach-card li b{color:#1b3057;}
+.q-num{display:inline-block;background:var(--accent-soft);color:var(--accent-ink);border-radius:6px;padding:0 6px;font-weight:700;margin-right:5px;}
+footer{text-align:center;color:#8b9ab3;font-size:12px;padding:6px 0 20px;}
+
+/* 数据表 */
+.data-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:9px;}
+.data-table th,.data-table td{border:1px solid var(--line);padding:5px 6px;text-align:center;white-space:nowrap;}
+.data-table th{background:#f2f6fc;color:#405578;font-weight:600;}
+.data-table td{font-variant-numeric:tabular-nums;}
+.mini-btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 10px;font-size:12.5px;color:#405578;}
+.mini-btn:hover{background:#eef4ff;border-color:#9db9ee;}
+
+@media (max-width:1420px){
+  .lab-grid{grid-template-columns:250px minmax(0,1fr);}
+  .col-right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;}
+}
+@media (max-width:1000px){
+  .lab-grid{grid-template-columns:1fr;}
+  .col-right{grid-column:auto;grid-template-columns:1fr 1fr;}
+  .teach-grid{grid-template-columns:1fr;}
+}
+@media (max-width:700px){
+  main{padding:12px;}
+  .topbar,.tabbar{padding-left:12px;padding-right:12px;}
+  .col-right,.home-grid{grid-template-columns:1fr;}
+  .brand h1{font-size:18px;}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">E</div>
+    <div>
+      <h1>机械能互动课堂</h1>
+      <p>八年级物理 · 功和机械能 / 简单机械 · 可交互演示模型</p>
+    </div>
+  </div>
+  <span class="top-tag">离线可用 · 投影优化</span>
+  <button class="top-btn" id="btnHomeTop">知识地图</button>
+  <button class="top-btn" id="btnFull">全屏投屏</button>
+</header>
+
+<nav class="tabbar" id="tabbar"></nav>
+
+<main>
+  <!-- ======================= 首页 ======================= -->
+  <section id="home">
+    <div class="home-head">
+      <h2>从「做功」到「机械效率」：一条能量主线</h2>
+      <p>本章所有模型都围绕同一个问题：能量从哪里来、变成什么、最后去了哪里。左侧调参数，中间看过程，右侧读数据——先让学生预测，再点播放验证。</p>
+    </div>
+    <div class="home-grid">
+      <div class="hcard">
+        <h3><span class="dot" style="background:var(--accent)"></span>功与功率</h3>
+        <div class="fml">W = F·s&nbsp;&nbsp;|&nbsp;&nbsp;P = W / t = F·v</div>
+        <p>做功两个必要因素：<span class="key">作用在物体上的力</span>、<span class="key">物体沿力的方向移动的距离</span>。功率表示做功的快慢。</p>
+      </div>
+      <div class="hcard">
+        <h3><span class="dot" style="background:var(--ep)"></span>动能与势能</h3>
+        <div class="fml">E<sub>k</sub> = ½mv²&nbsp;&nbsp;E<sub>p</sub> = mgh&nbsp;&nbsp;E<sub>弹</sub> = ½kx²</div>
+        <p>动能看<span class="key">质量和速度</span>；重力势能看<span class="key">质量和高度</span>（相对零势面）；弹性势能看<span class="key">形变量和劲度系数</span>。</p>
+      </div>
+      <div class="hcard">
+        <h3><span class="dot" style="background:var(--total)"></span>机械能及其转化</h3>
+        <div class="fml">E<sub>机</sub> = E<sub>k</sub> + E<sub>p</sub> + E<sub>弹</sub></div>
+        <p>只有重力或弹力做功时，<span class="key">机械能守恒</span>。有摩擦/阻力做功，机械能减少，减少量等于摩擦产生的内能：<span class="key">ΔE = W<sub>阻</sub></span>。</p>
+      </div>
+      <div class="hcard">
+        <h3><span class="dot" style="background:var(--heat)"></span>机械效率</h3>
+        <div class="fml">η = W<sub>有</sub> / W<sub>总</sub> × 100%&nbsp;&nbsp;(η &lt; 1)</div>
+        <p>使用任何机械都<span class="key">不省功</span>。额外功用于克服摩擦、提升机械自身；减小额外功、增大有用功可提高 η。</p>
+      </div>
+    </div>
+    <div class="hcard" style="margin-top:14px;">
+      <h3><span class="dot" style="background:var(--ee)"></span>七个可交互模型</h3>
+      <p style="margin-bottom:10px;">按课堂推进顺序排列，点击任意卡片直接进入该模型。</p>
+      <div class="model-list" id="modelTiles"></div>
+    </div>
+  </section>
+
+  <!-- ======================= 实验区 ======================= -->
+  <section id="lab" hidden>
+    <div class="lab-grid">
+      <!-- 左：参数 + 控制 -->
+      <div class="col-left">
+        <div class="card">
+          <div class="card-hd"><h3>实验参数</h3><span class="hint">拖动滑块</span></div>
+          <div class="card-bd" id="params"></div>
+        </div>
+        <div class="card" style="margin-top:14px;">
+          <div class="card-hd"><h3>演示控制</h3></div>
+          <div class="card-bd">
+            <div class="ctrl">
+              <button class="primary paused" id="btnPlay">播放演示</button>
+              <button id="btnStep">单步 +0.1s</button>
+              <button id="btnReset">重置</button>
+            </div>
+            <div class="speed">
+              <span>播放速度</span>
+              <button data-sp="0.25">0.25×</button>
+              <button data-sp="0.5">0.5×</button>
+              <button data-sp="1" class="on">1×</button>
+              <button data-sp="2">2×</button>
+            </div>
+            <div class="status-line" id="statusLine">就绪 · 点「播放演示」开始</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中：场景 + 与模型等宽的实时曲线 -->
+      <div class="col-center">
+        <div class="card">
+          <div class="intro-bar" id="introBar"></div>
+          <div class="scene-tools">
+            <span>画布显示</span>
+            <button class="tool-btn" id="btnInfo" aria-pressed="true" title="控制画布内的公式、定律与状态结论文字（快捷键 I）">公式定律 · 开</button>
+            <span class="tools-note">关闭后隐藏画布内的公式 / 定律 / 状态结论文字，只保留物理量标注与运动轨迹（七个模型通用）</span>
+          </div>
+          <div class="scene-wrap">
+            <canvas id="scene"></canvas>
+            <div class="scene-badge" id="sceneBadge"></div>
+          </div>
+          <div class="formula-strip" id="formulaStrip"></div>
+        </div>
+        <div class="card chart-card">
+          <div class="card-hd"><h3>实时曲线</h3><span class="hint">横轴 0 ~ 演示最大秒数 + 1 s · 固定不滚动 · 与动画同步</span></div>
+          <div class="chart-topbar">
+            <div class="chart-tabs" id="chartTabs"></div>
+            <span class="vnow" id="chartVNow">v = 0.00 m/s</span>
+          </div>
+          <div class="chart-wrap"><canvas id="chart"></canvas></div>
+          <div class="chart-legend" id="chartLegend"></div>
+        </div>
+      </div>
+
+      <!-- 右：数据 -->
+      <div class="col-right">
+        <div class="card">
+          <div class="card-hd"><h3>实时读数</h3><span class="hint" id="clock">t = 0.00 s</span></div>
+          <div class="card-bd"><div class="readouts" id="readouts"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h3>能量分解</h3><span class="hint">单位 J</span></div>
+          <div class="card-bd">
+            <div id="bars"></div>
+            <div class="bar-legend" id="barLegend"></div>
+          </div>
+        </div>
+        <div class="card" id="extraCard" hidden>
+          <div class="card-hd"><h3 id="extraTitle">实验记录</h3></div>
+          <div class="card-bd" id="extraBody"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="teach-grid">
+      <div class="card teach-card">
+        <div class="card-hd"><h3>本课要点</h3></div>
+        <div class="card-bd"><ul id="tipsList"></ul></div>
+      </div>
+      <div class="card teach-card">
+        <div class="card-hd"><h3>课堂思考题（先预测，再验证）</h3></div>
+        <div class="card-bd"><ul id="questionList"></ul></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</footer>
+
+<script>
+/* =====================================================================
+   核心：命名空间、配色、格式化、绘图工具、曲线组件
+   ===================================================================== */
+const Lab = {
+  defs: {}, order: [],
+  define: function(d){ this.defs[d.id] = d; this.order.push(d.id); },
+  C: {
+    ink:'#14213d', sub:'#5a6c8c', line:'#dbe4f0', grid:'#eef3fa',
+    ep:'#2563eb', ek:'#f97316', ee:'#8b5cf6', heat:'#ef4444', total:'#0d9488',
+    accent:'#1d4ed8', ground:'#94a3b8', steel:'#64748b', wood:'#c98a4b',
+    soft:'#e9f0ff', white:'#ffffff'
+  },
+  showInfo: true,   /* 画布内公式 / 定律 / 状态结论提示总开关（按钮文案「公式定律」），对所有模型生效 */
+  clamp: function(v,a,b){ return v<a?a:(v>b?b:v); },
+  fmt: function(v,n){
+    if(!isFinite(v)) return '--';
+    n = (n===undefined)?2:n;
+    var a = Math.abs(v);
+    if(a!==0 && a<0.001) return v.toExponential(1);
+    return v.toFixed(n);
+  },
+  lerp: function(a,b,t){ return a+(b-a)*t; }
+};
+/* 七个模型共用的重力环境：默认地球 10（初中常用近似值 g = 10 N/kg），另保留地球 9.8 / 月球 1.6 / 火星 3.7 供对比 */
+Lab.G_OPTIONS = [
+  {t:'地球 9.8', v:9.8},
+  {t:'地球 10', v:10},
+  {t:'月球 1.6', v:1.6},
+  {t:'火星 3.7', v:3.7}
+];
+
+/* ---------------- 绘图工具 ---------------- */
+const Gfx = (function(){
+  function roundRect(g,x,y,w,h,r){
+    r = Math.min(r, Math.abs(w)/2, Math.abs(h)/2);
+    g.beginPath();
+    g.moveTo(x+r,y); g.lineTo(x+w-r,y); g.quadraticCurveTo(x+w,y,x+w,y+r);
+    g.lineTo(x+w,y+h-r); g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    g.lineTo(x+r,y+h); g.quadraticCurveTo(x,y+h,x,y+h-r);
+    g.lineTo(x,y+r); g.quadraticCurveTo(x,y,x+r,y); g.closePath();
+  }
+  /* 每帧收集已绘制的文字框，供统一的「物体旁速度标签」自动避让 */
+  var boxes=[];
+  function beginFrame(){ boxes=[]; }
+  function text(g,str,x,y,o){
+    o = o||{};
+    if(o.info && !Lab.showInfo) return;   /* 公式 / 定律 / 状态结论提示受总开关控制 */
+    var size = o.size||16, color = o.color||Lab.C.ink;
+    g.save();
+    g.font = (o.bold?'700 ':'') + size + 'px "Microsoft YaHei","PingFang SC",sans-serif';
+    g.textAlign = o.align||'left'; g.textBaseline = o.baseline||'middle';
+    var w = g.measureText(str).width + (o.pad!==undefined?o.pad:10)*2;
+    var h = size+9;
+    var bx = x - (o.align==='center'? w/2 : (o.align==='right'? w : 0));
+    var by = y-h/2;
+    boxes.push({x:bx,y:by,w:w,h:h});
+    if(o.bg){
+      roundRect(g,bx,by,w,h,6); g.fillStyle=o.bg; g.fill();
+      if(o.border){ g.strokeStyle=o.border; g.lineWidth=1; g.stroke(); }
+    }
+    g.fillStyle = color; g.fillText(str,x,y);
+    g.restore();
+  }
+  /* 在物体周围选一个不与已有文字框重叠、且在画布内的标签锚点 */
+  function place(cx,cy,r,w,h,DW,DH){
+    var cand=[
+      [ r+16, -r-14, 'left'], [ 0, -r-30, 'center'], [ r+16, 0, 'left'],
+      [ -(r+16), -r-14, 'right'], [ 0, r+30, 'center'], [ -(r+16), 0, 'right'],
+      [ r+16, r+14, 'left'], [ -(r+16), r+14, 'right']
+    ];
+    var best=null, bestScore=1e9;
+    for(var i=0;i<cand.length;i++){
+      var c=cand[i], ax=cx+c[0], ay=cy+c[1], al=c[2];
+      var bx=ax-(al==='center'?w/2:(al==='right'?w:0)), by=ay-h/2;
+      if(bx<8||by<8||bx+w>DW-8||by+h>DH-8) continue;
+      var bad=i;
+      for(var j=0;j<boxes.length;j++){
+        var b=boxes[j];
+        if(bx<b.x+b.w+5&&bx+w+5>b.x&&by<b.y+b.h+5&&by+h+5>b.y){ bad+=12; break; }
+      }
+      if(bad===i) return {x:ax,y:ay,align:al};
+      if(bad<bestScore){ bestScore=bad; best={x:ax,y:ay,align:al}; }
+    }
+    return best||{x:Lab.clamp(cx+r+16,8,Math.max(8,DW-w-8)),
+                  y:Lab.clamp(cy-r-14,h/2+8,Math.max(h/2+8,DH-h/2-8)),align:'left'};
+  }
+  function line(g,x1,y1,x2,y2,color,w){
+    g.save(); g.strokeStyle=color||Lab.C.ink; g.lineWidth=w||2;
+    g.lineCap='round'; g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke(); g.restore();
+  }
+  function dashed(g,x1,y1,x2,y2,color,w,dash){
+    g.save(); g.strokeStyle=color||Lab.C.sub; g.lineWidth=w||1.5;
+    g.setLineDash(dash||[7,6]); g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke(); g.restore();
+  }
+  function arrow(g,x1,y1,x2,y2,color,w,head){
+    color=color||Lab.C.accent; w=w||3; head=head||11;
+    var dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy);
+    if(L<2) return;
+    var ux=dx/L, uy=dy/L;
+    g.save(); g.strokeStyle=color; g.fillStyle=color; g.lineWidth=w; g.lineCap='round';
+    g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2-ux*head*0.7,y2-uy*head*0.7); g.stroke();
+    g.beginPath(); g.moveTo(x2,y2);
+    g.lineTo(x2-ux*head - uy*head*0.5, y2-uy*head + ux*head*0.5);
+    g.lineTo(x2-ux*head + uy*head*0.5, y2-uy*head - ux*head*0.5);
+    g.closePath(); g.fill(); g.restore();
+  }
+  function dimH(g,x1,x2,y,label,color){
+    color=color||Lab.C.sub;
+    dashed(g,x1,y-8,x1,y+8,color,1); dashed(g,x2,y-8,x2,y+8,color,1);
+    line(g,x1,y,x2,y,color,1.5);
+    arrow(g,(x1+x2)/2+9,y,(x1+x2)/2,y,color,1.5,6);
+    arrow(g,(x1+x2)/2-9,y,(x1+x2)/2,y,color,1.5,6);
+    if(label) text(g,label,(x1+x2)/2,y-13,{size:14,color:color,align:'center',bold:true,bg:'#fff',pad:4});
+  }
+  function dimV(g,y1,y2,x,label,color){
+    color=color||Lab.C.sub;
+    dashed(g,x-8,y1,x+8,y1,color,1); dashed(g,x-8,y2,x+8,y2,color,1);
+    line(g,x,y1,x,y2,color,1.5);
+    arrow(g,x,(y1+y2)/2+9,x,(y1+y2)/2,color,1.5,6);
+    arrow(g,x,(y1+y2)/2-9,x,(y1+y2)/2,color,1.5,6);
+    if(label) text(g,label,x-10,(y1+y2)/2,{size:14,color:color,align:'right',bold:true,bg:'#fff',pad:4});
+  }
+  function grid(g,w,h){
+    g.save(); g.fillStyle='#ffffff'; g.fillRect(0,0,w,h);
+    g.strokeStyle=Lab.C.grid; g.lineWidth=1;
+    for(var x=0;x<=w;x+=30){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,h); g.stroke(); }
+    for(var y=0;y<=h;y+=30){ g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke(); }
+    g.restore();
+  }
+  /* 斜面：top=(顶端) bot=(底端) cornerX=直角边的 x；warm 同 ground，表示摩擦生热后的变暖程度 */
+  function ramp(g,top,bot,cornerX,warm){
+    warm=warm||0;
+    g.save();
+    g.beginPath(); g.moveTo(top[0],top[1]); g.lineTo(bot[0],bot[1]); g.lineTo(cornerX,bot[1]); g.closePath();
+    g.fillStyle=warmColor('#eaf1fb',warm*0.9); g.fill();
+    g.strokeStyle=warmColor('#8fa6c9',warm); g.lineWidth=2; g.stroke();
+    g.beginPath(); g.moveTo(top[0],top[1]); g.lineTo(bot[0],bot[1]);
+    g.strokeStyle=warmColor('#334e7c',warm); g.lineWidth=4; g.stroke();
+    g.restore();
+  }
+  /* 十六进制色 → rgb 三元组 */
+  function hex2rgb(h){
+    h=String(h||'#94a3b8').replace('#','');
+    if(h.length===3) h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    var n=parseInt(h,16);
+    if(isNaN(n)) n=0x94a3b8;
+    return [(n>>16)&255,(n>>8)&255,n&255];
+  }
+  /* 摩擦生热 → 表面变暖：把基色按 t∈[0,1] 向浅橙 (#fdba74) 过渡
+     t=0 保持原色，t=1 完全变成浅橙；用于表达「表面吸收机械能、内能增加、温度升高」 */
+  function warmColor(hex,t){
+    t=Math.max(0,Math.min(1,t||0));
+    var a=hex2rgb(hex), b=[253,186,116];
+    return 'rgb('+Math.round(a[0]+(b[0]-a[0])*t)+','+
+                  Math.round(a[1]+(b[1]-a[1])*t)+','+
+                  Math.round(a[2]+(b[2]-a[2])*t)+')';
+  }
+  /* 平面 / 地面：warm 为摩擦生热带来的「变暖程度」，颜色随内能增加逐渐变浅橙 */
+  function ground(g,x,y,w,h,color,warm){
+    color=color||Lab.C.ground;
+    warm=warm||0;
+    g.save();
+    g.fillStyle=warmColor('#e8edf5',warm*0.9); g.fillRect(x,y,w,h);
+    g.strokeStyle=warmColor(color,warm); g.lineWidth=3; g.beginPath(); g.moveTo(x,y); g.lineTo(x+w,y); g.stroke();
+    g.beginPath(); g.rect(x,y,w,h); g.clip();
+    g.strokeStyle=warm>0?'rgba(180,120,70,.34)':'rgba(100,116,139,.28)'; g.lineWidth=1.5;
+    for(var i=x-h;i<x+w;i+=14){ g.beginPath(); g.moveTo(i,y+h); g.lineTo(i+h,y); g.stroke(); }
+    g.restore();
+  }
+  /* 锯齿弹簧：从 (x1,y1) 到 (x2,y2) */
+  function spring(g,x1,y1,x2,y2,o){
+    o=o||{};
+    var coils=o.coils||9, amp=o.amp||13, lead=o.lead||16;
+    var color=o.color||Lab.C.steel, w=o.width||3;
+    var dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy);
+    if(L<4) return;
+    var ux=dx/L, uy=dy/L, px=-uy, py=ux;
+    var usable=Math.max(L-2*lead,10), n=coils*2;
+    var pts=[[x1,y1],[x1+ux*lead,y1+uy*lead]];
+    for(var i=1;i<n;i++){
+      var t=i/n, d=lead+usable*t, side=(i%2===1)?1:-1;
+      pts.push([x1+ux*d+px*amp*side, y1+uy*d+py*amp*side]);
+    }
+    pts.push([x1+ux*(L-lead),y1+uy*(L-lead)],[x2,y2]);
+    g.save(); g.strokeStyle=color; g.lineWidth=w; g.lineJoin='round'; g.lineCap='round';
+    g.beginPath(); g.moveTo(pts[0][0],pts[0][1]);
+    for(var j=1;j<pts.length;j++) g.lineTo(pts[j][0],pts[j][1]);
+    g.stroke(); g.restore();
+  }
+  function block(g,x,y,w,h,color,o){
+    o=o||{}; color=color||'#f5b971';
+    g.save();
+    roundRect(g,x,y,w,h,6); g.fillStyle=color; g.fill();
+    g.strokeStyle=o.border||'#b4762f'; g.lineWidth=2; g.stroke();
+    g.fillStyle='rgba(255,255,255,.35)'; roundRect(g,x+4,y+4,w-8,Math.min(9,h/5),3); g.fill();
+    if(o.label) text(g,o.label,x+w/2,y+h/2,{size:o.size||15,color:'#5b3a12',align:'center',bold:true});
+    g.restore();
+  }
+  function wheel(g,x,y,r,color){
+    g.save();
+    g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fillStyle='#334155'; g.fill();
+    g.beginPath(); g.arc(x,y,r*0.45,0,Math.PI*2); g.fillStyle='#cbd5e1'; g.fill();
+    g.beginPath(); g.arc(x,y,r*0.16,0,Math.PI*2); g.fillStyle=color||'#475569'; g.fill();
+    g.restore();
+  }
+  function cart(g,cx,cy,w,h,angle,color){
+    g.save(); g.translate(cx,cy); g.rotate(angle||0);
+    var r=w*0.13;
+    roundRect(g,-w/2,-h/2,w,h,7); g.fillStyle=color||'#60a5fa'; g.fill();
+    g.strokeStyle='#1e40af'; g.lineWidth=2.5; g.stroke();
+    g.fillStyle='rgba(255,255,255,.55)'; roundRect(g,-w/2+7,-h/2+6,w*0.36,h*0.42,4); g.fill();
+    wheel(g,-w*0.29,h/2+r*0.55,r,'#1e3a8a'); wheel(g,w*0.29,h/2+r*0.55,r,'#1e3a8a');
+    g.restore();
+  }
+  function pulley(g,x,y,r,o){
+    o=o||{};
+    g.save();
+    g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fillStyle='#e2e8f0'; g.fill();
+    g.strokeStyle=o.color||'#475569'; g.lineWidth=3; g.stroke();
+    g.beginPath(); g.arc(x,y,r*0.62,0,Math.PI*2); g.strokeStyle='#aab6c8'; g.lineWidth=2; g.stroke();
+    g.beginPath(); g.arc(x,y,4,0,Math.PI*2); g.fillStyle=o.color||'#475569'; g.fill();
+    g.restore();
+  }
+  /* 简笔小人：x,y 为脚底中心，s 为缩放（身高约 100*s） */
+  function person(g,x,y,s,o){
+    o=o||{}; s=s||1;
+    g.save(); g.translate(x,y); g.scale(s,s);
+    g.lineCap='round'; g.lineJoin='round';
+    var body=o.color||'#334155', skin='#f2c9a0';
+    g.strokeStyle=body; g.lineWidth=7;
+    g.beginPath(); g.moveTo(0,-38); g.lineTo(0,-72); g.stroke();           /* 躯干 */
+    g.beginPath(); g.moveTo(0,-38); g.lineTo(-15,0); g.stroke();            /* 左腿 */
+    g.beginPath(); g.moveTo(0,-38); g.lineTo(16,0); g.stroke();             /* 右腿 */
+    if(o.pose==='pull'){
+      g.beginPath(); g.moveTo(0,-65); g.lineTo(24,-58); g.lineTo(38,-42); g.stroke();
+      g.beginPath(); g.moveTo(0,-65); g.lineTo(20,-70); g.lineTo(34,-62); g.stroke();
+    }else if(o.pose==='push'){
+      g.beginPath(); g.moveTo(0,-65); g.lineTo(22,-58); g.stroke();
+      g.beginPath(); g.moveTo(0,-65); g.lineTo(20,-52); g.stroke();
+    }else{
+      g.beginPath(); g.moveTo(0,-65); g.lineTo(-17,-48); g.stroke();
+      g.beginPath(); g.moveTo(0,-65); g.lineTo(17,-48); g.stroke();
+    }
+    g.beginPath(); g.arc(0,-85,12,0,Math.PI*2); g.fillStyle=skin; g.fill();
+    g.strokeStyle=body; g.lineWidth=2.5; g.stroke();
+    g.restore();
+  }
+  function rope(g,pts,color,w){
+    g.save(); g.strokeStyle=color||'#b4762f'; g.lineWidth=w||3; g.lineJoin='round'; g.lineCap='round';
+    g.beginPath(); g.moveTo(pts[0][0],pts[0][1]);
+    for(var i=1;i<pts.length;i++) g.lineTo(pts[i][0],pts[i][1]);
+    g.stroke(); g.restore();
+  }
+  /* 圆弧取点：角度制（canvas：0°=右、90°=下、180°=左、270°=上）
+     mode='top' 取不经过轮底(90°)的那段弧；mode='bottom' 取经过轮底的那段弧 */
+  function arcPts(cx,cy,r,a0,a1,mode){
+    var inc=((a1-a0)%360+360)%360; if(inc<1e-6) inc=360;
+    var dec=360-inc;
+    function has(d,t){ return ((((t-a0)%360)+360)%360)<=d+1e-6; }
+    var d,dir;
+    if(mode==='bottom'){ var hb=has(inc,90); d=hb?inc:dec; dir=hb?1:-1; }
+    else { var ht=has(inc,90); d=ht?dec:inc; dir=ht?-1:1; }
+    var n=Math.max(3,Math.ceil(d/9)), out=[];
+    for(var i=0;i<=n;i++){
+      var a=(a0+dir*d*i/n)*Math.PI/180;
+      out.push([cx+r*Math.cos(a), cy+r*Math.sin(a)]);
+    }
+    return out;
+  }
+  /* 两圆公切线：mode='ext' 外公切线（两圆在绳同侧）、'int' 内公切线（两圆在绳异侧）
+     返回两条分支 {t1:圆1上的切点, t2:圆2上的切点}，调用方按需要挑一条 */
+  function tangentPair(C1,r1,C2,r2,mode){
+    var dx=C2[0]-C1[0], dy=C2[1]-C1[1], d=Math.sqrt(dx*dx+dy*dy), out=[];
+    if(d<1e-6) return out;
+    var base=Math.atan2(dy,dx), off;
+    if(mode==='ext'){ if(d<=Math.abs(r2-r1)) return out; off=Math.acos((r2-r1)/d); }
+    else { if(d<=r1+r2) return out; off=Math.acos(-(r1+r2)/d); }
+    [base+off, base-off].forEach(function(psi){
+      var nx=Math.cos(psi), ny=Math.sin(psi);
+      var t1=[C1[0]-r1*nx, C1[1]-r1*ny];
+      var t2=(mode==='ext')?[C2[0]-r2*nx,C2[1]-r2*ny]:[C2[0]+r2*nx,C2[1]+r2*ny];
+      out.push({t1:t1,t2:t2});
+    });
+    return out;
+  }
+  /* 圆外一点向圆作切线：返回两个切点角（角度制，与 arcPts 一致） */
+  function tangentAngles(cx,cy,r,P){
+    var dx=P[0]-cx, dy=P[1]-cy, d=Math.sqrt(dx*dx+dy*dy);
+    if(d<=r) return [];
+    var base=Math.atan2(dy,dx), off=Math.acos(r/d);
+    return [(base-off)*180/Math.PI, (base+off)*180/Math.PI];
+  }
+  function tag(g,str,x,y,color){
+    text(g,str,x,y,{size:14,color:color||Lab.C.ink,bold:true,bg:'rgba(255,255,255,.93)',border:'#dbe4f0',pad:7,align:'left'});
+  }
+  return {roundRect,text,line,dashed,arrow,dimH,dimV,grid,ground,ramp,spring,block,wheel,cart,pulley,person,rope,arcPts,tangentPair,tangentAngles,hex2rgb,warmColor,tag,beginFrame,place};
+})();
+Lab.gfx = Gfx;
+/* 点到线段的最近位置参数 t∈[0,1]：用于把拖动约束在直线型轨迹上 */
+Lab.projectT = function(px,py,x1,y1,x2,y2){
+  const dx=x2-x1, dy=y2-y1, L2=dx*dx+dy*dy;
+  if(L2<1e-9) return 0;
+  return Lab.clamp(((px-x1)*dx+(py-y1)*dy)/L2,0,1);
+};
+
+/* ---------------- 实时曲线 ---------------- */
+class TimeChart{
+  constructor(canvas, windowSec, opts){
+    this.c = canvas; this.g = canvas.getContext('2d');
+    this.win = windowSec||12; this.buf = []; this.max = 1200;
+    opts = opts||{}; this.zeroLabel = opts.zeroLabel||'';   /* 有值则该图始终标出 v = 0 */
+    this.tMax = opts.tMax||0;   /* >0 时横轴固定为 0 ~ tMax，不再滚动展开 */
+  }
+  clear(){ this.buf.length = 0; }
+  push(t, vals){ this.buf.push({t:t, v:vals}); if(this.buf.length>this.max) this.buf.shift(); }
+  resize(){
+    var dpr = window.devicePixelRatio||1;
+    var r = this.c.getBoundingClientRect();
+    this.c.width = Math.max(1,Math.round(r.width*dpr));
+    this.c.height = Math.max(1,Math.round(r.height*dpr));
+    this.w = r.width; this.h = r.height; this.dpr = dpr;
+  }
+  draw(series, tNow){
+    if(!this.w) this.resize();
+    var g=this.g, w=this.w, h=this.h, dpr=this.dpr;
+    g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
+    /* 宽图：留白与刻度密度按横向比例放宽 */
+    var padL=54, padR=16, padT=14, padB=28;
+    var pw=w-padL-padR, ph=h-padT-padB;
+    if(pw<20||ph<20) return;
+    /* 横轴固定为「演示最大秒数 + 1 s」：不滚动、不拉伸，演示结束刚好画到右端 */
+    var t0=0, t1;
+    if(this.tMax>0) t1=this.tMax;
+    else{
+      var win=Math.min(this.win,Math.max(4,tNow));
+      t0=Math.max(0,tNow-win); t1=Math.max(win,tNow);
+    }
+    var pts=this.buf.filter(function(x){return x.t>=t0-0.001 && x.t<=t1+0.001;});
+    var lo=0, hi=0;
+    for(var i=0;i<pts.length;i++) for(var j=0;j<pts[i].v.length;j++){
+      var v=pts[i].v[j]; if(!isFinite(v)) continue;
+      if(v<lo) lo=v; if(v>hi) hi=v;
+    }
+    if(hi-lo<0.5) hi=lo+1;
+    /* v–t 图：强制把 v = 0 纳入量程并留出余量，零基准线不贴边、始终可见 */
+    if(this.zeroLabel){
+      var zp=Math.max(0.25,(hi-lo)*0.08);
+      if(lo>-zp) lo=-zp;
+      if(hi<zp) hi=zp;
+    }
+    var span=hi-lo; hi+=span*0.10; if(lo<0) lo-=span*0.10; span=hi-lo;
+    g.save();
+    g.fillStyle='#fbfdff'; Gfx.roundRect(g,padL,padT,pw,ph,6); g.fill();
+    g.strokeStyle='#e6edf7'; g.lineWidth=1;
+    for(var k=0;k<=4;k++){
+      var yy=padT+ph*k/4;
+      g.beginPath(); g.moveTo(padL,yy); g.lineTo(padL+pw,yy); g.stroke();
+      var val=hi-(hi-lo)*k/4;
+      g.fillStyle='#7c8fab'; g.font='12px "Microsoft YaHei",sans-serif'; g.textAlign='right'; g.textBaseline='middle';
+      g.fillText((Math.abs(val)>=100?val.toFixed(0):val.toFixed(1)),padL-8,yy);
+    }
+    for(var k2=0;k2<=6;k2++){
+      var xx=padL+pw*k2/6;
+      g.beginPath(); g.moveTo(xx,padT); g.lineTo(xx,padT+ph); g.stroke();
+      g.fillStyle='#7c8fab'; g.font='12px "Microsoft YaHei",sans-serif';
+      g.textAlign='center'; g.textBaseline='top';
+      g.fillText((t0+(t1-t0)*k2/6).toFixed(1)+'s',xx,padT+ph+6);
+    }
+    function X(t){ return padL + (t-t0)/(t1-t0)*pw; }
+    function Y(v){ return padT + (hi-v)/(hi-lo)*ph; }
+    /* v–t 图无论是否出现负速度，都在图中明确标出 v = 0 */
+    if(this.zeroLabel || (lo<0&&hi>0)){
+      g.save();
+      g.strokeStyle=this.zeroLabel?'#f59e0b':'#b6c2d6';
+      g.lineWidth=this.zeroLabel?1.8:1.6;
+      if(this.zeroLabel) g.setLineDash([7,4]);
+      g.beginPath(); g.moveTo(padL,Y(0)); g.lineTo(padL+pw,Y(0)); g.stroke();
+      g.restore();
+      if(this.zeroLabel){
+        g.save();
+        g.font='700 12px "Microsoft YaHei",sans-serif';
+        g.textAlign='right'; g.textBaseline='middle';
+        var zt='v = 0', zw=g.measureText(zt).width+12;
+        var zy=Lab.clamp(Y(0)-13,padT+10,padT+ph-10);
+        g.fillStyle='#fffbeb'; Gfx.roundRect(g,padL+pw-zw-5,zy-9,zw,18,4); g.fill();
+        g.strokeStyle='#fcd34d'; g.lineWidth=1; g.stroke();
+        g.fillStyle='#b45309'; g.fillText(zt,padL+pw-11,zy);
+        g.restore();
+      }
+    }
+    g.save(); g.beginPath(); g.rect(padL,padT,pw,ph); g.clip();  /* 超出横轴上限的部分不溢出 */
+    for(var s=0;s<series.length;s++){
+      if(!pts.length) break;
+      g.beginPath(); g.strokeStyle=series[s].c; g.lineWidth=2.6; g.lineJoin='round';
+      if(series[s].dash) g.setLineDash([6,4]); else g.setLineDash([]);
+      var started=false;
+      for(var i2=0;i2<pts.length;i2++){
+        var v2=pts[i2].v[s]; if(!isFinite(v2)) continue;
+        var xx2=X(pts[i2].t), yy2=Y(v2);
+        if(!started){ g.moveTo(xx2,yy2); started=true; } else g.lineTo(xx2,yy2);
+      }
+      g.stroke(); g.setLineDash([]);
+    }
+    g.restore();
+    g.restore();
+  }
+}
+Lab.TimeChart = TimeChart;
+const fmt = Lab.fmt;   /* 全局简写，供各模型脚本使用 */
+</script>
+
+<!-- 以下为各交互模型，按课堂推进顺序排列 -->
+<script>
+/* ============ 1. 小车滑坡：重力势能 ↔ 动能 ============ */
+Lab.define({
+  id:'slope', name:'小车滑坡', tag:'重力势能 → 动能', design:[1120,500], ownVelLabel:true,
+  intro:'小车从斜面顶端由静止滑下：高度降低、速度增大，重力势能转化为动能；开启摩擦后可看到一部分机械能变成内能。',
+  params:[
+    {k:'g',  label:'重力环境 g', type:'select', v:10, options:Lab.G_OPTIONS},
+    {k:'m',  label:'小车质量 m', min:0.5,max:5,step:0.1,v:1,unit:'kg'},
+    {k:'h',  label:'释放高度 h', min:0.5,max:5,step:0.1,v:3,unit:'m'},
+    {k:'deg',label:'斜面倾角 θ', min:15,max:60,step:1,v:30,unit:'°'},
+    {k:'mu', label:'摩擦系数 μ', min:0,max:0.45,step:0.01,v:0,unit:'',dec:2,note:'0 表示光滑轨道（机械能守恒）'},
+    {k:'compare',label:'叠加对照车（质量 2m）',type:'switch',v:false,live:true}
+  ],
+  formulas:['E<sub>p</sub> = mgh','E<sub>k</sub> = ½mv²','mgh = ½mv² &nbsp;(光滑)','Q = f·s = μmg·cosθ·s','v<sub>底</sub> = √(2gh)'],
+  barLegend:'条形图满格 = 初始总机械能 mgh。光滑时 E<sub>机</sub> 恒等于初始值；有摩擦时 E<sub>机</sub> + Q = mgh。',
+  tips:[
+    '<b>零势面</b>：本模型取水平面为重力势能零点，高度改变时 E<sub>p</sub> 才随之改变。',
+    '光滑时 <b>mgh = ½mv²</b>，末速度 v = √(2gh)，与小车质量、斜面倾角<b>都无关</b>；倾角只影响下滑时间。',
+    '有摩擦时 <b>E<sub>机</sub> + Q = mgh</b> 仍成立：机械能不守恒，但总能量守恒，损失的部分变成内能。',
+    '换到月球后 g 变小，同一高度释放的末速度变小，但能量转化关系完全不变。'
+  ],
+  questions:[
+    '把质量从 1 kg 加到 3 kg，小车到达底端的速度会变吗？动能会变吗？先预测再用「叠加对照车」验证。',
+    '保持高度不变，把倾角从 30° 调到 60°，末速度变不变？下滑时间变不变？',
+    '把 μ 调到 0.2，观察能量条：减少的机械能去哪了？Q 与路程是线性关系吗？'
+  ],
+  charts:[
+    {name:'能量',unit:'J',get:function(s,p){
+      return [{l:'重力势能',v:s.Ep,c:Lab.C.ep},{l:'动能',v:s.Ek,c:Lab.C.ek},
+              {l:'机械能',v:s.E,c:Lab.C.total},{l:'摩擦生热',v:s.Q,c:Lab.C.heat}];
+    }},
+    {name:'路程',unit:'m',get:function(s,p){
+      return [{l:'沿轨道已走路程',v:s.q+s.d,c:Lab.C.ep}];
+    }}
+  ],
+  demo:function(s,p){
+    const gg=s.geo;
+    if(s.stuck) return 1;
+    const a=Math.max(1e-6,gg.a), vB=Math.sqrt(2*a*gg.L);
+    const tSlope=Math.sqrt(2*gg.L/a), dec=p.mu*p.g;
+    const tStop=dec>0?vB/dec:Infinity, tEnd=gg.dMax/Math.max(vB,1e-6);
+    return Math.min(60,tSlope+Math.min(tStop,tEnd));
+  },
+  init:function(p){
+    const th=p.deg*Math.PI/180, sinT=Math.sin(th), cosT=Math.cos(th), tanT=Math.tan(th);
+    /* 加宽画布后，斜面的水平投影上限由 540 提到 700，水平滑行段延伸到 1100 */
+    const px=Math.min(240/p.h, 700/(p.h/tanT), 110);
+    const vert=p.h*px, horiz=(p.h/tanT)*px;
+    const B={x:110,y:430-vert}, A={x:110+horiz,y:430};
+    const L=p.h/sinT;
+    const a=p.g*(sinT-p.mu*cosT);
+    const s={t:0,q:0,d:0,v:0,phase:'slope',done:false,stuck:a<=1e-6,
+             vBottom:null,Qs:0,Ep:0,Ek:0,E:0,Q:0,
+             geo:{th:th,sinT:sinT,cosT:cosT,px:px,B:B,A:A,L:L,a:a,dMax:(1100-A.x-40)/px},
+             E0:p.m*p.g*p.h};
+    this.recalc(s,p); return s;
+  },
+  recalc:function(s,p){
+    const gg=s.geo, q=s.q, L=gg.L;
+    let height,Q;
+    if(s.phase==='slope'){
+      height=p.h-q*gg.sinT;
+      Q=p.mu*p.m*p.g*gg.cosT*q;
+    }else{
+      height=0;
+      Q=p.mu*p.m*p.g*gg.cosT*L + p.mu*p.m*p.g*s.d;
+    }
+    s.Ep=p.m*p.g*Math.max(0,height);
+    s.Ek=0.5*p.m*s.v*s.v;
+    s.Q=Q; s.E=s.Ep+s.Ek;
+  },
+  step:function(s,p,dt){
+    if(s.stuck){ s.done=true; return; }
+    const gg=s.geo, a=gg.a;
+    if(s.phase==='slope'){
+      s.q += s.v*dt+0.5*a*dt*dt;
+      s.v = Math.sqrt(Math.max(0,2*a*s.q));
+      if(s.q>=gg.L){
+        s.q=gg.L; s.v=Math.sqrt(2*a*gg.L); s.vBottom=s.v; s.phase='flat'; s.d=0;
+      }
+    }else{
+      const dec=p.mu*p.g;
+      s.d += s.v*dt-0.5*dec*dt*dt;
+      const v2=s.vBottom*s.vBottom-2*dec*Math.max(0,s.d);
+      s.v=Math.sqrt(Math.max(0,v2));
+      if((dec>0&&s.v<=1e-5)||s.d>=gg.dMax){ s.v=Math.max(0,s.v); s.done=true; }
+    }
+    this.recalc(s,p);
+  },
+  barMax:function(s){ return s.E0*1.04||1; },
+  readout:function(s,p){
+    const hNow=s.phase==='slope'?(p.h-s.q*s.geo.sinT):0;
+    const rows=[
+      ['当前高度',fmt(hNow,2),'m'],
+      ['瞬时速度',fmt(s.v,2),'m/s'],
+      ['重力势能 Eₚ',fmt(s.Ep,1),'J'],
+      ['动能 Eₖ',fmt(s.Ek,1),'J'],
+      ['摩擦生热 Q',fmt(s.Q,1),'J'],
+      ['机械能 Eₚ+Eₖ',fmt(s.E,1),'J']
+    ];
+    if(p.compare){
+      rows.push(['对照车 2m 的速度',fmt(s.v,2),'m/s']);
+      rows.push(['对照车 2m 的动能',fmt(s.Ek*2,1),'J']);
+    }else{
+      rows.push(['理论末速 √(2gh)',fmt(Math.sqrt(2*p.g*p.h),2),'m/s']);
+      rows.push(['底端实测速度',s.vBottom===null?'—':fmt(s.vBottom,2),'m/s']);
+    }
+    return rows;
+  },
+  bars:function(s){
+    return [{l:'重力势能',v:s.Ep,c:Lab.C.ep},{l:'动能',v:s.Ek,c:Lab.C.ek},
+            {l:'摩擦生热',v:s.Q,c:Lab.C.heat},{l:'机械能',v:s.E,c:Lab.C.total}];
+  },
+  vel:function(s,p){
+    /* v–t 图只画一条当前速度线；理论末速保留在右栏读数里作对照 */
+    return [{l:'小车速度 v',v:s.v,c:Lab.C.ek}];
+  },
+  drag:{
+    pos:function(s,p){
+      const gg=s.geo, off=32/2+9, B=gg.B, A=gg.A;
+      let cx,cy;
+      if(s.phase==='slope'){
+        const t=Lab.clamp(s.q/gg.L,0,1);
+        cx=B.x+(A.x-B.x)*t+gg.sinT*off;
+        cy=B.y+(A.y-B.y)*t-gg.cosT*off;
+      }else{ cx=A.x+s.d*gg.px; cy=430-off; }
+      return {x:cx,y:cy,r:42};
+    },
+    set:function(s,p,x,y){
+      const gg=s.geo, off=32/2+9, B=gg.B, A=gg.A;
+      /* 物体中心轨迹 = 斜面段 + 水平段，取离指针更近的一段 */
+      const P0={x:B.x+gg.sinT*off, y:B.y-gg.cosT*off};
+      const P1={x:A.x+gg.sinT*off, y:A.y-gg.cosT*off};
+      const P2={x:A.x, y:430-off}, P3={x:1060, y:430-off};
+      const t1=Lab.projectT(x,y,P0.x,P0.y,P1.x,P1.y);
+      const t2=Lab.projectT(x,y,P2.x,P2.y,P3.x,P3.y);
+      const d1=Math.hypot(x-(P0.x+(P1.x-P0.x)*t1), y-(P0.y+(P1.y-P0.y)*t1));
+      const d2=Math.hypot(x-(P2.x+(P3.x-P2.x)*t2), y-(P2.y+(P3.y-P2.y)*t2));
+      const a=gg.a, L=gg.L;
+      if(d1<=d2){
+        s.phase='slope'; s.q=t1*L; s.d=0;
+        s.v=Math.sqrt(Math.max(0,2*a*s.q)); s.vBottom=null;
+      }else{
+        s.phase='flat'; s.q=L; s.d=t2*gg.dMax;
+        s.vBottom=Math.sqrt(Math.max(0,2*a*L));
+        s.v=Math.sqrt(Math.max(0,s.vBottom*s.vBottom-2*p.mu*p.g*s.d));
+      }
+      s.stuck=false; s.done=false;
+      this.recalc(s,p);   /* 拖动视为「快进到该位置」，mgh 与能量关系保持不变 */
+    }
+  },
+  draw:function(g,s,p,D){
+    const gg=s.geo, B=gg.B, A=gg.A, px=gg.px;
+    const rightEdge=1100;
+    /* 摩擦生热 → 表面变暖：斜面与水平段各自按已吸收的热量逐渐变成浅橙
+       E0 = mgh 是本次演示投入的总能量，热量占比越高，表面越暖 */
+    const E0s=p.m*p.g*p.h;
+    const Qslope=p.mu>0?p.mu*p.m*p.g*gg.cosT*(s.phase==='slope'?s.q:gg.L):0;
+    const Qflat =(p.mu>0&&s.phase==='flat')?p.mu*p.m*p.g*s.d:0;
+    const warmSlope=Lab.clamp(Qslope/Math.max(1e-6,E0s),0,1);
+    const warmFlat =Lab.clamp(Qflat/Math.max(1e-6,E0s),0,1);
+    Gfx.ground(g,60,430,rightEdge-60,62,p.mu>0?'#b98a5a':Lab.C.ground,warmFlat);
+    /* 斜面 */
+    Gfx.ramp(g,[B.x,B.y],[A.x,A.y],B.x,warmSlope);
+    Gfx.dimV(g,B.y,430,95,'h = '+fmt(p.h,1)+' m',Lab.C.ep);
+    Gfx.dashed(g,B.x,430,A.x,430,'#94a3b8',1,[5,5]);
+    Gfx.text(g,'零势面 h = 0',A.x+8,412,{size:15,color:'#64748b',bg:'rgba(255,255,255,.9)',pad:5});
+    /* 水平段米数刻度：横向拉长后可直观读出小车已滑行距离 */
+    for(let m=1;A.x+m*px<rightEdge-12;m++){
+      const xx=A.x+m*px;
+      Gfx.line(g,xx,430,xx,441,'#94a3b8',1.5);
+      Gfx.text(g,m+' m',xx,459,{size:12.5,color:'#64748b',align:'center',bg:'rgba(255,255,255,.88)',pad:3});
+    }
+    /* 倾角弧 */
+    g.save(); g.strokeStyle=Lab.C.sub; g.lineWidth=1.5;
+    g.beginPath(); g.arc(A.x,A.y,58,Math.PI,Math.PI+gg.th); g.stroke(); g.restore();
+    Gfx.text(g,'θ='+p.deg+'°',A.x-72,A.y-22,{size:16,color:Lab.C.sub,bold:true});
+    /* 小车（随加宽画布同步放大，保证投影可读） */
+    const cw=66,ch=32,r=9;
+    let cx,cy,ang;
+    if(s.phase==='slope'){
+      const t=Lab.clamp(s.q/gg.L,0,1);
+      const conX=B.x+(A.x-B.x)*t, conY=B.y+(A.y-B.y)*t;
+      cx=conX+gg.sinT*(ch/2+r); cy=conY-gg.cosT*(ch/2+r); ang=gg.th;
+    }else{
+      cx=A.x+s.d*px; cy=430-(ch/2+r); ang=0;
+    }
+    if(p.compare){
+      g.save(); g.globalAlpha=.5;
+      Gfx.cart(g,cx+4,cy-3,cw+8,ch+3,ang,'#f472b6');
+      g.restore();
+      Gfx.text(g,'2m',cx+4,cy-3,{size:14,color:'#9d174d',align:'center',bold:true});
+    }
+    Gfx.cart(g,cx,cy,cw,ch,ang,'#60a5fa');
+    Gfx.text(g,'m = '+fmt(p.m,1)+' kg',cx,cy-40,{size:15,color:'#1e40af',align:'center',bold:true,bg:'rgba(255,255,255,.9)',pad:6});
+    /* 速度矢量 */
+    if(s.v>0.02){   /* v ≤ 0.02 由应用层统一标签写出 v = 0.00 m/s · 静止 */
+      const ux=s.phase==='slope'?gg.cosT:1, uy=s.phase==='slope'?gg.sinT:0;
+      const len=Math.min(130,26+s.v*10);
+      Gfx.arrow(g,cx+ux*38,cy+uy*38,cx+ux*(38+len),cy+uy*(38+len),Lab.C.ek,3.2,12);
+      Gfx.text(g,'v = '+fmt(s.v,2)+' m/s',cx+ux*(38+len)+10,cy+uy*(38+len)-14,
+        {size:16,color:'#c2410c',bold:true,bg:'rgba(255,247,237,.95)',pad:6});
+    }
+    /* 状态框 */
+    const state=s.stuck?'摩擦力过大，小车不下滑':(s.phase==='slope'?'下滑中：重力势能 → 动能':'水平段：动能 → 内能（摩擦）');
+    Gfx.text(g,state,860,40,{info:1,size:17,color:Lab.C.ink,align:'center',bold:true,bg:'#f1f5fd',border:'#dbe4f0',pad:11});
+    Gfx.text(g,s.stuck?'请减小 μ 或增大倾角':(p.mu>0?'Eₚ + Eₖ + Q = mgh（总能量守恒）':'Eₚ + Eₖ = mgh（机械能守恒）'),
+      860,72,{info:1,size:15,color:p.mu>0?'#b45309':'#0f766e',align:'center',bg:'rgba(255,255,255,.92)',pad:7});
+    if(p.mu>0&&s.Q>0.05){
+      Gfx.text(g,'摩擦生热 Q = '+fmt(s.Q,1)+' J',860,104,{info:1,size:15,color:'#b91c1c',align:'center',bg:'rgba(254,242,242,.95)',pad:7});
+    }
+    if(s.done){
+      Gfx.text(g,'演示结束：底端速度 '+fmt(s.vBottom||0,2)+' m/s',560,478,
+        {info:1,size:17,color:'#92400e',align:'center',bold:true,bg:'#fffbeb',border:'#fcd34d',pad:10});
+    }
+    if(p.compare){
+      Gfx.text(g,'对照：2m 车与 m 车位置始终相同（a = g(sinθ−μcosθ) 与质量无关），但动能是 2 倍',
+        560,448,{info:1,size:15,color:'#9d174d',align:'center',bg:'rgba(253,242,248,.95)',pad:8});
+    }
+  }
+});
+</script>
+<script>
+/* ============ 2. 竖直弹簧：重力势能 + 弹性势能 + 动能 ============ */
+Lab.define({
+  id:'springV', name:'竖直弹簧', tag:'三种能量同时转化',
+  intro:'小球挂在竖直弹簧下端，从平衡位置向下拉（或向上托）后释放：重力势能、弹性势能、动能三者此消彼长，总机械能守恒。',
+  params:[
+    {k:'g',  label:'重力环境 g', type:'select', v:10, options:Lab.G_OPTIONS},
+    {k:'m', label:'小球质量 m', min:0.2,max:1.5,step:0.05,v:0.5,unit:'kg'},
+    {k:'k', label:'劲度系数 k', min:30,max:160,step:2,v:50,unit:'N/m'},
+    {k:'A', label:'初始位移 A', min:-0.25,max:0.25,step:0.01,v:0.20,unit:'m',dec:2,note:'正值向下拉，负值向上托（相对平衡位置）'},
+    {k:'b', label:'阻尼系数 b', min:0,max:12,step:0.1,v:0,unit:'N·s/m',dec:1,note:'临界阻尼 b<sub>c</sub> = 2√(km)，拖动后可观察衰减'},
+    {k:'forces',label:'显示受力箭头',type:'switch',v:true,live:true}
+  ],
+  formulas:['E<sub>p</sub> = mgh','E<sub>弹</sub> = ½k(Δl)²','E<sub>k</sub> = ½mv²','F<sub>回</sub> = −kx','T = 2π√(m/k)','b<sub>c</sub> = 2√(km)'],
+  barLegend:'重力势能零点取在小球最低点附近（虚线「零势面」）。三条彩色柱此消彼长，绿色柱（总机械能）在无阻尼时保持不变。',
+  tips:[
+    '小球受的<b>合力</b>是回复力 F = −kx（x 为相对平衡位置的位移），因此平衡位置不是弹簧原长位置：平衡时弹簧已伸长 <b>mg/k</b>。',
+    '通过<b>平衡位置</b>时速度最大、动能最大；到达两端最高/最低点时速度为零，动能全部转化为势能。',
+    '周期 T = 2π√(m/k)：<b>只由 m 和 k 决定，与振幅 A 无关</b>；m 越大、k 越小，振动越慢。',
+    '加上阻尼后机械能逐渐减小，减少量等于克服阻力做的功，转化为内能——这是机械能守恒条件的反例。'
+  ],
+  questions:[
+    '平衡位置时弹簧是原长吗？如果不是，伸长量是多少？（看读数里的「弹簧伸长量」）',
+    '把振幅 A 从 0.10 m 加到 0.25 m，周期 T 会变吗？最大动能变不变？',
+    '把 b 调到 2√(km) 附近，观察小球是否还会来回振动；能量曲线呈什么形状？'
+  ],
+  charts:[
+    {name:'能量',unit:'J',get:function(s,p){
+      return [{l:'重力势能',v:s.Ep,c:Lab.C.ep},{l:'弹性势能',v:s.Ee,c:Lab.C.ee},
+              {l:'动能',v:s.Ek,c:Lab.C.ek},{l:'总机械能',v:s.E,c:Lab.C.total}];
+    }},
+    {name:'位移',unit:'m',get:function(s,p){ return [{l:'相对平衡位置 x',v:s.x,c:Lab.C.ee}]; }}
+  ],
+  continuous:true,
+  demo:function(s,p){ return Math.min(12,Math.max(3,6*s.T)); },
+  init:function(p){
+    const g0=p.g, e0=p.m*g0/p.k;
+    const L0=0.30, yEq=L0+e0;
+    const yMax=yEq+Math.abs(p.A)+0.08;
+    const px=Math.min(300/yMax,430);
+    const H=yMax;                       /* 零势面：小球最低点下方 */
+    const s={t:0,x:p.A,v:0,done:false,
+      geo:{e0:e0,L0:L0,yEq:yEq,px:px,H:H,topPix:78},
+      Ep:0,Ee:0,Ek:0,E:0,Q:0,E0:0,
+      bc:2*Math.sqrt(p.k*p.m),T:2*Math.PI*Math.sqrt(p.m/p.k)};
+    this.recalc(s,p); s.E0=s.E; return s;
+  },
+  recalc:function(s,p){
+    const gg=s.geo, g0=p.g;
+    const y=gg.yEq+s.x;                 /* 弹簧长度 = 从天花板量起 */
+    const e=y-gg.L0;                    /* 弹簧伸长量（可为负，表示压缩） */
+    s.Ep=p.m*g0*Math.max(0,gg.H-y);
+    s.Ee=0.5*p.k*e*e;
+    s.Ek=0.5*p.m*s.v*s.v;
+    s.E=s.Ep+s.Ee+s.Ek;
+    s.Q=Math.max(0,s.E0-s.E);
+    s.y=y; s.e=e;
+  },
+  step:function(s,p,dt){
+    const K=p.k/p.m, B=p.b/p.m;
+    /* RK4 积分 x'' = -(k/m)x - (b/m)x' */
+    const acc=function(x,v){ return -K*x-B*v; };
+    const x0=s.x, v0=s.v;
+    const a1=acc(x0,v0), a2=acc(x0+v0*dt/2, v0+a1*dt/2),
+          a3=acc(x0+(v0+a1*dt/2)*dt/2, v0+a2*dt/2),
+          a4=acc(x0+(v0+a2*dt/2)*dt, v0+a3*dt);
+    s.x += dt/6*(v0 + 2*(v0+a1*dt/2) + 2*(v0+a2*dt/2) + (v0+a3*dt));
+    s.v += dt/6*(a1+2*a2+2*a3+a4);
+    this.recalc(s,p);
+  },
+  barMax:function(s){ return s.E0*1.05||1; },
+  readout:function(s,p){
+    const st=p.b<1e-6?'无阻尼':(p.b<s.bc*0.98?'欠阻尼 · 往复振动':(p.b<s.bc*1.02?'临界阻尼 · 最快回位':'过阻尼 · 缓慢回位'));
+    return [
+      ['相对平衡位移 x',fmt(s.x,3),'m'],
+      ['弹簧伸长量 Δl',fmt(s.e,3),'m'],
+      ['瞬时速度 v',fmt(s.v,2),'m/s'],
+      ['平衡伸长 mg/k',fmt(s.geo.e0,3),'m'],
+      ['振动周期 T',fmt(s.T,2),'s'],
+      ['临界阻尼 b_c',fmt(s.bc,2),'N·s/m'],
+      ['总机械能 E',fmt(s.E,2),'J'],
+      ['阻尼状态',st,'']
+    ];
+  },
+  bars:function(s){
+    const a=[{l:'重力势能',v:s.Ep,c:Lab.C.ep},{l:'弹性势能',v:s.Ee,c:Lab.C.ee},
+             {l:'动能',v:s.Ek,c:Lab.C.ek},{l:'总机械能',v:s.E,c:Lab.C.total}];
+    if(s.Q>0.01) a.push({l:'耗散内能 Q',v:s.Q,c:Lab.C.heat});
+    return a;
+  },
+  vel:function(s,p){
+    return [{l:'小球速度 v（向下为正）',v:s.v,c:Lab.C.ee}];
+  },
+  drag:{
+    pos:function(s,p){ return {x:450,y:s.geo.topPix+s.y*s.geo.px,r:34}; },
+    set:function(s,p,x,y){
+      const gg=s.geo;
+      const yy=Lab.clamp(y,gg.topPix+45,gg.topPix+300);
+      s.x=(yy-gg.topPix)/gg.px-gg.yEq;
+      s.v=0;
+      s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0;
+      s.done=false;
+    }
+  },
+  draw:function(g,s,p,D){
+    const gg=s.geo, px=gg.px, top=gg.topPix;
+    const yBall=top+s.y*px, yEq=top+gg.yEq*px, yNat=top+gg.L0*px, yZero=top+gg.H*px;
+    /* 天花板 */
+    Gfx.ground(g,300,top-20,240,20,'#64748b');
+    Gfx.text(g,'固定端',300,top-34,{size:13,color:Lab.C.sub});
+    /* 参考线 */
+    Gfx.dashed(g,300,yEq,700,yEq,'#0d9488',1.5,[8,6]);
+    Gfx.text(g,'平衡位置  mg/k = '+fmt(gg.e0,3)+' m',705,yEq,{size:13,color:'#0f766e'});
+    Gfx.dashed(g,300,yNat,700,yNat,'#c4b5fd',1.2,[4,5]);
+    Gfx.text(g,'弹簧原长位置',705,yNat,{size:12.5,color:'#7c3aed'});
+    Gfx.dashed(g,300,yZero,700,yZero,'#94a3b8',1.2,[5,5]);
+    Gfx.text(g,'零势面',705,yZero,{size:12.5,color:'#7c8fab'});
+    /* 弹簧 */
+    const len=Math.max(20,yBall-22-top);
+    const coils=Lab.clamp(Math.round((len-30)/16),4,11);
+    Gfx.spring(g,450,top,450,yBall-20,{coils:coils,amp:15,lead:14,color:'#7c3aed',width:3.2});
+    /* 小球 */
+    g.save();
+    g.beginPath(); g.arc(450,yBall,22,0,Math.PI*2);
+    const grd=g.createRadialGradient(444,yBall-7,3,450,yBall,24);
+    grd.addColorStop(0,'#93c5fd'); grd.addColorStop(1,'#2563eb');
+    g.fillStyle=grd; g.fill(); g.strokeStyle='#1e40af'; g.lineWidth=2.5; g.stroke();
+    g.restore();
+    Gfx.text(g,fmt(p.m,2)+' kg',450,yBall,{size:12.5,color:'#fff',align:'center',bold:true});
+    /* 位移标注 */
+    if(Math.abs(s.x)>0.005){
+      Gfx.dimV(g,yEq,yBall,392,'x = '+fmt(s.x,2)+' m',Lab.C.ee);
+    }
+    /* 受力 */
+    if(p.forces){
+      Gfx.arrow(g,450,yBall+24,450,yBall+24+Math.min(70,p.m*p.g*7),'#ef4444',3,10);
+      Gfx.text(g,'G = '+fmt(p.m*p.g,1)+' N',480,yBall+58,
+        {size:12.5,color:'#b91c1c',bg:'rgba(255,255,255,.92)',pad:4});
+      const Fe=p.k*Math.abs(s.e), dir=s.e>0?-1:1;
+      Gfx.arrow(g,450,yBall-24,450,yBall-24+dir*Math.min(60,Fe*2.2),'#7c3aed',3,10);
+      Gfx.text(g,'F弹 = '+fmt(Fe,1)+' N',480,yBall-52,
+        {size:12.5,color:'#6d28d9',bg:'rgba(255,255,255,.92)',pad:4});
+    }
+    /* 状态卡 */
+    const stx=650, stLabel=p.b<s.bc*0.98?'欠阻尼 · 往复振动':(p.b<s.bc*1.02?'临界阻尼 · 最快回位':'过阻尼 · 缓慢回位');
+    Gfx.text(g,p.b<1e-6?'无阻尼：总机械能守恒':stLabel,stx,40,
+      {info:1,size:15,color:p.b<1e-6?'#0f766e':'#b45309',align:'center',bold:true,bg:'#f1f5fd',border:'#dbe4f0',pad:9});
+    Gfx.text(g,'T = 2π√(m/k) = '+fmt(s.T,2)+' s',stx,70,{info:1,size:13.5,color:Lab.C.sub,align:'center'});
+    Gfx.text(g,'弹性势能 E弹 = ½k(Δl)²',stx,96,{info:1,size:13.5,color:'#6d28d9',align:'center'});
+    if(p.b>=1e-6){
+      Gfx.text(g,'已耗散 Q = '+fmt(s.Q,2)+' J',stx,122,{info:1,size:13.5,color:'#b91c1c',align:'center',bg:'rgba(254,242,242,.95)',pad:5});
+    }
+    Gfx.text(g,'提示：小球越过平衡位置时速度最大，动能最大',450,472,
+      {info:1,size:13.5,color:'#405578',align:'center',bg:'rgba(255,255,255,.94)',pad:8});
+  }
+});
+</script>
+<script>
+/* ============ 3. 水平弹簧：可调阻尼系数 / 平面粗糙度 ============ */
+Lab.define({
+  id:'springH', name:'水平弹簧', tag:'阻尼 · 机械能衰减',
+  intro:'小球放在水平面上与弹簧相连。可分别调节平面的粘滞阻尼系数 b 与滑动摩擦系数 μ，观察振幅衰减和机械能向内能的转化。',
+  params:[
+    {k:'g',  label:'重力环境 g', type:'select', v:10, options:Lab.G_OPTIONS},
+    {k:'m', label:'小球质量 m', min:0.2,max:2,step:0.05,v:0.5,unit:'kg'},
+    {k:'k', label:'劲度系数 k', min:10,max:120,step:2,v:40,unit:'N/m'},
+    {k:'A', label:'初始拉伸 A', min:0.05,max:0.40,step:0.01,v:0.25,unit:'m',dec:2},
+    {k:'b', label:'粘滞阻尼系数 b', min:0,max:35,step:0.2,v:0.4,unit:'N·s/m',dec:1,note:'阻力 f = −bv，与速度成正比'},
+    {k:'mu',label:'平面摩擦系数 μ', min:0,max:0.30,step:0.01,v:0,unit:'',dec:2,note:'滑动摩擦 f = μmg，大小恒定'},
+    {k:'forces',label:'显示受力箭头',type:'switch',v:true,live:true}
+  ],
+  formulas:['E<sub>弹</sub> = ½kx²','E<sub>k</sub> = ½mv²','f<sub>阻</sub> = −bv','f<sub>滑</sub> = μmg','b<sub>c</sub> = 2√(km)','E<sub>机</sub> + Q = E<sub>0</sub>'],
+  barLegend:'条形图满格 = 初始总机械能 ½kA²。阻尼或摩擦越大，绿色柱（机械能）下降越快，红色柱（内能）上升越快。',
+  tips:[
+    '<b>两种阻力不同</b>：粘滞阻尼 f = bv 随速度变化，振幅按指数衰减；滑动摩擦 f = μmg 大小恒定，振幅近似等量递减。',
+    '临界阻尼 <b>b<sub>c</sub> = 2√(km)</b>：小于它是欠阻尼（来回振动），大于它是过阻尼（缓慢爬回平衡位置，不越过）。',
+    '只有摩擦时，小球最终停在 <b>|kx| ≤ μmg</b> 的范围内，<b>不一定停在平衡位置</b>——弹簧可能仍留有形变量。',
+    '无论哪种阻力，<b>E<sub>机</sub> + Q = E<sub>0</sub></b> 始终成立：机械能不守恒，总能量守恒。',
+    '<b>重力在这里做什么</b>：光滑水平面上重力与支持力平衡，g 不影响振动周期；开启摩擦后 f = μmg 才随 g 变化。可切换「地球 9.8 / 地球 10 / 月球 1.6」对比读数里的 G = mg。'
+  ],
+  questions:[
+    '把 b 和 μ 都调为 0，观察绿色柱是否保持不变；再逐渐加 b，能量曲线是什么形状？',
+    '把 b 调到读数里 b_c 的数值附近，小球还会越过平衡位置吗？调到远大于 b_c 呢？',
+    '令 b = 0、μ = 0.15，小球最后停在哪里？为什么可能不是 x = 0？'
+  ],
+  charts:[
+    {name:'能量',unit:'J',get:function(s,p){
+      return [{l:'弹性势能',v:s.Ee,c:Lab.C.ee},{l:'动能',v:s.Ek,c:Lab.C.ek},
+              {l:'机械能',v:s.E,c:Lab.C.total},{l:'耗散内能',v:s.Q,c:Lab.C.heat}];
+    }},
+    {name:'位移',unit:'m',get:function(s,p){ return [{l:'位移 x',v:s.x,c:Lab.C.ee}]; }}
+  ],
+  continuous:true,
+  demo:function(s,p){ return Math.min(12,Math.max(3,12*Math.PI/s.w0)); },
+  init:function(p){
+    const s={t:0,x:p.A,v:0,done:false,Ee:0,Ek:0,E:0,Q:0,E0:0.5*p.k*p.A*p.A,
+      bc:2*Math.sqrt(p.k*p.m), w0:Math.sqrt(p.k/p.m),
+      geo:{x0:480,px:210,ballY:338,wallX:160,groundY:360}};
+    this.recalc(s,p); return s;
+  },
+  recalc:function(s,p){
+    s.Ee=0.5*p.k*s.x*s.x;
+    s.Ek=0.5*p.m*s.v*s.v;
+    s.E=s.Ee+s.Ek;
+    s.Q=Math.max(0,s.E0-s.E);
+  },
+  step:function(s,p,dt){
+    const Ff=p.mu*p.m*p.g;
+    let F=-p.k*s.x-p.b*s.v;
+    if(Ff>0){
+      if(Math.abs(s.v)<0.012){
+        if(Math.abs(F)<=Ff){ s.v=0; this.recalc(s,p); return; }  /* 静摩擦锁住 */
+        F-=Math.sign(F)*Ff;
+      }else{
+        F-=Math.sign(s.v)*Ff;
+      }
+    }
+    s.v+=F/p.m*dt;
+    s.x+=s.v*dt;
+    this.recalc(s,p);
+  },
+  barMax:function(s){ return s.E0*1.05||1; },
+  readout:function(s,p){
+    let st;
+    if(p.mu>0&&Math.abs(s.v)<0.012&&Math.abs(p.k*s.x)<=p.mu*p.m*p.g) st='已被静摩擦锁住';
+    else if(p.b<s.bc*0.97) st='欠阻尼 · 往复振动';
+    else if(p.b<s.bc*1.03) st='临界阻尼 · 最快回位';
+    else st='过阻尼 · 不再越过平衡位置';
+    if(p.b<1e-6&&p.mu===0) st='无阻尼 · 机械能守恒';
+    return [
+      ['位移 x',fmt(s.x,3),'m'],
+      ['速度 v',fmt(s.v,2),'m/s'],
+      ['弹簧力 |kx|',fmt(Math.abs(p.k*s.x),2),'N'],
+      ['重力 G = mg',fmt(p.m*p.g,2),'N'],
+      ['摩擦力 μmg',fmt(p.mu*p.m*p.g,2),'N'],
+      ['固有频率 ω₀',fmt(s.w0,2),'rad/s'],
+      ['临界阻尼 b_c',fmt(s.bc,2),'N·s/m'],
+      ['机械能 E',fmt(s.E,2),'J'],
+      ['运动状态',st,'']
+    ];
+  },
+  bars:function(s){
+    return [{l:'弹性势能',v:s.Ee,c:Lab.C.ee},{l:'动能',v:s.Ek,c:Lab.C.ek},
+            {l:'机械能',v:s.E,c:Lab.C.total},{l:'耗散内能',v:s.Q,c:Lab.C.heat}];
+  },
+  vel:function(s,p){
+    return [{l:'小球速度 v（向右为正）',v:s.v,c:Lab.C.ee}];
+  },
+  drag:{
+    pos:function(s,p){ return {x:s.geo.x0+s.x*s.geo.px,y:s.geo.ballY,r:34}; },
+    set:function(s,p,x,y){
+      const gg=s.geo;
+      /* 可拖动范围尽量铺满画布，左右对称便于观察振幅：
+         左侧弹簧至少保留 46 px（球半径 22 + 最短弹簧 46 = 68）不压穿固定墙，
+         右侧不超过地面末端（地面宽 700，末端留 30 余量）。原为写死 ±0.45 m，仅 189 px。 */
+      const span=Math.min((gg.x0-gg.wallX-68)/gg.px,(gg.wallX+670-gg.x0)/gg.px);
+      s.x=Lab.clamp((x-gg.x0)/gg.px,-span,span);
+      s.v=0;
+      s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0;
+      s.done=false;
+    }
+  },
+  draw:function(g,s,p,D){
+    const gg=s.geo, x0=gg.x0, px=gg.px, by=gg.ballY;
+    const cx=x0+s.x*px;
+    /* 平面（粗糙度可视化 + 摩擦生热逐渐变暖：耗散内能越多，表面越浅橙） */
+    const warmH=Lab.clamp(s.Q/Math.max(1e-6,s.E0),0,1);
+    Gfx.ground(g,gg.wallX,gg.groundY,700,55,p.mu>0?'#c08a52':Lab.C.ground,warmH);
+    if(p.mu>0){
+      Gfx.text(g,'粗糙平面  μ = '+fmt(p.mu,2)+'   →   f = μmg = '+fmt(p.mu*p.m*p.g,2)+' N',
+        690,470,{size:13.5,color:'#92400e',align:'center',bg:'rgba(255,251,235,.95)',pad:6});
+    }else{
+      Gfx.text(g,'光滑平面  μ = 0',690,470,{size:13.5,color:'#64748b',align:'center',bg:'rgba(255,255,255,.92)',pad:5});
+    }
+    /* 墙 */
+    Gfx.ground(g,120,140,40,220,'#64748b');
+    Gfx.text(g,'固定墙',140,122,{size:13,color:Lab.C.sub,align:'center'});
+    /* 平衡位置 */
+    Gfx.dashed(g,x0,170,x0,gg.groundY,'#0d9488',1.6,[8,6]);
+    Gfx.text(g,'平衡位置 x = 0',x0,158,{size:13.5,color:'#0f766e',align:'center'});
+    /* 弹簧 */
+    const len=Math.max(30,cx-22-gg.wallX);
+    const coils=Lab.clamp(Math.round((len-30)/17),4,12);
+    Gfx.spring(g,gg.wallX,by,cx-20,by,{coils:coils,amp:14,lead:14,color:'#7c3aed',width:3.2});
+    /* 小球 */
+    g.save();
+    g.beginPath(); g.arc(cx,by,22,0,Math.PI*2);
+    const grd=g.createRadialGradient(cx-6,by-7,3,cx,by,24);
+    grd.addColorStop(0,'#c4b5fd'); grd.addColorStop(1,'#8b5cf6');
+    g.fillStyle=grd; g.fill(); g.strokeStyle='#5b21b6'; g.lineWidth=2.5; g.stroke();
+    g.restore();
+    Gfx.text(g,fmt(p.m,2)+' kg',cx,by,{size:12,color:'#fff',align:'center',bold:true});
+    /* 位移标注 */
+    if(Math.abs(s.x)>0.005) Gfx.dimH(g,x0,cx,440,'x = '+fmt(s.x,2)+' m',Lab.C.ee);
+    /* 受力：两个箭头都放在球上方，避免和地面纹理、位移标注挤在一起 */
+    if(p.forces){
+      const Fs=p.k*Math.abs(s.x);
+      if(Fs>0.05){
+        const dir=s.x>0?-1:1;
+        Gfx.arrow(g,cx,by-34,cx+dir*Math.min(80,Fs*3),by-34,'#7c3aed',3,10);
+        Gfx.text(g,'F弹='+fmt(Fs,1)+'N',cx+dir*Math.min(80,Fs*3)/2,by-52,
+          {size:12,color:'#6d28d9',align:'center',bg:'rgba(255,255,255,.9)',pad:3});
+      }
+      const Fr=p.b*Math.abs(s.v)+p.mu*p.m*p.g;
+      if(Fr>0.05&&Math.abs(s.v)>0.01){
+        const d2=-Math.sign(s.v);
+        Gfx.arrow(g,cx,by-70,cx+d2*Math.min(80,Fr*3),by-70,'#ef4444',3,10);
+        Gfx.text(g,'f阻='+fmt(Fr,1)+'N',cx+d2*Math.min(80,Fr*3)/2,by-88,
+          {size:12,color:'#b91c1c',align:'center',bg:'rgba(255,255,255,.9)',pad:3});
+      }
+    }
+    /* 状态卡 */
+    let st;
+    if(p.b<1e-6&&p.mu===0) st='无阻尼：等幅振动，机械能守恒';
+    else if(p.mu>0&&Math.abs(s.v)<0.012) st='静摩擦已把小球锁住';
+    else if(p.b>=s.bc*1.03) st='过阻尼：不再越过平衡位置';
+    else if(p.b>=s.bc*0.97) st='临界阻尼：最快回到平衡位置';
+    else st='欠阻尼：振幅逐渐衰减';
+    Gfx.text(g,st,660,40,{info:1,size:15,color:Lab.C.ink,align:'center',bold:true,bg:'#f1f5fd',border:'#dbe4f0',pad:9});
+    Gfx.text(g,'b = '+fmt(p.b,1)+' N·s/m     b_c = 2√(km) = '+fmt(s.bc,2)+' N·s/m',660,70,
+      {info:1,size:13,color:Lab.C.sub,align:'center'});
+    Gfx.text(g,'E机 + Q = E₀ = ½kA² = '+fmt(s.E0,2)+' J',660,96,
+      {info:1,size:13.5,color:'#0f766e',align:'center'});
+    Gfx.text(g,'当前耗散 Q = '+fmt(s.Q,2)+' J',660,122,{info:1,size:13.5,color:'#b91c1c',align:'center'});
+  }
+});
+</script>
+<script>
+/* ============ 4. 人推箱子：功、功率、摩擦生热 ============ */
+Lab.define({
+  id:'push', name:'人推箱子', tag:'功 W = Fs · 功率 P = Fv',
+  intro:'人沿水平地面推箱子。推力可以斜向下压或斜向上提，实时显示人做的功、箱子增加的动能、克服摩擦产生的内能三者之间的关系。',
+  params:[
+    {k:'g',  label:'重力环境 g', type:'select', v:10, options:Lab.G_OPTIONS},
+    {k:'m',  label:'箱子质量 m', min:5,max:60,step:1,v:20,unit:'kg'},
+    {k:'F',  label:'推力大小 F', min:0,max:300,step:2,v:120,unit:'N',live:true},
+    {k:'ang',label:'推力倾角 α', min:-20,max:30,step:1,v:0,unit:'°',live:true,note:'正值=斜向下压（摩擦变大），负值=斜向上提'},
+    {k:'mu', label:'地面摩擦系数 μ', min:0,max:0.6,step:0.01,v:0.20,unit:'',dec:2,live:true},
+    {k:'target',label:'目标位移 s', min:1,max:8,step:0.5,v:4,unit:'m'},
+    {k:'forces',label:'显示受力分析',type:'switch',v:true,live:true}
+  ],
+  formulas:['W = Fs','W = Fs·cosα','P = W/t = Fv','f = μN','N = mg + F·sinα','W<sub>人</sub> = ΔE<sub>k</sub> + f·s'],
+  barLegend:'三根柱满足 W人 = ΔEₖ + Q：人做的功一部分变成箱子的动能，另一部分因摩擦变成内能。匀速推动时动能不再增加，功全部变成内能。',
+  tips:[
+    '<b>做功的两个必要因素</b>：作用在物体上的力、物体沿力的方向通过的距离。推而不动，W = 0。',
+    '推力与位移有夹角时 <b>W = Fs·cosα</b>；斜向下压会增大支持力 N = mg + F·sinα，从而增大摩擦，比水平推更费力。',
+    '<b>匀速</b>推动时 F·cosα = μN，合力为零，人做的功全部转化为内能；<b>加速</b>推动时才有部分功变成动能。',
+    '功率 P = F·v 表示做功的快慢；同一推力下速度越大，功率越大。注意功率大不等于做功多。'
+  ],
+  questions:[
+    '把 F 调到恰好匀速（读数里加速度 a ≈ 0），此时 ΔEₖ 这一柱是多少？人做的功去哪了？',
+    '保持 F 不变，把 α 从 0° 调到 20°，摩擦力怎么变？箱子加速度怎么变？',
+    '让 α 为负值（斜向上提），同样的 F 箱子会更快还是更慢？想一想为什么「拉」常常比「推」省力。'
+  ],
+  charts:[
+    {name:'功',unit:'J',get:function(s,p){
+      return [{l:'人做的功 W',v:s.W,c:Lab.C.ep},{l:'动能增加 ΔEₖ',v:s.Ek,c:Lab.C.ek},{l:'摩擦生热 Q',v:s.Q,c:Lab.C.heat}];
+    }},
+    {name:'速度',unit:'m/s',get:function(s,p){ return [{l:'箱子速度 v',v:s.v,c:Lab.C.ek}]; }},
+    {name:'功率',unit:'W',get:function(s,p){ return [{l:'瞬时功率 P=Fv',v:s.P,c:Lab.C.total}]; }}
+  ],
+  demo:function(s,p){
+    if(s.stuck) return 1;
+    const a=Math.max(1e-6,s.a);
+    return Math.min(60,Math.sqrt(2*p.target/a));
+  },
+  init:function(p){
+    const th=p.ang*Math.PI/180;
+    const px=Math.min(100,440/p.target);
+    const s={t:0,s:0,v:0,done:false,stuck:false,lifted:false,
+      geo:{th:th,px:px,x0:350,groundY:400,targetX:350+p.target*px},
+      Fx:0,Fy:0,N:0,f:0,a:0,W:0,Q:0,Ek:0,P:0,eta:0};
+    this.recalc(s,p); return s;
+  },
+  recalc:function(s,p){
+    const th=p.ang*Math.PI/180;
+    s.Fx=p.F*Math.cos(th); s.Fy=p.F*Math.sin(th);
+    s.N=Math.max(0,p.m*p.g+s.Fy);
+    s.f=p.mu*s.N;
+    s.lifted=(p.m*p.g+s.Fy)<=0;
+    s.a=(s.Fx-s.f)/p.m;
+    s.W=s.Fx*Math.max(0,s.s);
+    s.Q=s.f*Math.max(0,s.s);
+    s.Ek=0.5*p.m*s.v*s.v;
+    s.P=s.Fx*s.v;
+    s.eta=s.W>0.001?Lab.clamp(s.Ek/s.W*100,0,100):0;
+  },
+  step:function(s,p,dt){
+    this.recalc(s,p);
+    const net=s.Fx-s.f;
+    if(s.v<=0&&net<=0){ s.v=0; s.stuck=true; s.done=true; this.recalc(s,p); return; }
+    s.stuck=false;
+    s.v+=net/p.m*dt;
+    if(s.v<0){ s.v=0; }
+    s.s+=s.v*dt;
+    this.recalc(s,p);
+    if(s.s>=p.target){
+      s.s=p.target; s.done=true;
+      this.recalc(s,p);
+    }
+  },
+  barMax:function(s){ return Math.max(s.W*1.06,1); },
+  readout:function(s,p){
+    return [
+      ['加速度 a',fmt(s.a,2),'m/s²'],
+      ['速度 v',fmt(s.v,2),'m/s'],
+      ['已走距离 s',fmt(s.s,2),'m'],
+      ['支持力 N',fmt(s.N,1),'N'],
+      ['摩擦力 f',fmt(s.f,1),'N'],
+      ['人做的功 W',fmt(s.W,1),'J'],
+      ['摩擦生热 Q',fmt(s.Q,1),'J'],
+      ['动能增加 ΔEₖ',fmt(s.Ek,1),'J'],
+      ['瞬时功率 P',fmt(s.P,1),'W'],
+      ['功转成动能的比例',fmt(s.eta,1),'%']
+    ];
+  },
+  bars:function(s){
+    return [{l:'人做的功 W',v:s.W,c:Lab.C.ep},{l:'动能增加',v:s.Ek,c:Lab.C.ek},
+            {l:'摩擦生热 Q',v:s.Q,c:Lab.C.heat}];
+  },
+  vel:function(s,p){
+    return [{l:'箱子速度 v',v:s.v,c:Lab.C.ek}];
+  },
+  drag:{
+    pos:function(s,p){
+      const gg=s.geo;
+      return {x:gg.x0+s.s*gg.px+46,y:gg.groundY-36,r:58};
+    },
+    set:function(s,p,x,y){
+      const gg=s.geo;
+      s.s=Lab.clamp((x-46-gg.x0)/gg.px,0,p.target);
+      this.recalc(s,p);
+      s.v=Math.sqrt(Math.max(0,2*s.a*s.s));  /* 保持 W人 = ΔEₖ + Q */
+      this.recalc(s,p);
+      s.stuck=false; s.done=false;
+    }
+  },
+  draw:function(g,s,p,D){
+    const gg=s.geo, px=gg.px, gy=gg.groundY;
+    /* 地面：摩擦生热越多，地面逐渐变成浅橙（内能增加、温度升高） */
+    const warmP=Lab.clamp(s.Q/Math.max(1e-6,s.Fx*p.target),0,1);
+    Gfx.ground(g,60,gy,800,70,p.mu>0?'#c08a52':Lab.C.ground,warmP);
+    /* 目标线 */
+    Gfx.dashed(g,gg.targetX,190,gg.targetX,gy,'#0d9488',2,[8,6]);
+    Gfx.text(g,'目标 s = '+fmt(p.target,1)+' m',gg.targetX,178,
+      {size:13.5,color:'#0f766e',align:'center',bold:true});
+    /* 起点 */
+    Gfx.dashed(g,gg.x0,330,gg.x0,gy,'#94a3b8',1.5,[5,5]);
+    /* 箱子 */
+    const bw=92,bh=72, bx=gg.x0+s.s*px, by=gy-bh;
+    Gfx.block(g,bx,by,bw,bh,'#f5b971',{label:'m = '+fmt(p.m,0)+' kg',size:13});
+    /* 人 */
+    const th=p.ang*Math.PI/180;   /* 倾角可实时调节，这里直接取当前参数 */
+    Gfx.person(g,bx-64,gy,1.05,{pose:'push',color:'#1e40af'});
+    /* 推力箭头（从手到箱子，方向沿 α） */
+    const handX=bx-64+34*1.05, handY=gy-62*1.05;
+    const L=Math.min(105,30+p.F*0.28);
+    const ex=handX+L*Math.cos(th), ey=handY+L*Math.sin(th);
+    Gfx.arrow(g,handX,handY,ex,ey,Lab.C.accent,3.5,12);
+    Gfx.text(g,'F = '+fmt(p.F,0)+' N',ex+6,ey-14,{size:14,color:'#1d4ed8',bold:true,bg:'rgba(255,255,255,.92)',pad:5});
+    if(Math.abs(p.ang)>0.5){
+      Gfx.dashed(g,handX,handY,handX+L,handY,'#94a3b8',1.2,[4,4]);
+      Gfx.text(g,'α = '+p.ang+'°',handX+32,handY-16,{size:12.5,color:Lab.C.sub});
+    }
+    /* 受力分析 */
+    if(p.forces){
+      const cx=bx+bw/2, cy=by+bh/2;
+      Gfx.arrow(g,cx,cy,cx,cy+Math.min(90,p.m*p.g*0.18),'#ef4444',2.8,10);
+      Gfx.text(g,'G='+fmt(p.m*p.g,0)+'N',cx+8,cy+64,{size:12,color:'#b91c1c'});
+      Gfx.arrow(g,cx+bw/2-12,cy,cx+bw/2-12,cy-Math.min(80,s.N*0.18),'#0d9488',2.8,10);
+      Gfx.text(g,'N='+fmt(s.N,0)+'N',cx+bw/2-6,cy-72,{size:12,color:'#0f766e',align:'right'});
+      if(s.f>0.5){
+        Gfx.arrow(g,bx-6,gy-14,bx-6-Math.min(85,s.f*0.35),gy-14,'#ea580c',2.8,10);
+        Gfx.text(g,'f='+fmt(s.f,0)+'N',bx-52,gy-30,{size:12,color:'#c2410c',align:'center'});
+      }
+    }
+    /* 位移标注 */
+    if(s.s>0.002) Gfx.dimH(g,gg.x0,bx,452,'s = '+fmt(s.s,2)+' m',Lab.C.ep);
+    /* 状态卡 */
+    let state,color;
+    if(s.stuck){ state='推而不动：推力不足以克服摩擦，W = 0'; color='#b91c1c'; }
+    else if(s.lifted){ state='注意：竖直分力已把箱子提离地面，摩擦为 0'; color='#b45309'; }
+    else if(Math.abs(s.a)<0.05){ state='匀速推动：W人 = f·s，全部变成内能'; color='#b45309'; }
+    else if(s.a>0){ state='加速推动：一部分功变成动能'; color='#0f766e'; }
+    else { state='减速中：摩擦力大于推力水平分量'; color='#b45309'; }
+    Gfx.text(g,state,650,40,{info:1,size:15,color:color,align:'center',bold:true,bg:'#f1f5fd',border:'#dbe4f0',pad:9});
+    Gfx.text(g,'W人 = Fs·cosα = '+fmt(s.W,1)+' J     ΔEₖ + Q = '+fmt(s.Ek+s.Q,1)+' J',650,70,
+      {info:1,size:13.5,color:'#405578',align:'center'});
+    Gfx.text(g,'瞬时功率 P = F·v = '+fmt(s.P,1)+' W',650,96,{info:1,size:13.5,color:'#0f766e',align:'center'});
+    if(s.done&&!s.stuck){
+      Gfx.text(g,'到达目标：总功 '+fmt(s.W,1)+' J，其中 '+fmt(s.Ek,1)+' J 变成动能、'+fmt(s.Q,1)+' J 变成内能',
+        450,478,{info:1,size:14,color:'#0f766e',align:'center',bold:true,bg:'#ecfdf5',border:'#a7f3d0',pad:8});
+    }
+  }
+});
+</script>
+<script>
+/* ============ 5. 滑轮提升物资：从一楼吊到二楼 ============ */
+Lab.define({
+  id:'pulley', name:'滑轮提升物资', tag:'省力必费距离 · 机械效率',
+  intro:'人站在一楼向下拉绳，把物资提升到二楼。三种装置可切换：定滑轮、动滑轮、滑轮组，实时比较拉力 F、绳端移动距离 s = nh 与机械效率 η。',
+  params:[
+    {k:'g',  label:'重力环境 g', type:'select', v:10, options:Lab.G_OPTIONS},
+    {k:'rig',label:'提升装置',type:'select',v:'fixed',
+      options:[{t:'定滑轮 n=1',v:'fixed'},{t:'动滑轮 n=2',v:'movable'},{t:'滑轮组 n=3',v:'block'}]},
+    {k:'m', label:'物资质量 m', min:10,max:200,step:5,v:50,unit:'kg'},
+    {k:'h', label:'楼层高度 h', min:2,max:6,step:0.5,v:3,unit:'m',note:'一层楼约 3 m'},
+    {k:'Gd',label:'动滑轮重 G动', min:0,max:150,step:5,v:20,unit:'N',note:'仅动滑轮 / 滑轮组需要提升它'},
+    {k:'Wf',label:'绳与滑轮摩擦额外功', min:0,max:600,step:10,v:0,unit:'J'}
+  ],
+  formulas:['W<sub>有</sub> = Gh','W<sub>额</sub> = G<sub>动</sub>h + W<sub>摩擦</sub>','W<sub>总</sub> = Fs','s = nh','F = (G + G<sub>动</sub>)/n','η = W<sub>有</sub>/W<sub>总</sub> = G/(nF)'],
+  barLegend:'匀速提升：W总 = W有 + W额。任何机械都不省功——省力必然费距离，额外功来自提升动滑轮自重和克服摩擦。',
+  tips:[
+    '<b>本图 n=3 滑轮组的绕法</b>：<b>绳头系在动滑轮的轴上</b>（轮毂上的白点）。自由端从人手里上来，经<b>导向滑轮</b>（只改变方向，不省力、不计入 n）沿轮顶的水平段走到<b>右定滑轮</b>，从它的左切点下行到<b>动滑轮</b>右切侧，绕动滑轮底部半圈后从左切侧上行到<b>左定滑轮</b>，绕过其顶部后下行，系在动滑轮轴上。动滑轮上共有 <b>3 段绳</b>承担总重，所以 F = (G + G动)/3，绳端要拉过 s = 3h。',
+    '<b>绳子与滑轮是相切的</b>：每一段绳都沿着滑轮<b>外圈的圆弧</b>绕过，进、出点都在轮圈上且与该点的切线方向一致，所以绳永远不会穿进轮子或出现折线。',
+    '<b>定滑轮</b>不省力，但能改变力的方向（人向下拉，物体向上走）；<b>动滑轮</b>省一半力，却要多拉一倍距离；<b>滑轮组</b>两者兼顾。',
+    '承担物重的绳段数为 n 时，绳端移动距离 <b>s = nh</b>，理想拉力 <b>F = (G + G动)/n</b>：省力必然费距离，任何机械都不省功。',
+    '机械效率 <b>η = Gh/(Fs) = G/(nF)</b>。提升动滑轮、克服摩擦做的功都是额外功，所以 η 永远小于 100%。',
+    '增大物重 G（在机械承受范围内）或减小 G动、摩擦，都能提高 η——这是教材中「同一滑轮组，提越重的物体效率越高」的原因。'
+  ],
+  questions:[
+    '同一箱物资，从定滑轮换到动滑轮再到滑轮组，拉力 F 怎么变？绳端要拉过的距离 s 怎么变？F·s 变不变？',
+    '把 G动 从 20 N 调到 100 N，η 怎么变？这部分额外功花在哪了？',
+    '保持装置不变，把物资质量从 50 kg 加到 150 kg，η 升高还是降低？为什么？'
+  ],
+  charts:[
+    {name:'累计功',unit:'J',get:function(s,p){
+      return [{l:'有用功 Gh',v:s.Wu,c:Lab.C.ep},{l:'额外功',v:s.Wex,c:Lab.C.heat},{l:'总功 Fs',v:s.Wt,c:Lab.C.total}];
+    }},
+    {name:'距离',unit:'m',get:function(s,p){
+      return [{l:'物资上升 h',v:s.yNow,c:Lab.C.ep},{l:'绳端移动 s=nh',v:s.n*s.yNow,c:Lab.C.ek}];
+    }}
+  ],
+  records:[],
+  compute:function(p){
+    const G=p.m*p.g, h=p.h;
+    const n=p.rig==='fixed'?1:(p.rig==='movable'?2:3);
+    const Gd=n>1?p.Gd:0;
+    const Wu=G*h, Wex=Gd*h+p.Wf, Wt=Wu+Wex;
+    const sLen=n*h, F=Wt/sLen, eta=Wu/Wt*100;
+    const T=3+h*0.7;
+    return {G:G,h:h,n:n,Gd:Gd,Wu:Wu,Wex:Wex,Wt:Wt,sLen:sLen,F:F,eta:eta,T:T,
+            vObj:h/T,vRope:n*h/T,P:Wt/T,
+            rigName:n===1?'定滑轮':(n===2?'动滑轮':'滑轮组')};
+  },
+  demo:function(s,p){ return s.c.T; },
+  init:function(p){
+    const c=this.compute(p);
+    const px=Math.min(200/p.h,80);
+    const s={t:0,progress:0,done:false,yNow:0,Wu:0,Wex:0,Wt:0,
+      c:c,n:c.n,geo:{px:px,topY:100,groundY:430,floorY:430-p.h*px,xBox:540,xGuide:770}};
+    return s;
+  },
+  step:function(s,p,dt){
+    s.progress=Lab.clamp(s.t/s.c.T,0,1);
+    s.yNow=p.h*s.progress;
+    s.Wu=s.c.Wu*s.progress; s.Wex=s.c.Wex*s.progress; s.Wt=s.c.Wt*s.progress;
+    if(s.progress>=1) s.done=true;
+  },
+  barMax:function(s){ return s.c.Wt*1.05||1; },
+  readout:function(s,p){
+    const c=s.c;
+    return [
+      ['物资重力 G',fmt(c.G,0),'N'],
+      ['承重绳段 n',c.n,'段'],
+      ['匀速拉力 F',fmt(c.F,1),'N'],
+      ['绳端距离 s = nh',fmt(c.sLen,1),'m'],
+      ['有用功 W有',fmt(c.Wu,0),'J'],
+      ['额外功 W额',fmt(c.Wex,0),'J'],
+      ['总功 W总',fmt(c.Wt,0),'J'],
+      ['机械效率 η',fmt(c.eta,1),'%'],
+      ['提升速度 v物',fmt(c.vObj,2),'m/s'],
+      ['总功率 P',fmt(c.P,1),'W']
+    ];
+  },
+  bars:function(s){
+    return [{l:'有用功 Gh',v:s.Wu,c:Lab.C.ep},{l:'额外功',v:s.Wex,c:Lab.C.heat},{l:'总功 Fs',v:s.Wt,c:Lab.C.total}];
+  },
+  setupExtra:function(card,title,body,getCtx){
+    card.hidden=false; title.textContent='三种装置对比记录';
+    body.innerHTML='<button class="mini-btn" id="recAdd">记录当前装置</button>'+
+      '<button class="mini-btn" id="recClr" style="margin-left:6px;">清空</button>'+
+      '<div id="recBox" style="margin-top:9px;max-height:210px;overflow:auto;"></div>'+
+      '<div style="font-size:11.5px;color:#8796b0;margin-top:7px;">换一种装置或参数后点「记录」，即可横向比较 F、s、η。</div>';
+    const self=this;
+    function render(){
+      const box=body.querySelector('#recBox');
+      if(!self.records.length){ box.innerHTML='<div style="font-size:12.5px;color:#8796b0;">还没有记录。</div>'; return; }
+      let h='<table class="data-table"><tr><th>装置</th><th>n</th><th>G/N</th><th>F/N</th><th>s/m</th><th>η/%</th></tr>';
+      self.records.forEach(function(r){
+        h+='<tr><td>'+r.rigName+'</td><td>'+r.n+'</td><td>'+fmt(r.G,0)+'</td><td>'+fmt(r.F,1)+'</td><td>'+fmt(r.sLen,1)+'</td><td>'+fmt(r.eta,1)+'</td></tr>';
+      });
+      box.innerHTML=h+'</table>';
+    }
+    body.querySelector('#recAdd').onclick=function(){
+      const ctx=getCtx(), c=self.compute(ctx.p);
+      self.records.push(c); render();
+    };
+    body.querySelector('#recClr').onclick=function(){ self.records.length=0; render(); };
+    render();
+  },
+  vel:function(s,p){
+    const k=s.done?0:1;   /* 送达二楼后停止 */
+    return [{l:'物资上升速度（匀速）',v:k*s.c.vObj,c:Lab.C.ep},
+            {l:'绳端速度 v绳 = n·v物',v:k*s.c.vRope,c:Lab.C.ek}];
+  },
+  drag:{
+    pos:function(s,p){
+      const gg=s.geo;
+      return {x:gg.xBox,y:gg.groundY-s.yNow*gg.px-31,r:58};
+    },
+    set:function(s,p,x,y){
+      const gg=s.geo;
+      const yNow=Lab.clamp((gg.groundY-31-y)/gg.px,0,p.h);
+      s.progress=yNow/p.h;
+      s.t=s.progress*s.c.T;
+      s.done=false;
+      this.step(s,p,0);
+      s.done=false;
+    }
+  },
+  draw:function(g,s,p,D){
+    const gg=s.geo, px=gg.px, c=s.c, n=c.n;
+    const gy=gg.groundY, fy=gg.floorY, topY=gg.topY;
+    const boxCx=gg.xBox;
+    const yNow=s.yNow*px;
+    const boxBottom=gy-yNow, boxTop=boxBottom-62;
+    const yPulley=boxTop-28;   /* 动滑轮略高于箱顶：让绕轮底部的圆弧露出来 */
+    const pullPhase=Math.sin(s.t*7)*8;
+    const yHand=372+pullPhase;
+    /* 楼房剖面 */
+    Gfx.ground(g,60,gy,800,62,'#94a3b8');
+    g.save(); g.fillStyle='#e8eef8';
+    g.fillRect(80,fy,380,16); g.fillRect(620,fy,240,16);
+    g.strokeStyle='#8fa6c9'; g.lineWidth=2;
+    g.strokeRect(80,fy,380,16); g.strokeRect(620,fy,240,16);
+    g.restore();
+    Gfx.text(g,'二楼  ·  卸货平台',120,fy-16,{size:14,color:'#334e7c',bold:true});
+    Gfx.text(g,'一楼  ·  起吊点',120,gy-22,{size:14,color:'#334e7c',bold:true});
+    Gfx.dimV(g,fy,gy,108,'h = '+fmt(p.h,1)+' m',Lab.C.ep);
+    /* 楼顶梁 */
+    g.save(); g.fillStyle='#cbd5e1'; g.fillRect(400,topY-12,420,18);
+    g.strokeStyle='#64748b'; g.lineWidth=2; g.strokeRect(400,topY-12,420,18); g.restore();
+    Gfx.text(g,'楼顶承重梁',410,topY-26,{size:13,color:Lab.C.sub});
+    /* ---------- 绳子路径：每段绳都与滑轮外圈相切（真公切线 + 圆弧），无矩形折线 ---------- */
+    const RR=2;                          /* 绳心线相对轮圈外沿的外扩量(px) */
+    const rG=19, rT=19, rMv=21;          /* 导向滑轮 / 定滑轮 / 动滑轮 半径 */
+    const cxG=gg.xGuide, cyG=136;        /* 导向滑轮中心（各定滑轮同高，挂在楼顶梁下） */
+    const xRope=cxG+(rG+RR);             /* 自由端竖直段 x = 导向轮右切点 */
+    const yH=cyG-(rG+RR);                /* 水平段高度 = 轮顶切线 */
+    const RM=rMv+RR;                     /* 动滑轮绳心线半径 */
+    const cM=[boxCx,yPulley];            /* 动滑轮绳心线圆心 */
+    const angOf=function(p,c){ return Math.atan2(p[1]-c[1],p[0]-c[0])*180/Math.PI; };
+    let pts=[];
+    if(n===1){
+      /* 定滑轮：物资顶 → 定滑轮（竖直段与其左切点相切）→ 轮顶水平段 → 导向滑轮 → 人 */
+      const cxT=boxCx+(rT+RR);
+      pts=[[boxCx,boxTop],[boxCx,cyG]];
+      pts=pts.concat(Gfx.arcPts(cxT,cyG,rT+RR,180,270,'top'));
+      pts.push([cxG,yH]);
+      pts=pts.concat(Gfx.arcPts(cxG,cyG,rG+RR,270,360,'top'));
+      pts.push([xRope,yHand]);
+    }else if(n===2){
+      /* 动滑轮：绳头固定在横梁 → 绕动滑轮底部 → 定滑轮改变方向 → 导向滑轮 → 人 */
+      const cxT=boxCx+RM+(rT+RR);
+      pts=[[boxCx-RM,topY],[boxCx-RM,yPulley]];
+      pts=pts.concat(Gfx.arcPts(boxCx,yPulley,RM,180,0,'bottom'));
+      pts.push([boxCx+RM,cyG]);
+      pts=pts.concat(Gfx.arcPts(cxT,cyG,rT+RR,180,270,'top'));
+      pts.push([cxG,yH]);
+      pts=pts.concat(Gfx.arcPts(cxG,cyG,rG+RR,270,360,'top'));
+      pts.push([xRope,yHand]);
+      Gfx.text(g,'固定端',boxCx-RM-6,topY-8,{size:12,color:'#92400e',align:'right'});
+    }else{
+      /* n=3：两个定滑轮 + 一个动滑轮，绳头系在动滑轮轴上（用户指定绕法）
+         段a：动滑轮左侧 ↔ 左定滑轮（外公切线）
+         段b：动滑轮右侧 ↔ 右定滑轮（内公切线）
+         段c：左定滑轮 ↔ 动滑轮轴（绳头固定点）—— 动滑轮上共 3 段绳承担总重 */
+      const cT1=[492,cyG], cT2=[588,cyG];
+      /* 段b：动滑轮与右定滑轮在绳的两侧 → 内公切线，取动滑轮右切侧那一支 */
+      const tbAll=Gfx.tangentPair(cM,RM,cT2,rT+RR,'int');
+      const tb=tbAll.filter(function(t){return t.t1[0]>cM[0];})[0]||tbAll[0];
+      /* 段a：两轮在绳的同侧 → 外公切线，取动滑轮左切侧那一支 */
+      const taAll=Gfx.tangentPair(cM,RM,cT1,rT+RR,'ext');
+      const ta=taAll.filter(function(t){return t.t1[0]<cM[0];})[0]||taAll[0];
+      /* 段c：动滑轮轴（绳头固定点） → 左定滑轮：取上方切点，同条件下取右切点，使绳从轮顶绕过 */
+      const pcs=Gfx.tangentAngles(cT1[0],cT1[1],rT+RR,[boxCx,yPulley]).map(function(a){
+        const rad=a*Math.PI/180;
+        return [cT1[0]+(rT+RR)*Math.cos(rad), cT1[1]+(rT+RR)*Math.sin(rad), a]; });
+      const up=pcs.filter(function(p){ return p[1]<yPulley-1; });
+      const pool=up.length?up:pcs;
+      const rtp=pool.filter(function(p){ return p[0]>cT1[0]; });
+      const pc=rtp.length?rtp[0]:pool[0];
+      pts=[[xRope,yHand],[xRope,cyG]];
+      pts=pts.concat(Gfx.arcPts(cxG,cyG,rG+RR,0,270,'top'));
+      pts.push([cT2[0],yH]);
+      pts=pts.concat(Gfx.arcPts(cT2[0],cT2[1],rT+RR,270,angOf(tb.t2,cT2),'top'));
+      pts.push(tb.t1);
+      pts=pts.concat(Gfx.arcPts(cM[0],cM[1],RM,angOf(tb.t1,cM),angOf(ta.t1,cM),'bottom'));
+      pts.push(ta.t2);
+      pts=pts.concat(Gfx.arcPts(cT1[0],cT1[1],rT+RR,angOf(ta.t2,cT1),pc[2],'top'));
+      pts.push([boxCx,yPulley]);
+    }
+    Gfx.rope(g,pts,'#b4762f',3.6);
+    /* 滑轮 */
+    if(n===1){
+      Gfx.pulley(g,boxCx+(rT+RR),cyG,rT);
+      Gfx.text(g,'定滑轮',boxCx+(rT+RR)-24,cyG,
+        {size:12.5,color:'#475569',align:'right',bg:'rgba(255,255,255,.92)',pad:4});
+    }else{
+      Gfx.pulley(g,boxCx,yPulley,rMv,{color:'#7c3aed'});
+      if(n===2){
+        Gfx.pulley(g,boxCx+RM+(rT+RR),cyG,rT);
+        Gfx.text(g,'动滑轮 G动='+fmt(c.Gd,0)+' N',boxCx,yPulley-34,
+          {size:12.5,color:'#6d28d9',align:'center',bg:'rgba(255,255,255,.9)',pad:4});
+        Gfx.text(g,'定滑轮（改变方向）',boxCx+RM+(rT+RR)+24,cyG,
+          {size:12.5,color:'#475569',align:'left',bg:'rgba(255,255,255,.92)',pad:4});
+      }else{
+        Gfx.pulley(g,492,cyG,rT); Gfx.pulley(g,588,cyG,rT);
+        Gfx.text(g,'定滑轮',492-30,cyG,
+          {size:12.5,color:'#475569',align:'right',bg:'rgba(255,255,255,.92)',pad:4});
+        Gfx.text(g,'定滑轮',588+24,cyG,
+          {size:12.5,color:'#475569',align:'left',bg:'rgba(255,255,255,.92)',pad:4});
+        Gfx.text(g,'导向滑轮',cxG,cyG+34,
+          {size:12.5,color:'#475569',align:'center',bg:'rgba(255,255,255,.92)',pad:4});
+        /* 绳头固定在动滑轮轴上：轮毂画一个醒目的白点标出固定点 */
+        g.save(); g.beginPath(); g.arc(boxCx,yPulley,5.5,0,Math.PI*2);
+        g.fillStyle='#fff'; g.fill(); g.strokeStyle='#5b21b6'; g.lineWidth=2.2; g.stroke(); g.restore();
+        Gfx.text(g,'动滑轮 G动='+fmt(c.Gd,0)+' N（绳头系在轴上）',boxCx-52,yPulley+46,
+          {size:12.5,color:'#6d28d9',align:'right',bg:'rgba(255,255,255,.92)',pad:4});
+      }
+    }
+    Gfx.pulley(g,cxG,cyG,rG);
+    /* 物资箱 */
+    Gfx.block(g,boxCx-46,boxTop,92,62,'#f5b971',{label:'物资',size:15});
+    Gfx.text(g,'G = '+fmt(c.G,0)+' N',boxCx,boxBottom+16,
+      {size:13,color:'#92400e',align:'center',bold:true});
+    /* 人 */
+    Gfx.person(g,750,gy-4,1.05,{pose:'pull',color:'#1e40af'});
+    Gfx.arrow(g,xRope,yHand+6,xRope,yHand+46,Lab.C.accent,3,11);
+    Gfx.text(g,'向下拉',xRope+12,yHand+26,{size:12.5,color:'#1d4ed8',bg:'rgba(255,255,255,.92)',pad:4});
+    /* 数据卡 */
+    /* 数据卡下移，避开画布左上角的场景徽标（.scene-badge） */
+    Gfx.text(g,c.rigName+'：n = '+n+' 段绳承担总重',110,76,
+      {info:1,size:15,color:Lab.C.ink,align:'left',bold:true,bg:'#f1f5fd',border:'#dbe4f0',pad:9});
+    Gfx.text(g,'F = '+fmt(c.F,1)+' N     s = nh = '+fmt(c.sLen,1)+' m',110,104,
+      {info:1,size:14,color:'#1d4ed8',align:'left',bold:true});
+    Gfx.text(g,'η = Gh / Fs = '+fmt(c.eta,1)+'%',110,132,
+      {info:1,size:14,color:'#0f766e',align:'left',bold:true});
+    /* 进度标注 */
+    const barX=80, barW=330, barY=478;
+    g.save(); g.fillStyle='#e8eef8'; Gfx.roundRect(g,barX,barY-7,barW,14,7); g.fill();
+    g.fillStyle=Lab.C.total; Gfx.roundRect(g,barX,barY-7,barW*s.progress,14,7); g.fill(); g.restore();
+    Gfx.text(g,'提升进度 '+fmt(s.progress*100,0)+'%   ·   已上升 '+fmt(s.yNow,2)+' m   ·   绳端已拉 '+fmt(n*s.yNow,2)+' m',
+      barX+barW+12,barY,{size:13.5,color:'#405578',bg:'rgba(255,255,255,.92)',pad:5});
+    if(s.done){
+      Gfx.text(g,'已送达二楼：W有 = '+fmt(c.Wu,0)+' J，W额 = '+fmt(c.Wex,0)+' J，W总 = '+fmt(c.Wt,0)+' J',
+        450,455,{info:1,size:14,color:'#0f766e',align:'center',bold:true,bg:'#ecfdf5',border:'#a7f3d0',pad:8});
+    }
+  }
+});
+</script>
+<script>
+/* ============ 6. 单摆：动能 ↔ 重力势能（补） ============ */
+Lab.define({
+  id:'pendulum', name:'单摆', tag:'动能 ↔ 重力势能（补充）',
+  intro:'最经典的机械能转化演示：摆球在最高点势能最大、最低点动能最大。可调摆长、质量、初始摆角与空气阻尼，验证周期规律与守恒条件。',
+  params:[
+    {k:'g',  label:'重力环境 g', type:'select', v:10, options:Lab.G_OPTIONS},
+    {k:'L',  label:'摆长 L', min:0.3,max:2.5,step:0.05,v:1.0,unit:'m',dec:2},
+    {k:'m',  label:'摆球质量 m', min:0.1,max:2,step:0.05,v:0.5,unit:'kg',dec:2},
+    {k:'deg',label:'初始摆角 θ₀', min:5,max:80,step:1,v:40,unit:'°'},
+    {k:'b',  label:'空气阻尼 b', min:0,max:4,step:0.05,v:0,unit:'kg/s',dec:2,note:'0 表示无阻尼，机械能守恒'},
+    {k:'forces',label:'显示受力箭头',type:'switch',v:true,live:true}
+  ],
+  formulas:['E<sub>p</sub> = mgL(1 − cosθ)','E<sub>k</sub> = ½m(Lω)²','T = 2π√(L/g)','θʺ = −(g/L)sinθ','E<sub>机</sub> + Q = E<sub>0</sub>'],
+  barLegend:'零势面取在最低点。无阻尼时蓝色（势能）与橙色（动能）严格互补，绿色（总机械能）保持一条水平线。',
+  tips:[
+    '摆球在<b>最高点</b>速度为零、重力势能最大；经过<b>最低点</b>速度最大、动能最大，重力势能最小（取最低点为零势面）。',
+    '只有重力做功（绳的拉力始终与运动方向垂直、不做功）时，<b>机械能守恒</b>；加入空气阻尼后机械能逐渐变成内能。',
+    '小角度时 <b>T = 2π√(L/g)</b>：<b>与摆球质量无关，与振幅近似无关</b>，摆长越长周期越大。摆角很大时这个近似会略微失效。',
+    '真实单摆最终会停下，不是因为能量消失，而是因为机械能通过阻力做功转化成了内能。'
+  ],
+  questions:[
+    '把摆球质量从 0.5 kg 加到 1.5 kg，周期 T 会变吗？总机械能会变吗？',
+    '把摆角从 10° 调到 70°，用曲线数一数一个周期的时间，还严格等于 2π√(L/g) 吗？',
+    '加上阻尼后，绿色柱和蓝色/橙色柱分别怎么变？「能量守恒」还成立吗？'
+  ],
+  charts:[
+    {name:'能量',unit:'J',get:function(s,p){
+      return [{l:'重力势能',v:s.Ep,c:Lab.C.ep},{l:'动能',v:s.Ek,c:Lab.C.ek},
+              {l:'总机械能',v:s.E,c:Lab.C.total},{l:'耗散内能',v:s.Q,c:Lab.C.heat}];
+    }},
+    {name:'摆角',unit:'°',get:function(s,p){ return [{l:'摆角 θ',v:s.th*180/Math.PI,c:Lab.C.ee}]; }}
+  ],
+  continuous:true,
+  demo:function(s,p){ return Math.min(12,Math.max(3,6*s.T)); },
+  init:function(p){
+    const px=Math.min(300/p.L,420);
+    const th=p.deg*Math.PI/180;
+    const s={t:0,th:th,w:0,done:false,
+      geo:{px:px,ox:450,oy:82},Ep:0,Ek:0,E:0,Q:0,E0:0,
+      T:2*Math.PI*Math.sqrt(p.L/p.g),hNow:0};
+    this.recalc(s,p); s.E0=s.E; return s;
+  },
+  recalc:function(s,p){
+    s.Ep=p.m*p.g*p.L*(1-Math.cos(s.th));
+    s.Ek=0.5*p.m*Math.pow(p.L*s.w,2);
+    s.E=s.Ep+s.Ek;
+    s.Q=Math.max(0,s.E0-s.E);
+    s.hNow=p.L*(1-Math.cos(s.th));
+  },
+  step:function(s,p,dt){
+    const A=p.g/p.L, B=p.b/p.m;
+    const acc=function(th,w){ return -A*Math.sin(th)-B*w; };
+    const t0=s.th, w0=s.w;
+    const a1=acc(t0,w0), a2=acc(t0+w0*dt/2,w0+a1*dt/2),
+          a3=acc(t0+(w0+a1*dt/2)*dt/2,w0+a2*dt/2),
+          a4=acc(t0+(w0+a2*dt/2)*dt,w0+a3*dt);
+    s.th+=dt/6*(w0+2*(w0+a1*dt/2)+2*(w0+a2*dt/2)+(w0+a3*dt));
+    s.w+=dt/6*(a1+2*a2+2*a3+a4);
+    this.recalc(s,p);
+  },
+  barMax:function(s){ return s.E0*1.05||1; },
+  readout:function(s,p){
+    return [
+      ['摆角 θ',fmt(s.th*180/Math.PI,1),'°'],
+      ['角速度 ω',fmt(s.w,2),'rad/s'],
+      ['线速度 v',fmt(Math.abs(p.L*s.w),2),'m/s'],
+      ['相对最低点高度',fmt(s.hNow,3),'m'],
+      ['重力势能 Eₚ',fmt(s.Ep,2),'J'],
+      ['动能 Eₖ',fmt(s.Ek,2),'J'],
+      ['总机械能 E',fmt(s.E,2),'J'],
+      ['小角度周期 T',fmt(s.T,2),'s']
+    ];
+  },
+  bars:function(s){
+    const a=[{l:'重力势能',v:s.Ep,c:Lab.C.ep},{l:'动能',v:s.Ek,c:Lab.C.ek},{l:'总机械能',v:s.E,c:Lab.C.total}];
+    if(s.Q>0.01) a.push({l:'耗散内能',v:s.Q,c:Lab.C.heat});
+    return a;
+  },
+  vel:function(s,p){
+    /* 切向速度带方向：往复运动时 v-t 曲线在零线两侧振荡 */
+    return [{l:'切向速度 v = Lω',v:p.L*s.w,c:Lab.C.ep}];
+  },
+  drag:{
+    pos:function(s,p){
+      const gg=s.geo, R=p.L*gg.px;
+      return {x:gg.ox+R*Math.sin(s.th),y:gg.oy+R*Math.cos(s.th),r:34};
+    },
+    set:function(s,p,x,y){
+      const gg=s.geo;
+      /* 指针方向决定摆角，半径固定 —— 天然约束在圆弧轨迹上 */
+      s.th=Lab.clamp(Math.atan2(x-gg.ox,y-gg.oy),-1.45,1.45);
+      s.w=0;
+      s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0;
+      s.done=false;
+    }
+  },
+  draw:function(g,s,p,D){
+    const gg=s.geo, px=gg.px, ox=gg.ox, oy=gg.oy;
+    const R=p.L*px;
+    const bx=ox+R*Math.sin(s.th), by=oy+R*Math.cos(s.th);
+    const lowY=oy+R, th0=p.deg*Math.PI/180;
+    /* 支架 */
+    Gfx.ground(g,300,oy-20,230,18,'#64748b');
+    Gfx.text(g,'悬点 O',ox+14,oy-30,{size:13,color:Lab.C.sub});
+    /* 轨迹弧 */
+    g.save(); g.strokeStyle='#cbd5e1'; g.lineWidth=2; g.setLineDash([6,6]);
+    g.beginPath(); g.arc(ox,oy,R,Math.PI/2-th0,Math.PI/2+th0); g.stroke(); g.restore();
+    /* 最低点参考线 */
+    Gfx.dashed(g,ox-110,lowY,ox+110,lowY,'#0d9488',1.5,[7,6]);
+    Gfx.text(g,'最低点 · 零势面',ox+118,lowY,{size:12.5,color:'#0f766e'});
+    /* 摆线 */
+    Gfx.line(g,ox,oy,bx,by,'#475569',3.2);
+    g.save(); g.beginPath(); g.arc(ox,oy,5,0,Math.PI*2); g.fillStyle='#334155'; g.fill(); g.restore();
+    /* 摆球 */
+    g.save(); g.beginPath(); g.arc(bx,by,21,0,Math.PI*2);
+    const grd=g.createRadialGradient(bx-6,by-7,3,bx,by,23);
+    grd.addColorStop(0,'#93c5fd'); grd.addColorStop(1,'#2563eb');
+    g.fillStyle=grd; g.fill(); g.strokeStyle='#1e40af'; g.lineWidth=2.5; g.stroke(); g.restore();
+    Gfx.text(g,fmt(p.m,2)+'kg',bx,by,{size:11.5,color:'#fff',align:'center',bold:true});
+    /* 高度标注 */
+    if(s.hNow>0.01){
+      Gfx.dashed(g,bx-26,by,ox-130,by,'#94a3b8',1.2,[4,4]);
+      Gfx.dimV(g,by,lowY,ox-130,'h = '+fmt(s.hNow,2)+' m',Lab.C.ep);
+    }
+    /* 角度 */
+    g.save(); g.strokeStyle=Lab.C.ee; g.lineWidth=2;
+    g.beginPath(); g.arc(ox,oy,54,Math.PI/2,Math.PI/2+s.th,s.th<0); g.stroke(); g.restore();
+    Gfx.text(g,'θ='+fmt(s.th*180/Math.PI,1)+'°',ox+58,oy+70,
+      {size:14,color:'#6d28d9',bold:true,bg:'rgba(255,255,255,.92)',pad:5});
+    /* 受力 */
+    if(p.forces){
+      Gfx.arrow(g,bx,by+22,bx,by+22+Math.min(70,p.m*p.g*6),'#ef4444',3,10);
+      Gfx.text(g,'G='+fmt(p.m*p.g,1)+'N',bx+10,by+64,{size:12,color:'#b91c1c'});
+      const ux=(ox-bx)/Math.hypot(ox-bx,oy-by), uy=(oy-by)/Math.hypot(ox-bx,oy-by);
+      Gfx.arrow(g,bx+ux*24,by+uy*24,bx+ux*80,by+uy*80,'#0d9488',2.6,10);
+      Gfx.text(g,'绳的拉力 T',bx+ux*80+8,by+uy*80-8,{size:12,color:'#0f766e'});
+    }
+    /* 状态卡 */
+    const atTop=Math.abs(s.w)<0.08;
+    const state=atTop?'最高点：势能最大，动能为 0':(Math.abs(s.th)<0.03?'最低点：动能最大，势能最小':'重力势能 ⇄ 动能');
+    Gfx.text(g,state,690,40,{info:1,size:15,color:Lab.C.ink,align:'center',bold:true,bg:'#f1f5fd',border:'#dbe4f0',pad:9});
+    Gfx.text(g,p.b<1e-6?'无阻尼：Eₚ + Eₖ = 常量':'有阻尼：Eₚ + Eₖ + Q = E₀',690,68,
+      {info:1,size:13.5,color:p.b<1e-6?'#0f766e':'#b45309',align:'center'});
+    Gfx.text(g,'T = 2π√(L/g) = '+fmt(s.T,2)+' s（小角度）',690,94,{info:1,size:13,color:Lab.C.sub,align:'center'});
+    Gfx.text(g,'Eₚ = mgL(1 − cosθ)      Eₖ = ½m(Lω)²',690,120,{info:1,size:13,color:'#405578',align:'center'});
+    Gfx.text(g,'绳的拉力始终垂直于运动方向，不做功 → 只有重力做功时机械能守恒',450,478,
+      {info:1,size:13,color:'#405578',align:'center',bg:'rgba(255,255,255,.94)',pad:8});
+  }
+});
+</script>
+<script>
+/* ============ 7. 斜面机械效率（补）：课本实验数据记录 ============ */
+Lab.define({
+  id:'incline', name:'斜面机械效率', tag:'测量斜面效率（补充）',
+  intro:'沿斜面匀速把物块拉到高处，实时给出弹簧测力计读数 F、有用功 Gh、总功 Fs 与效率 η。可把不同倾角的数据记入表格，重现课本探究实验。',
+  params:[
+    {k:'g',  label:'重力环境 g', type:'select', v:10, options:Lab.G_OPTIONS},
+    {k:'m',  label:'物块质量 m', min:5,max:100,step:1,v:20,unit:'kg'},
+    {k:'h',  label:'提升高度 h', min:0.5,max:3,step:0.1,v:1.5,unit:'m',dec:1},
+    {k:'deg',label:'斜面倾角 α', min:10,max:45,step:1,v:25,unit:'°'},
+    {k:'mu', label:'摩擦系数 μ', min:0,max:0.6,step:0.01,v:0.20,unit:'',dec:2},
+    {k:'forces',label:'显示受力分析',type:'switch',v:true,live:true}
+  ],
+  formulas:['W<sub>有</sub> = Gh','W<sub>总</sub> = FL','W<sub>额</sub> = fL','F = G(sinα + μcosα)','η = Gh/FL','η = tanα/(tanα + μ)'],
+  barLegend:'匀速拉动时 W总 = W有 + W额。柱子随拉动进度一起增长，可以清楚看到「总功」始终比「有用功」多出一块额外功。',
+  tips:[
+    '测量斜面效率的四个量：<b>物重 G、提升高度 h、拉力 F、斜面长 L</b>，则 η = Gh/(FL)。',
+    '匀速时沿斜面受力平衡：<b>F = G·sinα + μG·cosα</b>，其中 μG·cosα 就是摩擦力 f，额外功 W额 = fL。',
+    '整理得 <b>η = tanα/(tanα + μ)</b>：<b>斜面越陡、越光滑，效率越高</b>；但越陡所需拉力越大——效率高不等于省力。',
+    '在这个摩擦模型下 η 与物重 G 无关，只由倾角与粗糙程度决定，这正是课本实验要验证的结论。'
+  ],
+  questions:[
+    '把倾角从 15° 调到 40°，η 怎么变？测力计读数 F 怎么变？「更省功」和「更省力」是一回事吗？',
+    '把物块质量加倍，η 变不变？W有 和 W总 各变成原来的几倍？',
+    '把 μ 调到 0，η 等于多少？这时还需要额外功吗？现实中能做到吗？'
+  ],
+  charts:[
+    {name:'累计功',unit:'J',get:function(s,p){
+      return [{l:'有用功 Gh',v:s.Wu,c:Lab.C.ep},{l:'额外功 fL',v:s.Wex,c:Lab.C.heat},{l:'总功 FL',v:s.Wt,c:Lab.C.total}];
+    }},
+    {name:'距离',unit:'m',get:function(s,p){
+      return [{l:'上升高度',v:s.hNow,c:Lab.C.ep},{l:'沿斜面路程',v:s.lNow,c:Lab.C.ek}];
+    }}
+  ],
+  records:[],
+  compute:function(p){
+    const G=p.m*p.g, a=p.deg*Math.PI/180;
+    const sinA=Math.sin(a), cosA=Math.cos(a);
+    const L=p.h/sinA;
+    const f=p.mu*G*cosA;
+    const F=G*sinA+f;
+    const Wu=G*p.h, Wex=f*L, Wt=F*L;
+    const eta=Wu/Wt*100;
+    const T=3.2+p.h*0.6;
+    return {G:G,sinA:sinA,cosA:cosA,L:L,f:f,F:F,Wu:Wu,Wex:Wex,Wt:Wt,eta:eta,T:T,
+            vObj:L/T,P:Wt/T};
+  },
+  demo:function(s,p){ return s.c.T; },
+  init:function(p){
+    const c=this.compute(p);
+    const px=Math.min(240/p.h,500/(p.h/Math.tan(p.deg*Math.PI/180)),110);
+    const vert=p.h*px, horiz=(p.h/Math.tan(p.deg*Math.PI/180))*px;
+    const s={t:0,progress:0,done:false,hNow:0,lNow:0,Wu:0,Wex:0,Wt:0,c:c,
+      geo:{px:px,A:{x:170,y:430},B:{x:170+horiz,y:430-vert}}};
+    return s;
+  },
+  step:function(s,p,dt){
+    s.progress=Lab.clamp(s.t/s.c.T,0,1);
+    s.lNow=s.c.L*s.progress;
+    s.hNow=p.h*s.progress;
+    s.Wu=s.c.Wu*s.progress; s.Wex=s.c.Wex*s.progress; s.Wt=s.c.Wt*s.progress;
+    if(s.progress>=1) s.done=true;
+  },
+  barMax:function(s){ return s.c.Wt*1.05||1; },
+  readout:function(s,p){
+    const c=s.c;
+    return [
+      ['物重 G',fmt(c.G,0),'N'],
+      ['测力计读数 F',fmt(c.F,1),'N'],
+      ['摩擦力 f',fmt(c.f,1),'N'],
+      ['斜面长 L',fmt(c.L,2),'m'],
+      ['有用功 Gh',fmt(c.Wu,0),'J'],
+      ['额外功 fL',fmt(c.Wex,0),'J'],
+      ['总功 FL',fmt(c.Wt,0),'J'],
+      ['机械效率 η',fmt(c.eta,1),'%'],
+      ['拉动速度 v',fmt(c.vObj,2),'m/s'],
+      ['总功率 P',fmt(c.P,1),'W']
+    ];
+  },
+  bars:function(s){
+    return [{l:'有用功 Gh',v:s.Wu,c:Lab.C.ep},{l:'额外功 fL',v:s.Wex,c:Lab.C.heat},{l:'总功 FL',v:s.Wt,c:Lab.C.total}];
+  },
+  setupExtra:function(card,title,body,getCtx){
+    card.hidden=false; title.textContent='探究实验数据记录表';
+    body.innerHTML='<button class="mini-btn" id="incAdd">记录本组数据</button>'+
+      '<button class="mini-btn" id="incClr" style="margin-left:6px;">清空</button>'+
+      '<div id="incBox" style="margin-top:9px;max-height:230px;overflow:auto;"></div>'+
+      '<div style="font-size:11.5px;color:#8796b0;margin-top:7px;">改变倾角或粗糙程度后各记录一组，比较 η 的变化规律。</div>';
+    const self=this;
+    function render(){
+      const box=body.querySelector('#incBox');
+      if(!self.records.length){ box.innerHTML='<div style="font-size:12.5px;color:#8796b0;">还没有记录。</div>'; return; }
+      let h='<table class="data-table"><tr><th>α/°</th><th>μ</th><th>G/N</th><th>F/N</th><th>L/m</th><th>W有/J</th><th>W总/J</th><th>η/%</th></tr>';
+      self.records.forEach(function(r){
+        h+='<tr><td>'+r.deg+'</td><td>'+fmt(r.mu,2)+'</td><td>'+fmt(r.G,0)+'</td><td>'+fmt(r.F,1)+
+           '</td><td>'+fmt(r.L,2)+'</td><td>'+fmt(r.Wu,0)+'</td><td>'+fmt(r.Wt,0)+'</td><td>'+fmt(r.eta,1)+'</td></tr>';
+      });
+      box.innerHTML=h+'</table>';
+    }
+    body.querySelector('#incAdd').onclick=function(){
+      const ctx=getCtx(), p=ctx.p, r=self.compute(p);
+      r.deg=p.deg; r.mu=p.mu;
+      self.records.push(r); render();
+    };
+    body.querySelector('#incClr').onclick=function(){ self.records.length=0; render(); };
+    render();
+  },
+  vel:function(s,p){
+    const k=s.done?0:1;   /* 拉到顶端后停止 */
+    return [{l:'沿斜面速度 v（匀速）',v:k*s.c.vObj,c:Lab.C.ep},
+            {l:'竖直分速度 v·sinα',v:k*s.c.vObj*s.c.sinA,c:Lab.C.ee}];
+  },
+  drag:{
+    pos:function(s,p){
+      const gg=s.geo, A=gg.A, B=gg.B;
+      const th=p.deg*Math.PI/180, nX=-Math.sin(th), nY=-Math.cos(th), off=48/2;
+      const t=Lab.clamp(s.lNow/s.c.L,0,1);
+      return {x:A.x+(B.x-A.x)*t+nX*off,y:A.y+(B.y-A.y)*t+nY*off,r:52};
+    },
+    set:function(s,p,x,y){
+      const gg=s.geo, A=gg.A, B=gg.B;
+      const th=p.deg*Math.PI/180, nX=-Math.sin(th), nY=-Math.cos(th), off=48/2;
+      const Q0={x:A.x+nX*off,y:A.y+nY*off}, Q1={x:B.x+nX*off,y:B.y+nY*off};
+      const t=Lab.projectT(x,y,Q0.x,Q0.y,Q1.x,Q1.y);
+      s.progress=t; s.t=t*s.c.T; s.done=false;
+      this.step(s,p,0);
+      s.done=false;
+    }
+  },
+  draw:function(g,s,p,D){
+    const gg=s.geo, px=gg.px, A=gg.A, B=gg.B, c=s.c;
+    const th=p.deg*Math.PI/180;
+    /* 斜面与地面：克服摩擦做的功越多，斜面越浅橙 */
+    const warmI=Lab.clamp(c.f*s.lNow/Math.max(1e-6,c.F*c.L),0,1);
+    Gfx.ground(g,70,A.y,790,60,p.mu>0?'#c08a52':Lab.C.ground);
+    Gfx.ramp(g,[A.x,A.y],[B.x,B.y],B.x,warmI);
+    Gfx.dimV(g,B.y,A.y,B.x+34,'h = '+fmt(p.h,1)+' m',Lab.C.ep);
+    Gfx.text(g,'斜面长 L = '+fmt(c.L,2)+' m',(A.x+B.x)/2+30,(A.y+B.y)/2-30,
+      {size:13.5,color:'#334e7c',bold:true,bg:'rgba(255,255,255,.9)',pad:5,align:'center'});
+    g.save(); g.strokeStyle=Lab.C.sub; g.lineWidth=1.5;
+    g.beginPath(); g.arc(A.x,A.y,48,-th,0); g.stroke(); g.restore();
+    Gfx.text(g,'α='+p.deg+'°',A.x+62,A.y-16,{size:14,color:Lab.C.sub,bold:true});
+    /* 物块（沿斜面移动） */
+    const t=Lab.clamp(s.lNow/c.L,0,1);
+    const ux=Math.cos(th), uy=-Math.sin(th);
+    const conX=A.x+(B.x-A.x)*t, conY=A.y+(B.y-A.y)*t;
+    const bw=68,bh=48;
+    const nX=-Math.sin(th), nY=-Math.cos(th);   /* 斜面外法向 */
+    g.save();
+    g.translate(conX,conY); g.rotate(-th);
+    Gfx.block(g,-bw/2,-bh,bw,bh,'#f5b971',{});
+    g.restore();
+    const fx=conX+nX*bh*0.55, fy=conY+nY*bh*0.55;
+    Gfx.text(g,'G = '+fmt(c.G,0)+' N',fx+nX*48,fy+nY*48,
+      {size:12.5,color:'#92400e',align:'center',bg:'rgba(255,255,255,.9)',pad:4});
+    /* 拉力 / 摩擦力箭头（沿斜面） */
+    Gfx.arrow(g,fx,fy,fx+ux*100,fy+uy*100,Lab.C.accent,3.2,11);
+    Gfx.text(g,'F = '+fmt(c.F,1)+' N',fx+ux*116,fy+uy*116-8,
+      {size:14,color:'#1d4ed8',bold:true,bg:'rgba(255,255,255,.92)',pad:5});
+    if(p.forces){
+      Gfx.arrow(g,fx,fy,fx-ux*Math.min(90,c.f*0.5),fy-uy*Math.min(90,c.f*0.5),'#ea580c',2.8,10);
+      Gfx.text(g,'f = '+fmt(c.f,1)+' N',fx-ux*64-26,fy-uy*64-14,{size:12.5,color:'#c2410c'});
+    }
+    /* 数据卡 */
+    Gfx.text(g,'匀速拉动：F = G·sinα + μG·cosα',660,40,
+      {info:1,size:15,color:Lab.C.ink,align:'center',bold:true,bg:'#f1f5fd',border:'#dbe4f0',pad:9});
+    Gfx.text(g,'η = Gh / FL = tanα / (tanα + μ) = '+fmt(c.eta,1)+'%',660,68,
+      {info:1,size:14,color:'#0f766e',align:'center',bold:true});
+    Gfx.text(g,'W有 = '+fmt(c.Wu,0)+' J    W额 = '+fmt(c.Wex,0)+' J    W总 = '+fmt(c.Wt,0)+' J',660,94,
+      {info:1,size:13,color:'#405578',align:'center'});
+    Gfx.text(g,'额外功来自克服摩擦：W额 = f·L',660,120,{info:1,size:13,color:'#b45309',align:'center'});
+    /* 进度 */
+    const barX=170, barW=300, barY=478;
+    g.save(); g.fillStyle='#e8eef8'; Gfx.roundRect(g,barX,barY-7,barW,14,7); g.fill();
+    g.fillStyle=Lab.C.total; Gfx.roundRect(g,barX,barY-7,barW*s.progress,14,7); g.fill(); g.restore();
+    Gfx.text(g,'拉动进度 '+fmt(s.progress*100,0)+'%   ·   已上升 '+fmt(s.hNow,2)+' m   ·   已走斜面 '+fmt(s.lNow,2)+' m',
+      barX+barW+12,barY,{size:13,color:'#405578',bg:'rgba(255,255,255,.92)',pad:5});
+    if(s.done){
+      Gfx.text(g,'到达顶端：η = '+fmt(c.eta,1)+'%，任何机械都不省功（W总 > W有）',450,455,
+        {info:1,size:14,color:'#0f766e',align:'center',bold:true,bg:'#ecfdf5',border:'#a7f3d0',pad:8});
+    }
+  }
+});
+</script>
+
+<script>
+/* =====================================================================
+   应用外壳：标签、参数控件、固定步长循环、读数/能量条/曲线刷新
+   ===================================================================== */
+(function(){
+  const C=Lab.C, fmt=Lab.fmt;
+  const DT=1/600, SAMPLE=1/50;
+  const DESIGN=[900,500];
+
+  const el=function(id){ return document.getElementById(id); };
+  const dom={
+    tabbar:el('tabbar'), home:el('home'), lab:el('lab'), tiles:el('modelTiles'),
+    params:el('params'), intro:el('introBar'), badge:el('sceneBadge'), formulas:el('formulaStrip'),
+    scene:el('scene'), chart:el('chart'),
+    tabs:el('chartTabs'), legend:el('chartLegend'),
+    vNow:el('chartVNow'), infoBtn:el('btnInfo'),
+    readouts:el('readouts'), bars:el('bars'), barLegend:el('barLegend'),
+    tips:el('tipsList'), questions:el('questionList'), clock:el('clock'),
+    status:el('statusLine'), play:el('btnPlay'), step:el('btnStep'), reset:el('btnReset'),
+    extraCard:el('extraCard'), extraTitle:el('extraTitle'), extraBody:el('extraBody')
+  };
+  const sg=dom.scene.getContext('2d');
+  const chart=new TimeChart(dom.chart,12);   /* 速度 / 能量 / 路程共用的可切换曲线 */
+
+  let current=null, def=null, st=null, p={}, playing=false, speed=1;
+  let sampleAcc=0, lastTs=0, chartIdx=0, seriesDefs=[], barsDef=[], buffers=[];
+  let sceneW=0, sceneH=0, dpr=1;
+  /* 画布视图变换与拖动物体所需状态 */
+  let view={s:1,ox:0,oy:0}, dragging=false, wasPlaying=false, wasDone=false;
+
+  /* ---------- 尺寸 ---------- */
+  function resizeScene(){
+    dpr=window.devicePixelRatio||1;
+    const r=dom.scene.getBoundingClientRect();
+    sceneW=r.width; sceneH=r.height;
+    dom.scene.width=Math.max(1,Math.round(r.width*dpr));
+    dom.scene.height=Math.max(1,Math.round(r.height*dpr));
+    chart.resize();
+  }
+  window.addEventListener('resize',function(){ resizeScene(); if(def) drawAll(); });
+  if(window.ResizeObserver){
+    const ro=new ResizeObserver(function(){ resizeScene(); if(def) drawAll(); });
+    ro.observe(dom.scene.parentElement);
+    ro.observe(dom.chart.parentElement);
+  }
+
+  /* ---------- 标签 ---------- */
+  function buildTabs(){
+    dom.tabbar.innerHTML='';
+    const home=document.createElement('button');
+    home.className='tab'+(current===null?' active':'');
+    home.innerHTML='知识地图';
+    home.onclick=function(){ showHome(); };
+    dom.tabbar.appendChild(home);
+    Lab.order.forEach(function(id,i){
+      const d=Lab.defs[id], b=document.createElement('button');
+      b.className='tab'+(current===id?' active':'');
+      b.innerHTML='<span class="num">'+(i+1)+'</span>'+d.name;
+      b.onclick=function(){ openModel(id); };
+      dom.tabbar.appendChild(b);
+    });
+  }
+  function buildTiles(){
+    dom.tiles.innerHTML='';
+    Lab.order.forEach(function(id,i){
+      const d=Lab.defs[id], b=document.createElement('button');
+      b.className='model-tile';
+      b.innerHTML='<span class="idx">'+(i+1)+'</span><span><b>'+d.name+'</b><span>'+d.intro+'</span></span>';
+      b.onclick=function(){ openModel(id); };
+      dom.tiles.appendChild(b);
+    });
+  }
+
+  /* ---------- 参数 ---------- */
+  function buildParams(){
+    dom.params.innerHTML='';
+    p={};
+    def.params.forEach(function(cfg){
+      p[cfg.k]=cfg.v;
+      const wrap=document.createElement('div'); wrap.className='param';
+      if(cfg.type==='switch'){
+        wrap.className='switch-row';
+        const span=document.createElement('span'); span.textContent=cfg.label;
+        const sw=document.createElement('button'); sw.className='sw'+(cfg.v?' on':''); sw.type='button';
+        sw.setAttribute('aria-label',cfg.label);
+        sw.onclick=function(){
+          p[cfg.k]=!p[cfg.k]; sw.classList.toggle('on',p[cfg.k]); onParam(cfg);
+        };
+        wrap.appendChild(span); wrap.appendChild(sw);
+      }else if(cfg.type==='select'){
+        const top=document.createElement('div'); top.className='param-top';
+        const lab=document.createElement('label'); lab.textContent=cfg.label;
+        top.appendChild(lab); wrap.appendChild(top);
+        const seg=document.createElement('div');
+        /* 四个及以上选项（重力环境）排成整齐的 2×2，避免 3+1 的孤行 */
+        seg.className='seg'+(cfg.options.length>=4?' seg-4':'');
+        cfg.options.forEach(function(op){
+          const b=document.createElement('button'); b.type='button';
+          b.textContent=op.t; b.className=(cfg.v===op.v?'on':'');
+          b.onclick=function(){
+            p[cfg.k]=op.v;
+            Array.prototype.forEach.call(seg.children,function(c){c.classList.remove('on');});
+            b.classList.add('on'); onParam(cfg);
+          };
+          seg.appendChild(b);
+        });
+        wrap.appendChild(seg);
+      }else{
+        const top=document.createElement('div'); top.className='param-top';
+        const lab=document.createElement('label'); lab.textContent=cfg.label;
+        const val=document.createElement('span'); val.className='param-val';
+        const unit=document.createElement('span'); unit.className='param-unit'; unit.textContent=cfg.unit||'';
+        val.textContent=(cfg.dec!==undefined)?Number(cfg.v).toFixed(cfg.dec):cfg.v;
+        top.appendChild(lab); top.appendChild(val); top.appendChild(unit);
+        wrap.appendChild(top);
+        const inp=document.createElement('input');
+        inp.type='range'; inp.min=cfg.min; inp.max=cfg.max; inp.step=cfg.step; inp.value=cfg.v;
+        inp.setAttribute('aria-label',cfg.label);
+        inp.oninput=function(){
+          const v=parseFloat(inp.value); p[cfg.k]=v;
+          val.textContent=(cfg.dec!==undefined)?v.toFixed(cfg.dec):v;
+          onParam(cfg);
+        };
+        wrap.appendChild(inp);
+        if(cfg.note){ const n=document.createElement('div'); n.className='param-note'; n.textContent=cfg.note; wrap.appendChild(n); }
+      }
+      dom.params.appendChild(wrap);
+    });
+  }
+  function onParam(cfg){
+    if(!cfg.live) hardReset();
+    else { drawAll(); }
+  }
+
+  /* ---------- 模型装载 ---------- */
+  function openModel(id){
+    current=id; def=Lab.defs[id];
+    dom.home.hidden=true; dom.lab.hidden=false;
+    /* 允许单个模型使用更宽的设计画布（例如需要更长横向轨道的小车滑坡） */
+    const D=def.design||DESIGN;
+    dom.scene.parentElement.style.aspectRatio=D[0]+'/'+D[1];
+    buildTabs(); buildParams();
+    dom.intro.textContent=def.intro;
+    dom.badge.textContent=(def.tag||'')+(def.drag?' · 可用鼠标/手指拖动物体':'');
+    dom.formulas.innerHTML='';
+    (def.formulas||[]).forEach(function(f){
+      const c=document.createElement('span'); c.className='fchip'; c.innerHTML=f; dom.formulas.appendChild(c);
+    });
+    dom.tips.innerHTML=''; (def.tips||[]).forEach(function(t){
+      const li=document.createElement('li'); li.innerHTML=t; dom.tips.appendChild(li);
+    });
+    dom.questions.innerHTML=''; (def.questions||[]).forEach(function(q,i){
+      const li=document.createElement('li'); li.innerHTML='<span class="q-num">'+(i+1)+'</span>'+q; dom.questions.appendChild(li);
+    });
+    if(def.setupExtra) def.setupExtra(dom.extraCard,dom.extraTitle,dom.extraBody,function(){return {s:st,p:p};});
+    else dom.extraCard.hidden=true;
+    chartIdx=0;
+    /* 速度并入可切换视窗并放在最前面；模型自带的旧「速度」页签去掉，避免重复 */
+    const modelTabs=(def.charts||[{name:'能量',unit:'J',get:function(s,pp){return (def.bars(s,pp)||[]).map(function(b){return {l:b.l,v:b.v,c:b.c};});}}])
+      .filter(function(c){ return c.name!=='速度'; });
+    const speedTab={name:'速度',unit:'m/s',get:function(s,pp){
+      return def.vel ? def.vel(s,pp) : [{l:'速度 v',v:0,c:Lab.C.ek}];
+    }};
+    seriesDefs=[speedTab].concat(modelTabs);
+    buildChartTabs();
+    hardReset();          /* 进入模型一律停在「未开始」：t = 0、静止、不自动播放 */
+    resizeScene(); drawAll();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function showHome(){
+    current=null; def=null; playing=false;
+    dom.home.hidden=false; dom.lab.hidden=true;
+    buildTabs();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function buildChartTabs(){
+    dom.tabs.innerHTML='';
+    seriesDefs.forEach(function(c,i){
+      const b=document.createElement('button'); b.type='button'; b.textContent=c.name+(c.unit?' / '+c.unit:'');
+      b.className=(i===chartIdx?'on':'');
+      b.onclick=function(){ chartIdx=i; buildChartTabs(); drawChart(); };
+      dom.tabs.appendChild(b);
+    });
+  }
+  function hardReset(){
+    dragging=false;
+    st=def.init(p); st.t=0; st.done=false;
+    sampleAcc=0;
+    buffers=seriesDefs.map(function(){ return []; });
+    chart.buf=buffers[chartIdx];
+    playing=false; setPlayUI();
+    dom.readouts.innerHTML=''; dom.bars.innerHTML=''; dom.barLegend.innerHTML=def.barLegend||'';
+    setStatus('未开始 · 点「播放演示」开始','');
+    sample();
+    drawAll();
+  }
+  function setPlayUI(){
+    dom.play.textContent=playing?'暂停演示':'播放演示';
+    dom.play.classList.toggle('paused',!playing);
+  }
+  function setStatus(txt,cls){ dom.status.textContent=txt; dom.status.className='status-line'+(cls?' '+cls:''); }
+
+  /* ---------- 渲染 ---------- */
+  function designSize(){ return (def&&def.design)||DESIGN; }
+  function drawScene(){
+    if(!def||!sceneW) return;
+    const g=sg, D=designSize(), DW=D[0], DH=D[1];
+    g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,sceneW,sceneH);
+    g.fillStyle='#ffffff'; g.fillRect(0,0,sceneW,sceneH);
+    g.save();
+    const s=Math.min(sceneW/DW,sceneH/DH);
+    const ox=(sceneW-DW*s)/2, oy=(sceneH-DH*s)/2;
+    view={s:s,ox:ox,oy:oy};
+    g.translate(ox,oy); g.scale(s,s);
+    Gfx.beginFrame();               /* 清空上一帧的文字框记录 */
+    Gfx.grid(g,DW,DH);
+    def.draw(g,st,p,D);
+    drawVelTag(g,D);                /* 统一速度标签：静止时也必须写出 v = 0 */
+    g.restore();
+  }
+  /* 物体旁常驻速度读数。位置由 Gfx.place 自动避开模型内的其它文字标注 */
+  function drawVelTag(g,D){
+    if(!def||!st) return;
+    const vs=velSeries(), v=vs.length?vs[0].v:0;
+    const zero=Math.abs(v)<0.02;
+    /* 小车滑坡运动时已有沿轨道的速度矢量标注，避免同帧出现两个速度值 */
+    if(def.ownVelLabel&&!zero) return;
+    const o=def.drag?def.drag.pos.call(def,st,p):{x:D[0]/2,y:D[1]/2,r:40};
+    const label=zero?'v = 0.00 m/s · 静止':'v = '+fmt(v,2)+' m/s';
+    const size=zero?16.5:16;
+    g.save();
+    g.font='700 '+size+'px "Microsoft YaHei","PingFang SC",sans-serif';
+    const w=g.measureText(label).width+20, h=size+9;
+    g.restore();
+    const pos=Gfx.place(o.x,o.y,o.r,w,h,D[0],D[1]);
+    Gfx.text(g,label,pos.x,pos.y,{
+      size:size,align:pos.align,bold:true,
+      color:zero?'#b45309':'#c2410c',
+      bg:zero?'#fff7ed':'rgba(255,247,237,.96)',
+      border:zero?'#f59e0b':'#fdba74',pad:10
+    });
+  }
+  function drawReadouts(){
+    const rows=def.readout(st,p);
+    let html='';
+    rows.forEach(function(r){
+      html+='<div class="ro"><div class="l" title="'+r[0]+'">'+r[0]+'</div>'+
+            '<div class="v" title="'+r[1]+' '+(r[2]||'')+'">'+r[1]+'<small>'+(r[2]||'')+'</small></div></div>';
+    });
+    dom.readouts.innerHTML=html;
+  }
+  function drawBars(){
+    barsDef=def.bars(st,p)||[];
+    const maxF=def.barMax?def.barMax(st,p):null;
+    let max=maxF;
+    if(!max||!isFinite(max)||max<=0){
+      max=0; barsDef.forEach(function(b){ if(b.v>max) max=b.v; }); max=Math.max(max*1.08,0.1);
+    }
+    let html='';
+    barsDef.forEach(function(b){
+      const pct=Lab.clamp(b.v/max*100,0,100);
+      html+='<div class="bar-row"><div class="l">'+b.l+'</div><div class="bar-track"><div class="bar-fill" style="width:'+pct.toFixed(1)+'%;background:'+b.c+'"></div></div><div class="v">'+fmt(b.v,1)+'</div></div>';
+    });
+    dom.bars.innerHTML=html;
+  }
+  function chartSeries(){
+    const c=seriesDefs[chartIdx];
+    return c.get(st,p);
+  }
+  function velSeries(){
+    return def.vel ? def.vel(st,p) : [{l:'速度 v',v:0,c:Lab.C.ek}];
+  }
+  /* 演示最大秒数：结束型模型给出到结束的时间，持续振动模型给出一个演示轮次 */
+  function demoSpan(){
+    if(!def||!st) return 12;
+    const t=def.demo ? def.demo(st,p) : 12;
+    return Math.max(1,Math.min(120,t||12));
+  }
+  function drawChart(){
+    if(!def) return;
+    /* 横轴固定为演示最大秒数 + 1 s */
+    const tEnd=demoSpan()+1;
+    chart.tMax=tEnd;
+    /* 只有「速度」页签标出 v = 0（并把 0 纳入量程），能量 / 路程页签不标 */
+    chart.zeroLabel=(seriesDefs[chartIdx] && seriesDefs[chartIdx].name==='速度')?'v = 0':'';
+    const ser=chartSeries();
+    chart.buf=buffers[chartIdx]||[];
+    chart.draw(ser,st?st.t:0);
+    dom.legend.innerHTML=ser.map(function(s){
+      return '<span><i style="background:'+s.c+'"></i>'+s.l+'</span>';
+    }).join('');
+    /* 当前速度读数常驻在页签行右侧，静止时明确写「静止」 */
+    const vs=velSeries();
+    const v0=vs[0]?vs[0].v:0, still=Math.abs(v0)<0.02;
+    dom.vNow.textContent=still?'v = 0.00 m/s · 静止':'v = '+fmt(v0,2)+' m/s';
+    dom.vNow.classList.toggle('zero',still);
+  }
+  /* 每个页签各存一份缓冲，切换页签互不影响 */
+  function sample(){
+    for(let i=0;i<seriesDefs.length;i++){
+      const vals=seriesDefs[i].get(st,p).map(function(x){return x.v;});
+      buffers[i].push({t:st.t,v:vals});
+      if(buffers[i].length>chart.max) buffers[i].shift();
+    }
+  }
+  function drawAll(){
+    if(!def||!st) return;
+    drawScene(); drawReadouts(); drawBars(); drawChart();
+    dom.clock.textContent='t = '+fmt(st.t,2)+' s';
+    if(def.updateExtra) def.updateExtra(dom.extraBody,st,p);
+    if(st.done) setStatus('演示结束 · 点「重置」再来一次','done');
+    else if(playing) setStatus('正在演示 · t = '+fmt(st.t,1)+' s','');
+  }
+
+  /* ---------- 积分循环 ---------- */
+  function advance(realDt, ignoreCap){
+    let budget=ignoreCap?realDt:Math.min(realDt,0.06)*speed;
+    let n=0;
+    while(budget>=DT && n<1200){
+      if(st.done) break;
+      /* 持续振动的模型没有自然终点，跑满一个演示轮次就停，横轴按该时长 +1 s 定 */
+      if(def.continuous && st.t>=demoSpan()){ st.done=true; break; }
+      def.step(st,p,DT);
+      st.t+=DT;
+      budget-=DT; n++;
+      sampleAcc+=DT;
+      if(sampleAcc>=SAMPLE){ sampleAcc-=SAMPLE; sample(); }
+    }
+  }
+  function loop(ts){
+    if(!lastTs) lastTs=ts;
+    const dt=(ts-lastTs)/1000; lastTs=ts;
+    if(playing&&def&&st&&!st.done){
+      advance(dt);
+      if(st.done){ playing=false; setPlayUI(); }
+      drawAll();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- 拖动：物体只能沿各自的运动轨迹移动 ---------- */
+  function toDesign(e){
+    const r=dom.scene.getBoundingClientRect();
+    return {x:((e.clientX-r.left)-view.ox)/view.s, y:((e.clientY-r.top)-view.oy)/view.s};
+  }
+  function applyDrag(q){
+    /* 以模型对象为 this，方便复用 recalc / step */
+    def.drag.set.call(def,st,p,q.x,q.y);
+    st.done=false;
+    drawAll();
+    setStatus('拖动中 · 沿轨迹摆放到任意位置，松手后继续','');
+  }
+  dom.scene.addEventListener('pointerdown',function(e){
+    if(!def||!st||!def.drag) return;
+    const q=toDesign(e), o=def.drag.pos.call(def,st,p);
+    if(Math.hypot(q.x-o.x,q.y-o.y)>o.r) return;
+    e.preventDefault();
+    dragging=true; wasPlaying=playing; wasDone=!!st.done;
+    playing=false; setPlayUI();
+    try{ dom.scene.setPointerCapture(e.pointerId); }catch(err){}
+    dom.scene.style.cursor='grabbing';
+    buffers=seriesDefs.map(function(){ return []; }); /* 拖动期间清空历史曲线 */
+    applyDrag(q);
+  });
+  dom.scene.addEventListener('pointermove',function(e){
+    if(!def||!st) return;
+    const q=toDesign(e);
+    if(dragging){ applyDrag(q); return; }
+    if(def.drag){
+      const o=def.drag.pos.call(def,st,p);
+      dom.scene.style.cursor=(Math.hypot(q.x-o.x,q.y-o.y)<=o.r)?'grab':'default';
+    }
+  });
+  function endDrag(e){
+    if(!dragging) return;
+    dragging=false;
+    try{ dom.scene.releasePointerCapture(e.pointerId); }catch(err){}
+    dom.scene.style.cursor='grab';
+    sample();                                   /* 拖动后的状态作为曲线新起点 */
+    playing=wasPlaying||wasDone;
+    setPlayUI();
+    setStatus(playing?'已松手 · 正在演示':'已松手 · 点「播放演示」继续','');
+    drawAll();
+  }
+  dom.scene.addEventListener('pointerup',endDrag);
+  dom.scene.addEventListener('pointercancel',endDrag);
+  dom.scene.addEventListener('pointerleave',function(){ if(!dragging) dom.scene.style.cursor='default'; });
+
+  /* ---------- 控件 ---------- */
+  dom.play.onclick=function(){
+    if(!def) return;
+    if(st.done) hardReset();
+    playing=!playing; setPlayUI();
+    setStatus(playing?'正在演示 · t = '+fmt(st.t,1)+' s':'已暂停 · 可单步观察','');
+  };
+  dom.step.onclick=function(){
+    if(!def) return;
+    playing=false; setPlayUI();
+    if(st.done) hardReset();
+    advance(0.1,true); /* 单步固定推进 0.1 s 物理时间，不受倍速影响 */
+    drawAll(); setStatus('单步 +0.10 s · t = '+fmt(st.t,2)+' s','');
+  };
+  dom.reset.onclick=function(){ if(def){ hardReset(); setStatus('已重置 · 点「播放演示」开始',''); } };
+  document.querySelectorAll('.speed button').forEach(function(b){
+    b.onclick=function(){
+      speed=parseFloat(b.dataset.sp);
+      document.querySelectorAll('.speed button').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');
+    };
+  });
+  el('btnHomeTop').onclick=showHome;
+  /* 画布内状态 / 结论提示总开关：一次切换，七个模型全部生效 */
+  dom.infoBtn.onclick=function(){
+    Lab.showInfo=!Lab.showInfo;
+    dom.infoBtn.textContent=Lab.showInfo?'公式定律 · 开':'公式定律 · 关';
+    dom.infoBtn.classList.toggle('off',!Lab.showInfo);
+    dom.infoBtn.setAttribute('aria-pressed',String(Lab.showInfo));
+    if(def) drawAll();
+  };
+  el('btnFull').onclick=function(){
+    if(!document.fullscreenElement){ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); }
+    else { document.exitFullscreen&&document.exitFullscreen(); }
+  };
+  document.addEventListener('keydown',function(e){
+    if(!def||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if(e.code==='Space'){ e.preventDefault(); dom.play.click(); }
+    else if(e.key==='r'||e.key==='R'){ dom.reset.click(); }
+    else if(e.key==='ArrowRight'){ dom.step.click(); }
+    else if(e.key==='i'||e.key==='I'){ dom.infoBtn.click(); }
+  });
+
+  /* ---------- 启动 ---------- */
+  /* 模型脚本在上方注入；这里等到全部定义完成后再构建界面 */
+  function boot(){
+    buildTabs(); buildTiles(); resizeScene();
+    /* 支持在文件地址后加 #slope 等直接打开指定模型，方便课堂收藏 */
+    const hash=(location.hash||'').replace(/^#/,'');
+    if(hash&&Lab.defs[hash]) openModel(hash); else showHome();
+    requestAnimationFrame(loop);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
