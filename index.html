@@ -387,7 +387,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.4，构建于 2026-12-10 15:53">版本 <b>v1.4</b> · 2026-12-10</span>
+  <span class="ver" title="版本 v1.5，构建于 2026-12-10 16:45">版本 <b>v1.5</b> · 2026-12-10</span>
 </footer>
 
 <script>
@@ -2266,7 +2266,8 @@ Lab.define({
     dom.scene.parentElement.style.aspectRatio=D[0]+'/'+D[1];
     buildTabs(); buildParams();
     dom.intro.textContent=def.intro;
-    dom.badge.textContent=(def.tag||'')+(def.drag?' · 可用鼠标/手指拖动物体':'');
+    dom.badge.textContent=def.tag||'';   /* 徽标只保留概念标签，不再显示拖动提示 */
+    dom.badge.style.display=def.tag?'':'none';
     dom.formulas.innerHTML='';
     (def.formulas||[]).forEach(function(f){
       const c=document.createElement('span'); c.className='fchip'; c.innerHTML=f; dom.formulas.appendChild(c);
