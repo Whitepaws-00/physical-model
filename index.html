@@ -387,7 +387,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.5，构建于 2026-12-10 16:45">版本 <b>v1.5</b> · 2026-12-10</span>
+  <span class="ver" title="版本 v1.6，构建于 2026-12-10 17:00">版本 <b>v1.6</b> · 2026-12-10</span>
 </footer>
 
 <script>
@@ -703,6 +703,7 @@ class TimeChart{
     this.win = windowSec||12; this.buf = []; this.max = 1200;
     opts = opts||{}; this.zeroLabel = opts.zeroLabel||'';   /* 有值则该图始终标出 v = 0 */
     this.tMax = opts.tMax||0;   /* >0 时横轴固定为 0 ~ tMax，不再滚动展开 */
+    this.yRange = null;         /* 非空时纵轴固定为该量程（{lo,hi}），不随播放进度缩放 */
   }
   clear(){ this.buf.length = 0; }
   push(t, vals){ this.buf.push({t:t, v:vals}); if(this.buf.length>this.max) this.buf.shift(); }
@@ -730,9 +731,14 @@ class TimeChart{
     }
     var pts=this.buf.filter(function(x){return x.t>=t0-0.001 && x.t<=t1+0.001;});
     var lo=0, hi=0;
-    for(var i=0;i<pts.length;i++) for(var j=0;j<pts[i].v.length;j++){
-      var v=pts[i].v[j]; if(!isFinite(v)) continue;
-      if(v<lo) lo=v; if(v>hi) hi=v;
+    if(this.yRange && isFinite(this.yRange.lo) && isFinite(this.yRange.hi) && this.yRange.hi>=this.yRange.lo){
+      /* 固定量程：整段演示预扫描得到的最大/最小值，从头到尾不变 */
+      lo=this.yRange.lo; hi=this.yRange.hi;
+    }else{
+      for(var i=0;i<pts.length;i++) for(var j=0;j<pts[i].v.length;j++){
+        var v=pts[i].v[j]; if(!isFinite(v)) continue;
+        if(v<lo) lo=v; if(v>hi) hi=v;
+      }
     }
     if(hi-lo<0.5) hi=lo+1;
     /* v–t 图：强制把 v = 0 纳入量程并留出余量，零基准线不贴边、始终可见 */
@@ -2148,7 +2154,7 @@ Lab.define({
   const chart=new TimeChart(dom.chart,12);   /* 速度 / 能量 / 路程共用的可切换曲线 */
 
   let current=null, def=null, st=null, p={}, playing=false, speed=1;
-  let sampleAcc=0, lastTs=0, chartIdx=0, seriesDefs=[], barsDef=[], buffers=[];
+  let sampleAcc=0, lastTs=0, chartIdx=0, seriesDefs=[], barsDef=[], buffers=[], chartRanges=[];
   let sceneW=0, sceneH=0, dpr=1;
   /* 画布视图变换与拖动物体所需状态 */
   let view={s:1,ox:0,oy:0}, dragging=false, wasPlaying=false, wasDone=false;
@@ -2254,7 +2260,7 @@ Lab.define({
   }
   function onParam(cfg){
     if(!cfg.live) hardReset();
-    else { drawAll(); }
+    else { scanChartRanges(); drawAll(); }
   }
 
   /* ---------- 模型装载 ---------- */
@@ -2308,6 +2314,62 @@ Lab.define({
       dom.tabs.appendChild(b);
     });
   }
+  /* ---------- 曲线纵坐标：整段演示预扫描，量程从头到尾固定 ---------- */
+  /* 深拷贝状态：预扫描在副本上跑，绝不污染正在播放的状态 */
+  function cloneState(o){
+    if(o===null||typeof o!=='object') return o;
+    if(Array.isArray(o)) return o.map(cloneState);
+    const r={};
+    for(const k in o){ if(Object.prototype.hasOwnProperty.call(o,k)) r[k]=cloneState(o[k]); }
+    return r;
+  }
+  /* 把当前模型的演示在后台先「空跑」一遍，
+     统计每条曲线从开始到结束能达到的最大 / 最小值，据此把纵轴量程一次定死；
+     这样播放过程中坐标轴不再随进度缩放，曲线峰谷位置一目了然。 */
+  function scanChartRanges(){
+    chartRanges=[];
+    if(!def||!seriesDefs.length) return;
+    let s2;
+    try{
+      /* 优先从当前状态出发（拖动物体后量程也跟着变）；演示已结束则按初始条件重跑 */
+      s2=(st&&!st.done)?cloneState(st):def.init(p);
+      s2.done=false;
+    }catch(e){ return; }
+    const T=demoSpan()*1.05;                  /* 与横轴同源，再留 5% 余量 */
+    const N=Math.max(1,Math.ceil(T/DT));
+    const K=Math.max(1,Math.ceil(N/1500));   /* 最多取 1500 个采样点，兼顾峰值精度与速度 */
+    const acc=seriesDefs.map(function(){ return {lo:Infinity,hi:-Infinity}; });
+    for(let k=0;k<=N;k++){
+      if(k%K===0 || k===N){
+        for(let i=0;i<seriesDefs.length;i++){
+          let vals; try{ vals=seriesDefs[i].get(s2,p); }catch(e){ continue; }
+          for(let j=0;j<vals.length;j++){
+            const v=vals[j].v; if(!isFinite(v)) continue;
+            if(v<acc[i].lo) acc[i].lo=v;
+            if(v>acc[i].hi) acc[i].hi=v;
+          }
+        }
+      }
+      if(s2.done) break;
+      def.step(s2,p,DT); s2.t+=DT;
+    }
+    /* 已经画出来的历史数据也并入量程，保证曲线任何时候都不会被裁掉 */
+    for(let i=0;i<buffers.length;i++){
+      const buf=buffers[i]; if(!buf) continue;
+      for(let j=0;j<buf.length;j++){
+        const vv=buf[j].v; if(!vv) continue;
+        for(let k2=0;k2<vv.length;k2++){
+          const v=vv[k2]; if(!isFinite(v)) continue;
+          if(v<acc[i].lo) acc[i].lo=v;
+          if(v>acc[i].hi) acc[i].hi=v;
+        }
+      }
+    }
+    chartRanges=acc.map(function(a){
+      if(!isFinite(a.lo)||!isFinite(a.hi)||a.hi<a.lo) return null;
+      return {lo:a.lo,hi:a.hi};
+    });
+  }
   function hardReset(){
     dragging=false;
     st=def.init(p); st.t=0; st.done=false;
@@ -2317,6 +2379,7 @@ Lab.define({
     playing=false; setPlayUI();
     dom.readouts.innerHTML=''; dom.bars.innerHTML=''; dom.barLegend.innerHTML=def.barLegend||'';
     setStatus('未开始 · 点「播放演示」开始','');
+    scanChartRanges();   /* 量程按整段演示预先固定，播放全程不再缩放 */
     sample();
     drawAll();
   }
@@ -2409,6 +2472,7 @@ Lab.define({
     chart.tMax=tEnd;
     /* 只有「速度」页签标出 v = 0（并把 0 纳入量程），能量 / 路程页签不标 */
     chart.zeroLabel=(seriesDefs[chartIdx] && seriesDefs[chartIdx].name==='速度')?'v = 0':'';
+    chart.yRange=chartRanges[chartIdx]||null;   /* 固定量程：整段演示的最大/最小值 */
     const ser=chartSeries();
     chart.buf=buffers[chartIdx]||[];
     chart.draw(ser,st?st.t:0);
@@ -2503,6 +2567,7 @@ Lab.define({
     try{ dom.scene.releasePointerCapture(e.pointerId); }catch(err){}
     dom.scene.style.cursor='grab';
     sample();                                   /* 拖动后的状态作为曲线新起点 */
+    scanChartRanges();                       /* 拖动改变了运动状态，量程跟着重算 */
     playing=wasPlaying||wasDone;
     setPlayUI();
     setStatus(playing?'已松手 · 正在演示':'已松手 · 点「播放演示」继续','');
