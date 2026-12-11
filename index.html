@@ -383,7 +383,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.19，构建于 2026-12-11 18:00">版本 <b>v1.19</b> · 2026-12-11</span>
+  <span class="ver" title="版本 v1.20，构建于 2026-12-11 18:10">版本 <b>v1.20</b> · 2026-12-11</span>
 </footer>
 
 <script>
@@ -893,7 +893,7 @@ Lab.define({
     const hNow=s.phase==='slope'?(p.h-s.q*s.geo.sinT):0;
     const rows=[
       ['当前高度',fmt(hNow,2),'m'],
-      ['瞬时速度',fmt(s.v,2),'m/s'],
+      ['瞬时速度',fmt(Math.abs(s.v),2),'m/s'],
       ['重力势能 Eₚ',fmt(s.Ep,1),'J'],
       ['动能 Eₖ',fmt(s.Ek,1),'J'],
       ['摩擦生热 Q',fmt(s.Q,1),'J'],
@@ -1102,7 +1102,7 @@ Lab.define({
     return [
       ['相对平衡位移 x',fmt(s.x,3),'m'],
       ['弹簧伸长量 Δl',fmt(s.e,3),'m'],
-      ['瞬时速度 v',fmt(s.v,2),'m/s'],
+      ['瞬时速度 v',fmt(Math.abs(s.v),2),'m/s'],
       ['平衡伸长 mg/k',fmt(s.geo.e0,3),'m'],
       ['振动周期 T',fmt(s.T,2),'s'],
       ['临界阻尼 b_c',fmt(s.bc,2),'N·s/m'],
@@ -1117,7 +1117,7 @@ Lab.define({
     return a;
   },
   vel:function(s,p){
-    return [{l:'小球速度 v（向下为正）',v:s.v,c:Lab.C.ee}];
+    return [{l:'小球速度 v（向下为正）',v:s.v,c:Lab.C.ee,dir:[0,1]}];
   },
   drag:{
     pos:function(s,p){ return {x:450,y:s.geo.topPix+s.y*s.geo.px,r:34}; },
@@ -1273,7 +1273,7 @@ Lab.define({
     if(p.b<1e-6&&p.mu===0) st='无阻尼 · 机械能守恒';
     return [
       ['位移 x',fmt(s.x,3),'m'],
-      ['速度 v',fmt(s.v,2),'m/s'],
+      ['速度 v',fmt(Math.abs(s.v),2),'m/s'],
       ['弹簧力 |kx|',fmt(Math.abs(p.k*s.x),2),'N'],
       ['重力 G = mg',fmt(p.m*p.g,2),'N'],
       ['摩擦力 μmg',fmt(p.mu*p.m*p.g,2),'N'],
@@ -1288,7 +1288,7 @@ Lab.define({
             {l:'机械能',v:s.E,c:Lab.C.total},{l:'耗散内能',v:s.Q,c:Lab.C.heat}];
   },
   vel:function(s,p){
-    return [{l:'小球速度 v（向右为正）',v:s.v,c:Lab.C.ee}];
+    return [{l:'小球速度 v（向右为正）',v:s.v,c:Lab.C.ee,dir:[1,0]}];
   },
   drag:{
     pos:function(s,p){ return {x:s.geo.x0+s.x*s.geo.px,y:s.geo.ballY,r:34}; },
@@ -1473,7 +1473,7 @@ Lab.define({
   readout:function(s,p){
     return [
       ['加速度 a',fmt(s.a,2),'m/s²'],
-      ['速度 v',fmt(s.v,2),'m/s'],
+      ['速度 v',fmt(Math.abs(s.v),2),'m/s'],
       ['已走距离 s',fmt(s.s,2),'m'],
       ['支持力 N',fmt(s.N,1),'N'],
       ['摩擦力 f',fmt(s.f,1),'N'],
@@ -1489,7 +1489,7 @@ Lab.define({
             {l:'摩擦生热 Q',v:s.Q,c:Lab.C.heat}];
   },
   vel:function(s,p){
-    return [{l:'箱子速度 v',v:s.v,c:Lab.C.ek}];
+    return [{l:'箱子速度 v',v:s.v,c:Lab.C.ek,dir:[1,0]}];
   },
   drag:{
     pos:function(s,p){
@@ -1675,7 +1675,7 @@ Lab.define({
   },
   vel:function(s,p){
     const k=s.done?0:1;   /* 送达二楼后停止 */
-    return [{l:'物资上升速度（匀速）',v:k*s.c.vObj,c:Lab.C.ep},
+    return [{l:'物资上升速度（匀速）',v:k*s.c.vObj,c:Lab.C.ep,dir:[0,-1]},
             {l:'绳端速度 v绳 = n·v物',v:k*s.c.vRope,c:Lab.C.ek}];
   },
   drag:{
@@ -1915,7 +1915,7 @@ Lab.define({
   },
   vel:function(s,p){
     /* 切向速度带方向：往复运动时 v-t 曲线在零线两侧振荡 */
-    return [{l:'切向速度 v = Lω',v:p.L*s.w,c:Lab.C.ep}];
+    return [{l:'切向速度 v = Lω',v:p.L*s.w,c:Lab.C.ep,dir:[Math.cos(s.th),-Math.sin(s.th)]}];
   },
   drag:{
     pos:function(s,p){
@@ -2110,7 +2110,8 @@ Lab.define({
   },
   vel:function(s,p){
     const k=s.done?0:1;   /* 拉到顶端后停止 */
-    return [{l:'沿斜面速度 v（匀速）',v:k*s.c.vObj,c:Lab.C.ep},
+    const gg=s.geo, ddx=gg.B.x-gg.A.x, ddy=gg.B.y-gg.A.y, dl=Math.hypot(ddx,ddy)||1;
+    return [{l:'沿斜面速度 v（匀速）',v:k*s.c.vObj,c:Lab.C.ep,dir:[ddx/dl,ddy/dl]},
             {l:'竖直分速度 v·sinα',v:k*s.c.vObj*s.c.sinA,c:Lab.C.ee}];
   },
   drag:{
@@ -2260,7 +2261,7 @@ Lab.define({
   readout:function(s,p){
     return [
       ['离地高度 h',fmt(s.y,2),'m'],
-      ['速度 v',fmt(s.v,2),'m/s'],
+      ['速度 v',fmt(Math.abs(s.v),2),'m/s'],
       ['重力势能 Eₚ',fmt(s.Ep,2),'J'],
       ['动能 Eₖ',fmt(s.Ek,2),'J'],
       ['机械能 E',fmt(s.E,2),'J'],
@@ -2274,7 +2275,7 @@ Lab.define({
     if(s.Q>0.01) a.push({l:'内能',v:s.Q,c:Lab.C.heat});
     return a;
   },
-  vel:function(s,p){ return [{l:'速度 v（向上为正）',v:s.v,c:Lab.C.ek}]; },
+  vel:function(s,p){ return [{l:'速度 v（向上为正）',v:s.v,c:Lab.C.ek,dir:[0,-1]}]; },
   drag:{
     pos:function(s,p){ return {x:s.geo.x0,y:s.geo.groundY-s.y*s.geo.px,r:26}; },
     set:function(s,p,x,y,keepInit,noVel){
@@ -2384,7 +2385,7 @@ Lab.define({
     const omega=Math.abs(s.v/p.r);
     return [
       ['离地高度 h',fmt(s.y,2),'m'],
-      ['平动速度 v',fmt(s.v,2),'m/s'],
+      ['平动速度 v',fmt(Math.abs(s.v),2),'m/s'],
       ['角速度 ω',fmt(omega,1),'rad/s'],
       ['重力势能 Eₚ',fmt(s.Ep,2),'J'],
       ['平动动能',fmt(s.Ekt,2),'J'],
@@ -2397,7 +2398,7 @@ Lab.define({
     return [{l:'重力势能',v:s.Ep,c:Lab.C.ep},{l:'平动动能',v:s.Ekt,c:Lab.C.ek},
             {l:'转动动能',v:s.Ekr,c:Lab.C.ee},{l:'总机械能',v:s.E,c:Lab.C.total}];
   },
-  vel:function(s,p){ return [{l:'平动速度 v',v:s.v,c:Lab.C.ek}]; },
+  vel:function(s,p){ return [{l:'平动速度 v',v:s.v,c:Lab.C.ek,dir:[0,-1]}]; },
   drag:{
     pos:function(s,p){ return {x:s.geo.x0,y:s.geo.groundY-s.y*s.geo.px,r:p.R*s.geo.px*1.8+8}; },
     set:function(s,p,x,y,keepInit,noVel){
@@ -2505,7 +2506,7 @@ Lab.define({
     return [
       ['已下落 x',fmt(s.x,2),'m'],
       ['绳伸长 Δl',fmt(s.dl,2),'m'],
-      ['速度 v',fmt(s.v,2),'m/s'],
+      ['速度 v',fmt(Math.abs(s.v),2),'m/s'],
       ['弹力 k·Δl',fmt(p.k*s.dl,0),'N'],
       ['重力 mg',fmt(p.m*p.g,0),'N'],
       ['重力势能',fmt(s.Ep,0),'J'],
@@ -2521,7 +2522,7 @@ Lab.define({
     if(s.Q>0.01) a.push({l:'内能',v:s.Q,c:Lab.C.heat});
     return a;
   },
-  vel:function(s,p){ return [{l:'速度 v（向下为正）',v:s.v,c:Lab.C.ek}]; },
+  vel:function(s,p){ return [{l:'速度 v（向下为正）',v:s.v,c:Lab.C.ek,dir:[0,1]}]; },
   drag:{
     pos:function(s,p){ return {x:s.geo.x0,y:s.geo.top+s.x*s.geo.px,r:20}; },
     set:function(s,p,x,y,keepInit,noVel){
@@ -2629,7 +2630,7 @@ Lab.define({
     return [
       ['床面下陷 y',fmt(Math.max(0,s.y),2),'m'],
       ['离床面高度',fmt(Math.max(0,-s.y),2),'m'],
-      ['速度 v',fmt(s.v,2),'m/s'],
+      ['速度 v',fmt(Math.abs(s.v),2),'m/s'],
       ['弹力 ky',fmt(s.y>0?p.k*s.y:0,0),'N'],
       ['重力 mg',fmt(p.m*p.g,0),'N'],
       ['重力势能',fmt(s.Ep,0),'J'],
@@ -2645,7 +2646,7 @@ Lab.define({
     if(s.Q>0.01) a.push({l:'内能',v:s.Q,c:Lab.C.heat});
     return a;
   },
-  vel:function(s,p){ return [{l:'速度 v（向下为正）',v:s.v,c:Lab.C.ek}]; },
+  vel:function(s,p){ return [{l:'速度 v（向下为正）',v:s.v,c:Lab.C.ek,dir:[0,1]}]; },
   drag:{
     pos:function(s,p){ return {x:s.geo.x0,y:s.geo.bedY+s.y*s.geo.px,r:20}; },
     set:function(s,p,x,y,keepInit,noVel){
@@ -2779,7 +2780,7 @@ Lab.define({
   readout:function(s,p){
     return [
       ['当前高度 y',fmt(s.y,2),'m'],
-      ['瞬时速度 v',fmt(s.v,2),'m/s'],
+      ['瞬时速度 v',fmt(Math.abs(s.v),2),'m/s'],
       ['重力势能 Eₚ',fmt(s.Ep,2),'J'],
       ['动能 Eₖ',fmt(s.Ek,2),'J'],
       ['机械能 E',fmt(s.E,2),'J'],
@@ -3218,7 +3219,17 @@ Lab.define({
     if(def.ownVelLabel&&!zero) return;
     const box=CB||[0,0,D[0],D[1]];
     const o=def.drag?def.drag.pos.call(def,st,p):{x:(box[0]+box[2])/2,y:(box[1]+box[3])/2,r:40};
-    const label=zero?'v = 0.00 m/s · 静止':'v = '+fmt(v,2)+' m/s';
+    /* 速度方向由箭头表示，数值只写大小（与小车滑坡一致，不写正负号） */
+    const dirv=vs.length?vs[0].dir:null;
+    if(dirv&&!zero){
+      const sgn=v>0?1:-1, len=Math.min(120,26+Math.abs(v)*8);
+      /* 起点沿垂直方向侧移，避开球心正下方的重力/弹力箭头 */
+      const px2=-dirv[1], py2=dirv[0];
+      const sx=o.x+px2*(o.r*0.78)+dirv[0]*sgn*(o.r*0.25);
+      const sy=o.y+py2*(o.r*0.78)+dirv[1]*sgn*(o.r*0.25);
+      Gfx.arrow(g,sx,sy,sx+dirv[0]*sgn*len,sy+dirv[1]*sgn*len,Lab.C.ek,3,11);
+    }
+    const label=zero?'v = 0.00 m/s · 静止':'v = '+fmt(Math.abs(v),2)+' m/s';
     const size=zero?16.5:16;
     g.save();
     g.font='700 '+size+'px "Microsoft YaHei","PingFang SC",sans-serif';
@@ -3311,7 +3322,7 @@ Lab.define({
     /* 右侧：当前速度读数（常驻，静止时明确写「静止」） */
     const vs=velSeries();
     const v0=vs[0]?vs[0].v:0, still=Math.abs(v0)<0.02;
-    const vtxt=still?'v = 0.00 m/s · 静止':'v = '+fmt(v0,2)+' m/s';
+    const vtxt=still?'v = 0.00 m/s · 静止':'v = '+fmt(Math.abs(v0),2)+' m/s';
     g.font='700 13px "Microsoft YaHei","PingFang SC",sans-serif';
     g.textAlign='right';
     g.fillStyle=still?'#b45309':'#c2410c';
