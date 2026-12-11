@@ -295,7 +295,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
       </div>
     </div>
     <div class="hcard" style="margin-top:14px;">
-      <h3><span class="dot" style="background:var(--ee)"></span>十一个可交互模型</h3>
+      <h3><span class="dot" style="background:var(--ee)"></span>十二个可交互模型</h3>
       <p style="margin-bottom:10px;">按课堂推进顺序排列，点击任意卡片直接进入该模型。</p>
       <div class="model-list" id="modelTiles"></div>
     </div>
@@ -383,7 +383,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.18，构建于 2026-12-11 09:55">版本 <b>v1.18</b> · 2026-12-11</span>
+  <span class="ver" title="版本 v1.19，构建于 2026-12-11 18:00">版本 <b>v1.19</b> · 2026-12-11</span>
 </footer>
 
 <script>
@@ -2692,6 +2692,207 @@ Lab.define({
     Gfx.text(g,s.y>0?'弹力 = ky = '+fmt(p.k*s.y,0)+' N vs 重力 = '+fmt(p.m*p.g,0)+' N':'接触床面前：近似自由落体',660,68,
       {info:1,size:13.5,color:'#0f766e',align:'center'});
     Gfx.text(g,'最终静止：ky = mg → y = '+fmt(p.m*p.g/p.k,2)+' m',660,94,{info:1,size:13,color:'#405578',align:'center'});
+  }
+});
+
+/* ============ 12. 伽利略斜面：力不是维持运动的原因 ============ */
+Lab.define({
+  id:'galileo', name:'伽利略斜面', tag:'力不是维持运动的原因（补充）', ownVelLabel:true,
+  content:[46, 24, 894, 470],
+  intro:'小球从左侧斜面高度 h 处由静止释放，滑到最低点后冲上右侧斜面。光滑时不论右侧斜面多缓，小球总能升到同样的高度 h；把右侧放平，小球就会一直运动下去——这就是伽利略推翻「力维持运动」的理想实验。',
+  params:[
+    {k:'g',  label:'重力环境 g', type:'select', v:10, options:Lab.G_OPTIONS},
+    {k:'m',  label:'小球质量 m', min:0.2,max:3,step:0.1,v:1,unit:'kg'},
+    {k:'h',  label:'释放高度 h', min:0.6,max:2,step:0.1,v:1,unit:'m'},
+    {k:'alpha',label:'右侧斜面倾角 α', min:0,max:40,step:1,v:20,unit:'°',note:'调到 0° 变成水平面，小球永不停止'},
+    {k:'mu', label:'摩擦系数 μ', min:0,max:0.20,step:0.01,v:0,unit:'',dec:2,note:'0 = 光滑轨道（理想实验）'}
+  ],
+  formulas:['E<sub>p</sub> = mgh','E<sub>k</sub> = ½mv²','光滑：mgh = mgh′','h′ = h（与 α 无关）','α → 0：v 不变，永远运动'],
+  barLegend:'条形图满格 = 初始重力势能 mgh。光滑时小球在右侧升到同样高度，势能全部回来；有摩擦时一部分变成内能，升不到原高度。',
+  tips:[
+    '小球在左侧释放后，重力势能变成动能；冲上右侧斜面又变回重力势能——降低多少高度，就升高多少高度（光滑时）。',
+    '把右侧斜面调得越缓，小球在右侧跑得越远，但到达的高度总等于释放高度 h——与右侧倾角 α 无关。',
+    '把右侧倾角调到 0°（水平面）：小球永远达不到原高度，于是一直运动下去——说明运动不需要力来维持。',
+    '伽利略由此推断：如果没有摩擦，运动的物体将保持原来的速度一直运动——这就是惯性，为牛顿第一定律打下基础。'
+  ],
+  questions:[
+    '保持 h=1 m，把右侧倾角从 30° 调到 10°，小球上升的高度变吗？上升的距离变吗？',
+    '把右侧调到 0°，小球会停下来吗？它还需要力来维持运动吗？',
+    '加上摩擦 μ=0.1，右侧还能升到原来的高度吗？少掉的那部分能量去哪了？'
+  ],
+  charts:[
+    {name:'能量',unit:'J',get:function(s,p){
+      return [{l:'重力势能',v:s.Ep,c:Lab.C.ep},{l:'动能',v:s.Ek,c:Lab.C.ek},
+              {l:'机械能',v:s.E,c:Lab.C.total},{l:'内能',v:s.Q,c:Lab.C.heat}];
+    }},
+    {name:'高度',unit:'m',get:function(s,p){ return [{l:'小球高度',v:s.y,c:Lab.C.ep}]; }}
+  ],
+  continuous:true,
+  demo:function(s,p){
+    const gg=s.geo, a1=Math.max(1e-6,p.g*gg.sinB);
+    const t1=Math.sqrt(2*gg.L1/a1), v1=Math.sqrt(2*p.g*p.h);
+    const t2=gg.sinA>0.03?v1/(p.g*gg.sinA):4;
+    return Math.min(22,Math.max(5,2*(t1+t2)+1.5));
+  },
+  init:function(p){
+    const BETA=Math.PI/6;                                  /* 左斜面固定 30° */
+    const sinB=Math.sin(BETA), cosB=Math.cos(BETA), tanB=Math.tan(BETA);
+    const px=Math.min(250/p.h, 420);                        /* 像素/米：h 高度约 250px */
+    const L1=p.h/sinB, L0=0.40*p.h;                         /* 左斜面长、水平段长 */
+    const al=p.alpha*Math.PI/180, sinA=Math.sin(al), cosA=Math.cos(al);
+    const L2=sinA>0.02?(p.h/sinA)*1.25:45;                  /* 右斜面足够长；α=0 按长水平面 */
+    const groundY=432, originX=84;
+    const s={t:0,u:0,v:0,y:p.h,done:false,hRight:0,tRight:0,
+      E0:p.m*p.g*p.h,Ep:0,Ek:0,E:0,Q:0,
+      geo:{px:px,sinB:sinB,cosB:cosB,tanB:tanB,BETA:BETA,L1:L1,L0:L0,L2:L2,
+        al:al,sinA:sinA,cosA:cosA,groundY:groundY,originX:originX,xBase:L1*cosB+L0}};
+    this.recalc(s,p); return s;
+  },
+  recalc:function(s,p){
+    const gg=s.geo, u=s.u;
+    let y;
+    if(u<gg.L1) y=p.h-u*gg.sinB;
+    else if(u<gg.L1+gg.L0) y=0;
+    else y=(u-gg.L1-gg.L0)*gg.sinA;
+    y=Math.max(0,y); s.y=y;
+    if(u>=gg.L1+gg.L0){ s.hRight=Math.max(s.hRight,y); s.tRight=Math.max(s.tRight,u-gg.L1-gg.L0); }
+    s.Ep=p.m*p.g*y; s.Ek=0.5*p.m*s.v*s.v; s.E=s.Ep+s.Ek;
+    s.Q=p.mu>0?Math.max(0,s.E0-s.E):0;
+  },
+  step:function(s,p,dt){
+    const gg=s.geo, u=s.u;
+    const sg=s.v>1e-6?1:(s.v<-1e-6?-1:0);
+    let a;
+    if(u<gg.L1-1e-9) a=p.g*gg.sinB-p.mu*p.g*gg.cosB*sg;
+    else if(u<gg.L1+gg.L0-1e-9) a=-p.mu*p.g*sg;
+    else a=-p.g*gg.sinA-p.mu*p.g*gg.cosA*sg;
+    s.v+=a*dt; s.u+=s.v*dt;
+    if(s.u<0){ s.u=0; if(s.v<0) s.v=0; }                    /* 左斜面顶端边界 */
+    const uMax=gg.L1+gg.L0+gg.L2;
+    if(s.u>uMax){ s.u=uMax; if(s.v>0) s.v=0; }
+    /* 摩擦把小球锁在水平段 */
+    if(p.mu>0 && u>=gg.L1 && u<gg.L1+gg.L0 && Math.abs(s.v)<0.015 && Math.abs(a)<0.03){ s.v=0; s.done=true; }
+    if(gg.sinA<0.02 && s.u>gg.L1+gg.L0+24) s.done=true;     /* 水平面跑够远即结束演示 */
+    this.recalc(s,p);
+  },
+  barMax:function(s){ return s.E0*1.04||1; },
+  readout:function(s,p){
+    return [
+      ['当前高度 y',fmt(s.y,2),'m'],
+      ['瞬时速度 v',fmt(s.v,2),'m/s'],
+      ['重力势能 Eₚ',fmt(s.Ep,2),'J'],
+      ['动能 Eₖ',fmt(s.Ek,2),'J'],
+      ['机械能 E',fmt(s.E,2),'J'],
+      ['内能 Q',fmt(s.Q,2),'J'],
+      ['右侧最高高度',fmt(s.hRight,2),'m'],
+      ['释放高度 h',fmt(p.h,2),'m'],
+      ['升到 h 的比例',fmt(s.hRight/Math.max(1e-6,p.h)*100,0),'%']
+    ];
+  },
+  bars:function(s){
+    const a=[{l:'重力势能',v:s.Ep,c:Lab.C.ep},{l:'动能',v:s.Ek,c:Lab.C.ek},{l:'机械能',v:s.E,c:Lab.C.total}];
+    if(s.Q>0.01) a.push({l:'内能',v:s.Q,c:Lab.C.heat});
+    return a;
+  },
+  vel:function(s,p){ return [{l:'小球速度 v',v:s.v,c:Lab.C.ek}]; },
+  camX:function(s,p){
+    const g=s.geo, px=g.px, rightEdge=884;
+    const bx=this.ballWorldX(s,p);
+    const viewWm=(rightEdge-g.originX)/px;
+    return Math.max(0, bx-0.62*viewWm);
+  },
+  ballWorldX:function(s,p){
+    const g=s.geo, u=s.u;
+    if(u<g.L1) return u*g.cosB;
+    if(u<g.L1+g.L0) return g.L1*g.cosB+(u-g.L1);
+    return g.xBase+(u-g.L1-g.L0)*g.cosA;
+  },
+  ballPos:function(s,p){
+    const g=s.geo, u=s.u, cam=this.camX(s,p);
+    let xm,ym,nx,ny;
+    if(u<g.L1){ xm=u*g.cosB; ym=p.h-u*g.sinB; nx=g.sinB; ny=g.cosB; }
+    else if(u<g.L1+g.L0){ xm=g.L1*g.cosB+(u-g.L1); ym=0; nx=0; ny=1; }
+    else { const t=u-g.L1-g.L0; xm=g.xBase+t*g.cosA; ym=t*g.sinA; nx=-g.sinA; ny=g.cosA; }
+    const rp=Lab.clamp(0.055*g.px,10,20);
+    return {sx:g.originX+(xm-cam)*g.px+nx*rp, sy:g.groundY-ym*g.px-ny*rp,
+      xm:xm, ym:ym, r:rp, nx:nx, ny:ny};
+  },
+  drag:{
+    pos:function(s,p){ const P=this.ballPos(s,p); return {x:P.sx,y:P.sy,r:26}; },
+    set:function(s,p,x,y){
+      const g=s.geo, px=g.px, cam=this.camX(s,p);
+      const mx=(x-g.originX)/px+cam, my=(g.groundY-y)/px;
+      const xL=g.L1*g.cosB, xE=xL+g.L0;
+      const cands=[];
+      {const t=Lab.clamp((mx*g.cosB+(p.h-my)*g.sinB)/g.L1,0,1); cands.push({u:t*g.L1,x:t*g.L1*g.cosB,y:p.h-t*g.L1*g.sinB});}
+      {const t=Lab.clamp((mx-xL)/g.L0,0,1); cands.push({u:g.L1+t*g.L0,x:xL+t*g.L0,y:0});}
+      if(g.sinA>0.02){const t=Lab.clamp((mx-xE)*g.cosA+my*g.sinA,0,g.L2); cands.push({u:g.L1+g.L0+t,x:xE+t*g.cosA,y:t*g.sinA});}
+      let best=cands[0],bd=1e9;
+      cands.forEach(function(c){const d=Math.hypot(mx-c.x,my-c.y); if(d<bd){bd=d;best=c;}});
+      s.u=best.u; s.v=0; s.done=false; s.hRight=0; s.tRight=0;
+      this.recalc(s,p);
+    }
+  },
+  draw:function(g,s,p,D){
+    const gg=s.geo, px=gg.px, gy=gg.groundY, ox=gg.originX;
+    const cam=this.camX(s,p);
+    const SX=function(xm){ return ox+(xm-cam)*px; };
+    const SY=function(ym){ return gy-ym*px; };
+    const xL=gg.L1*gg.cosB, xE=xL+gg.L0, rightEdge=884;
+    /* 地面 */
+    Gfx.ground(g,SX(-8),gy,rightEdge-SX(-8)+40,62,p.mu>0.001?'#b98a5a':Lab.C.ground,0);
+    /* 左斜面 */
+    Gfx.ramp(g,[SX(0),SY(p.h)],[SX(xL),SY(0)],SX(0),0);
+    /* 右斜面：α>0 画坡，α=0 即为地面 */
+    if(gg.sinA>0.02){
+      const dx=gg.L2*gg.cosA, dy=gg.L2*gg.sinA;
+      Gfx.ramp(g,[SX(xE+dx),SY(dy)],[SX(xE),SY(0)],SX(xE+dx),0);
+      Gfx.text(g,'α = '+p.alpha+'°',SX(xE)+16,SY(0)-12,{size:14,color:'#0f766e',align:'left',bold:true,bg:'rgba(255,255,255,.9)',pad:4});
+    }
+    /* 起始高度虚线：标签放虚线下方左侧，避开斜面上的小球 */
+    Gfx.dashed(g,42,SY(p.h),rightEdge,SY(p.h),'#94a3b8',1.4,[6,6]);
+    Gfx.text(g,'释放高度 h = '+fmt(p.h,2)+' m',44,SY(p.h)+16,{size:13,color:'#64748b',align:'left',bg:'rgba(255,255,255,.92)',pad:4});
+    /* 右侧最高高度虚线：标签放虚线下方右侧，与 h 左右分开不重叠 */
+    if(s.hRight>0.02){
+      const yy=SY(Math.min(s.hRight,p.h*1.02));
+      Gfx.dashed(g,42,yy,rightEdge,yy,'#f59e0b',1.4,[5,6]);
+      Gfx.text(g,'右侧最高 h′ = '+fmt(s.hRight,2)+' m',rightEdge-8,yy+16,{size:13,color:'#b45309',align:'right',bold:true,bg:'rgba(255,255,255,.92)',pad:4});
+    }
+    /* 小球 */
+    const P=this.ballPos(s,p);
+    g.save();
+    const grd=g.createRadialGradient(P.sx-P.r*0.35,P.sy-P.r*0.35,P.r*0.2,P.sx,P.sy,P.r);
+    grd.addColorStop(0,'#93c5fd'); grd.addColorStop(1,'#2563eb');
+    g.beginPath(); g.arc(P.sx,P.sy,P.r,0,Math.PI*2); g.fillStyle=grd; g.fill();
+    g.strokeStyle='#1e40af'; g.lineWidth=2; g.stroke();
+    g.restore();
+    /* 速度矢量（沿轨道切线） */
+    if(Math.abs(s.v)>0.05){
+      let tx,ty;
+      if(s.u<gg.L1){tx=gg.cosB;ty=-gg.sinB;}
+      else if(s.u<gg.L1+gg.L0){tx=1;ty=0;}
+      else {tx=gg.cosA;ty=gg.sinA;}
+      const sgn=s.v>0?1:-1, len=Math.min(120,24+Math.abs(s.v)*9);
+      const ex=P.sx+tx*sgn*len, ey=P.sy-ty*sgn*len;
+      Gfx.arrow(g,P.sx+tx*sgn*(P.r+3),P.sy-ty*sgn*(P.r+3),ex,ey,Lab.C.ek,3,11);
+      Gfx.text(g,'v = '+fmt(Math.abs(s.v),2)+' m/s',(P.sx+ex)/2+12,(P.sy+ey)/2-8,{size:13,color:'#c2410c',bold:true,bg:'rgba(255,247,237,.95)',pad:4});
+    }
+    /* 状态卡 */
+    let st;
+    if(gg.sinA<0.02 && s.u>=gg.L1+gg.L0) st='水平面：速度不变，一直运动（惯性）';
+    else if(s.u<gg.L1) st='下滑：重力势能 → 动能';
+    else if(s.u<gg.L1+gg.L0) st='最低点：动能最大';
+    else st=s.v>0?'上升：动能 → 重力势能':'回落：重力势能 → 动能';
+    Gfx.text(g,st,660,40,{info:1,size:15,color:Lab.C.ink,align:'center',bold:true,bg:'#f1f5fd',border:'#dbe4f0',pad:9});
+    const concl = gg.sinA<0.02
+      ? '运动不需要力来维持：没有摩擦，小球将永远运动'
+      : (p.mu>0
+        ? 'h′ = '+fmt(s.hRight,2)+' m < h（摩擦把机械能变成内能）'
+        : 'h′ = '+fmt(s.hRight,2)+' m ≈ h：与倾角 α 无关，总升到同样高度');
+    Gfx.text(g,concl,660,70,{info:1,size:13.5,color:gg.sinA<0.02?'#0f766e':'#405578',align:'center',bg:'rgba(255,255,255,.92)',pad:6});
+    if(gg.sinA>0.02){
+      Gfx.text(g,'α 越小，右侧跑得越远；α→0 时永远运动',660,98,{info:1,size:13,color:'#0f766e',align:'center'});
+    }
   }
 });
 
