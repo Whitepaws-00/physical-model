@@ -383,7 +383,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.17，构建于 2026-12-11 09:00">版本 <b>v1.17</b> · 2026-12-11</span>
+  <span class="ver" title="版本 v1.18，构建于 2026-12-11 09:55">版本 <b>v1.18</b> · 2026-12-11</span>
 </footer>
 
 <script>
@@ -2672,15 +2672,20 @@ Lab.define({
     /* 高度参考线 */
     Gfx.dashed(g,x0-150,bedY-p.h*px,x0-90,bedY-p.h*px,'#94a3b8',1.2,[5,5]);
     Gfx.text(g,'h='+fmt(p.h,1)+'m',x0-160,bedY-p.h*px,{size:12,color:'#64748b',align:'right'});
-    /* 人 */
+    /* 人：空中伸直；触床后屈膝缓冲、重心随髋部下沉。脚始终站在床面 V 尖端 */
     g.save();
-    g.beginPath(); g.arc(x0,personY-14,9,0,Math.PI*2); g.fillStyle='#fbbf24'; g.fill(); g.strokeStyle='#b45309'; g.lineWidth=2; g.stroke();
-    Gfx.line(g,x0,personY-5,x0,personY+16,'#1d4ed8',4);
-    Gfx.line(g,x0,personY+16,x0-10,personY+30,'#1d4ed8',3);
-    Gfx.line(g,x0,personY+16,x0+10,personY+30,'#1d4ed8',3);
+    const restY=Math.max(0.001,p.m*p.g/p.k);             /* 静平衡下陷量，作为屈膝参考尺度 */
+    const squat=Lab.clamp(s.y/(restY*1.15),0,1);         /* 0=直腿，1=深蹲 */
+    const footY=personY+6;                                /* 脚底贴住床面中心（V 尖端） */
+    const hipY=footY-(18-8*squat);                        /* 屈膝 → 髋下移 8px → 重心降低 */
+    const headY=hipY-24, kneeY=footY-(9-3*squat), ko=2+9*squat, fs=4+6*squat;
+    Gfx.line(g,x0,headY+9,x0,hipY,'#1d4ed8',5);           /* 躯干 */
+    g.beginPath(); g.arc(x0,headY,9,0,Math.PI*2); g.fillStyle='#fbbf24'; g.fill(); g.strokeStyle='#b45309'; g.lineWidth=2; g.stroke();
+    Gfx.line(g,x0,hipY,x0-ko,kneeY,'#1d4ed8',3); Gfx.line(g,x0-ko,kneeY,x0-fs,footY,'#1d4ed8',3);
+    Gfx.line(g,x0,hipY,x0+ko,kneeY,'#1d4ed8',3); Gfx.line(g,x0+ko,kneeY,x0+fs,footY,'#1d4ed8',3);
     g.restore();
     /* 下陷标注 */
-    if(s.y>0.03) Gfx.dimV(g,bedY,bedY+dip,x0+72,'y='+fmt(s.y,2)+'m',Lab.C.ee);
+    if(s.y>0.03) Gfx.dimV(g,bedY,bedY+dip,x0+62,'y='+fmt(s.y,2)+'m',Lab.C.ee,'right');
     /* 状态卡 */
     let st=s.y<0?'空中下落：势能 → 动能':(Math.abs(s.v)<0.1?'床面最低点：弹性势能最大':(s.v>0?'压缩床面：动能 → 弹性势能':'反弹上升'));
     Gfx.text(g,st,660,40,{info:1,size:15,color:Lab.C.ink,align:'center',bold:true,bg:'#f1f5fd',border:'#dbe4f0',pad:9});
