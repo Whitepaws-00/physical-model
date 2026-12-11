@@ -383,7 +383,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.15，构建于 2026-12-11 08:35">版本 <b>v1.15</b> · 2026-12-11</span>
+  <span class="ver" title="版本 v1.16，构建于 2026-12-11 08:45">版本 <b>v1.16</b> · 2026-12-11</span>
 </footer>
 
 <script>
@@ -1360,12 +1360,22 @@ Lab.define({
         Gfx.text(g,'F弹='+fmt(Fs,1)+'N',cx+dir*Math.min(80,Fs*3)/2,by-52,
           {size:12,color:'#6d28d9',align:'center',bg:'rgba(255,255,255,.9)',pad:3});
       }
-      const Fr=p.b*Math.abs(s.v)+p.mu*p.m*p.g;
-      if(Fr>0.05&&Math.abs(s.v)>0.01){
+      /* 两种阻力分开画、错开高度：滑动摩擦只在 μ>0 时出现，黏滞阻尼只在 b>0 时出现 */
+      if(Math.abs(s.v)>0.01){
         const d2=-Math.sign(s.v);
-        Gfx.arrow(g,cx,by-70,cx+d2*Math.min(80,Fr*3),by-70,'#ef4444',3,10);
-        Gfx.text(g,'f阻='+fmt(Fr,1)+'N',cx+d2*Math.min(80,Fr*3)/2,by-88,
-          {size:12,color:'#b91c1c',align:'center',bg:'rgba(255,255,255,.9)',pad:3});
+        const Ff=p.mu*p.m*p.g, Fd=p.b*Math.abs(s.v);
+        if(p.mu>0&&Ff>0.05){
+          const fl=Math.min(80,Ff*3);
+          Gfx.arrow(g,cx,by-70,cx+d2*fl,by-70,'#ea580c',3,10);
+          Gfx.text(g,'f='+fmt(Ff,1)+'N',cx+d2*fl/2,by-88,
+            {size:12,color:'#c2410c',align:'center',bg:'rgba(255,255,255,.92)',pad:3});
+        }
+        if(p.b>1e-6&&Fd>0.05){
+          const dl=Math.min(80,Fd*3);
+          Gfx.arrow(g,cx,by-108,cx+d2*dl,by-108,'#ef4444',2.8,10);
+          Gfx.text(g,'f阻='+fmt(Fd,1)+'N',cx+d2*dl/2,by-126,
+            {size:11.5,color:'#b91c1c',align:'center',bg:'rgba(255,255,255,.92)',pad:3});
+        }
       }
     }
     /* 状态卡 */
@@ -1512,28 +1522,28 @@ Lab.define({
     /* 人 */
     const th=p.ang*Math.PI/180;   /* 倾角可实时调节，这里直接取当前参数 */
     Gfx.person(g,bx-70,gy,1.18,{pose:'push',color:'#1e40af'});
-    /* 推力箭头（从手到箱子，方向沿 α） */
-    const handX=bx-70+34*1.18, handY=gy-62*1.18;
+    const cxBox=bx+bw/2, cyBox=by+bh/2;   /* 箱子中心：四个力箭头的共同起点 */
+    /* 推力箭头：从箱子中心沿 α 方向（与 G/N/f 共起点，便于比较合力） */
     const L=Math.min(105,30+p.F*0.28);
-    const ex=handX+L*Math.cos(th), ey=handY+L*Math.sin(th);
-    Gfx.arrow(g,handX,handY,ex,ey,Lab.C.accent,3.5,12);
+    const ex=cxBox+L*Math.cos(th), ey=cyBox+L*Math.sin(th);
+    Gfx.arrow(g,cxBox,cyBox,ex,ey,Lab.C.accent,3.5,12);
     Gfx.text(g,'F = '+fmt(p.F,0)+' N',ex+6,ey-14,{size:14,color:'#1d4ed8',bold:true,bg:'rgba(255,255,255,.92)',pad:5});
     if(Math.abs(p.ang)>0.5){
-      Gfx.dashed(g,handX,handY,handX+L,handY,'#94a3b8',1.2,[4,4]);
-      Gfx.text(g,'α = '+p.ang+'°',handX+32,handY-16,{size:12.5,color:Lab.C.sub});
+      Gfx.dashed(g,cxBox,cyBox,cxBox+L,cyBox,'#94a3b8',1.2,[4,4]);
+      Gfx.text(g,'α = '+p.ang+'°',cxBox+32,cyBox-16,{size:12.5,color:Lab.C.sub});
     }
-    /* 受力分析 */
+    /* 受力分析：四个力共起点 = 箱子中心 */
     if(p.forces){
-      const cx=bx+bw/2, cy=by+bh/2;
+      const cx=cxBox, cy=cyBox;
       Gfx.arrow(g,cx,cy,cx,cy+Math.min(90,p.m*p.g*0.18),'#ef4444',2.8,10);
       Gfx.text(g,'G='+fmt(p.m*p.g,0)+'N',cx+8,cy+64,{size:12,color:'#b91c1c'});
-      Gfx.arrow(g,cx+bw/2-12,cy,cx+bw/2-12,cy-Math.min(80,s.N*0.18),'#0d9488',2.8,10);
-      Gfx.text(g,'N='+fmt(s.N,0)+'N',cx+bw/2-6,cy-72,{size:12,color:'#0f766e',align:'right'});
-      if(s.f>0.5){
+      Gfx.arrow(g,cx,cy,cx,cy-Math.min(80,s.N*0.18),'#0d9488',2.8,10);
+      Gfx.text(g,'N='+fmt(s.N,0)+'N',cx-8,cy-72,{size:12,color:'#0f766e',align:'right'});
+      if(p.mu>0&&s.f>0.5){
         const fLen=Math.min(85,s.f*0.35);
-        Gfx.arrow(g,bx-6,gy-14,bx-6-fLen,gy-14,'#ea580c',2.8,10);
-        /* 标签放在地面线下方：原来与人/箱子重叠，看不清 */
-        Gfx.text(g,'f='+fmt(s.f,0)+'N',bx-6-fLen-16,gy+18,
+        Gfx.arrow(g,cx,cy,cx-fLen,cy,'#ea580c',2.8,10);
+        /* 标签放在箱子下缘之外，避免压住箱上的 m=… kg */
+        Gfx.text(g,'f='+fmt(s.f,0)+'N',cx-fLen-14,by+bh+16,
           {size:12,color:'#c2410c',align:'center',bg:'rgba(255,255,255,.92)',pad:3});
       }
     }
@@ -2159,11 +2169,13 @@ Lab.define({
       Gfx.arrow(g,fx,fy,fx,fy+gLen,'#ef4444',3,11);
       Gfx.text(g,'G='+fmt(c.G,0)+'N',fx+12,fy+gLen-10,
         {size:12.5,color:'#b91c1c',bg:'rgba(255,255,255,.94)',pad:4});
-      const fLen=Math.min(90,c.f*0.5);
-      Gfx.arrow(g,fx,fy,fx-ux*fLen,fy-uy*fLen,'#ea580c',2.8,10);
-      /* 标签跟着箭头尖端走，并加白底：原来固定在斜面下方 64 px 处，会被物块压住 */
-      Gfx.text(g,'f = '+fmt(c.f,1)+' N',fx-ux*fLen-14,fy-uy*fLen+15,
-        {size:12.5,color:'#c2410c',align:'center',bg:'rgba(255,255,255,.92)',pad:4});
+      if(p.mu>0){
+        const fLen=Math.min(90,c.f*0.5);
+        Gfx.arrow(g,fx,fy,fx-ux*fLen,fy-uy*fLen,'#ea580c',2.8,10);
+        /* 标签跟着箭头尖端走，并加白底：原来固定在斜面下方 64 px 处，会被物块压住 */
+        Gfx.text(g,'f = '+fmt(c.f,1)+' N',fx-ux*fLen-14,fy-uy*fLen+15,
+          {size:12.5,color:'#c2410c',align:'center',bg:'rgba(255,255,255,.92)',pad:4});
+      }
     }
     /* 数据卡 */
     Gfx.text(g,'匀速拉动：F = G·sinα + μG·cosα',660,40,
