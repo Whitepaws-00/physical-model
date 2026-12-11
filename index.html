@@ -383,7 +383,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.14，构建于 2026-12-10 20:15">版本 <b>v1.14</b> · 2026-12-10</span>
+  <span class="ver" title="版本 v1.15，构建于 2026-12-11 08:35">版本 <b>v1.15</b> · 2026-12-11</span>
 </footer>
 
 <script>
@@ -1999,9 +1999,9 @@ Lab.define({
   params:[
     {k:'g',  label:'重力环境 g', type:'select', v:10, options:Lab.G_OPTIONS},
     {k:'m',  label:'物块质量 m', min:5,max:100,step:1,v:20,unit:'kg'},
-    {k:'h',  label:'提升高度 h', min:0.5,max:3,step:0.1,v:1.5,unit:'m',dec:1},
-    {k:'deg',label:'斜面倾角 α', min:10,max:45,step:1,v:25,unit:'°'},
-    {k:'mu', label:'摩擦系数 μ', min:0,max:0.6,step:0.01,v:0.20,unit:'',dec:2},
+    {k:'h',  label:'提升高度 h', min:0.5,max:3,step:0.1,v:2,unit:'m',dec:1},
+    {k:'deg',label:'斜面倾角 α', min:10,max:45,step:1,v:30,unit:'°'},
+    {k:'mu', label:'摩擦系数 μ', min:0,max:0.6,step:0.01,v:0.5,unit:'',dec:2},
     {k:'forces',label:'显示受力分析',type:'switch',v:true,live:true}
   ],
   formulas:['W<sub>有</sub> = Gh','W<sub>总</sub> = FL','W<sub>额</sub> = fL','F = G(sinα + μcosα)','η = Gh/FL','η = tanα/(tanα + μ)'],
@@ -2146,13 +2146,19 @@ Lab.define({
     Gfx.block(g,-bw/2,-bh,bw,bh,'#f5b971',{});
     g.restore();
     const fx=conX+nX*bh*0.55, fy=conY+nY*bh*0.55;
-    Gfx.text(g,'G = '+fmt(c.G,0)+' N',fx+nX*48,fy+nY*48,
+    /* 受力开关关闭时仍保留物重数值；打开后由竖直向下的重力箭头旁标签给出 */
+    if(!p.forces) Gfx.text(g,'G = '+fmt(c.G,0)+' N',fx+nX*48,fy+nY*48,
       {size:12.5,color:'#92400e',align:'center',bg:'rgba(255,255,255,.9)',pad:4});
     /* 拉力 / 摩擦力箭头（沿斜面） */
     Gfx.arrow(g,fx,fy,fx+ux*100,fy+uy*100,Lab.C.accent,3.2,11);
     Gfx.text(g,'F = '+fmt(c.F,1)+' N',fx+ux*116,fy+uy*116-8,
       {size:14,color:'#1d4ed8',bold:true,bg:'rgba(255,255,255,.92)',pad:5});
     if(p.forces){
+      /* 重力：从物块重心竖直向下，长度要伸出物块之外才看得见（原来按 G*0.18 只有 36px，被物块挡住） */
+      const gLen=Math.max(66,Math.min(96,c.G*0.32));
+      Gfx.arrow(g,fx,fy,fx,fy+gLen,'#ef4444',3,11);
+      Gfx.text(g,'G='+fmt(c.G,0)+'N',fx+12,fy+gLen-10,
+        {size:12.5,color:'#b91c1c',bg:'rgba(255,255,255,.94)',pad:4});
       const fLen=Math.min(90,c.f*0.5);
       Gfx.arrow(g,fx,fy,fx-ux*fLen,fy-uy*fLen,'#ea580c',2.8,10);
       /* 标签跟着箭头尖端走，并加白底：原来固定在斜面下方 64 px 处，会被物块压住 */
