@@ -295,7 +295,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
       </div>
     </div>
     <div class="hcard" style="margin-top:14px;">
-      <h3><span class="dot" style="background:var(--ee)"></span>七个可交互模型</h3>
+      <h3><span class="dot" style="background:var(--ee)"></span>十一个可交互模型</h3>
       <p style="margin-bottom:10px;">按课堂推进顺序排列，点击任意卡片直接进入该模型。</p>
       <div class="model-list" id="modelTiles"></div>
     </div>
@@ -383,7 +383,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.16，构建于 2026-12-11 08:45">版本 <b>v1.16</b> · 2026-12-11</span>
+  <span class="ver" title="版本 v1.17，构建于 2026-12-11 09:00">版本 <b>v1.17</b> · 2026-12-11</span>
 </footer>
 
 <script>
@@ -2197,6 +2197,499 @@ Lab.define({
     }
   }
 });
+</script>
+
+<script>
+/* ============ 8. 小球自由下落：重力势能 → 动能 ============ */
+Lab.define({
+  id:'freefall', name:'小球自由下落', tag:'重力势能 → 动能（补充）',
+  content:[60, 22, 900, 490],
+  intro:'小球从高处由静止释放，自由下落（可设落地反弹）。高度降低时重力势能减小、动能增大，落地碰撞部分机械能变成内能。',
+  params:[
+    {k:'g',  label:'重力环境 g', type:'select', v:10, options:Lab.G_OPTIONS},
+    {k:'m',  label:'小球质量 m', min:0.1,max:5,step:0.1,v:1,unit:'kg'},
+    {k:'h',  label:'释放高度 h', min:0.5,max:5,step:0.1,v:2,unit:'m'},
+    {k:'e',  label:'恢复系数 e', min:0,max:0.9,step:0.05,v:0,unit:'',dec:2,note:'0=落地即停；越大弹得越高'}
+  ],
+  formulas:['E<sub>p</sub> = mgh','E<sub>k</sub> = ½mv²','v = √(2gh)','v = e·v<sub>碰前</sub>','E<sub>机</sub> + Q = E<sub>0</sub>'],
+  barLegend:'条形图满格 = 初始重力势能 mgh。下落时势能减小、动能增大；e=0 落地后全部变成内能。',
+  tips:[
+    '小球在<b>最高点</b>速度为零、重力势能最大；<b>刚落地</b>速度最大、动能最大，重力势能最小。',
+    '只有重力做功时 <b>mgh = ½mv²</b>，落地速度 v = √(2gh)，<b>与质量无关</b>——换质量只改变能量多少，不改变速度。',
+    '恢复系数 e 描述碰撞后的反弹：<b>v反弹 = e·v碰前</b>，e=0 不反弹、e 越接近 1 越接近弹性碰撞。',
+    '反弹后机械能减少的部分变成内能（声、热、形变），总能量始终守恒。'
+  ],
+  questions:[
+    '把质量从 1 kg 加到 3 kg，落地速度变吗？动能变吗？',
+    '把高度从 2 m 加倍到 4 m，落地速度变成几倍？（提示 v=√(2gh)）',
+    '把 e 调到 0.6，每次反弹高度大致怎么变？能量去哪了？'
+  ],
+  charts:[
+    {name:'能量',unit:'J',get:function(s,p){
+      return [{l:'重力势能',v:s.Ep,c:Lab.C.ep},{l:'动能',v:s.Ek,c:Lab.C.ek},
+              {l:'总机械能',v:s.E,c:Lab.C.total},{l:'内能',v:s.Q,c:Lab.C.heat}];
+    }},
+    {name:'离地高度',unit:'m',get:function(s,p){ return [{l:'高度 h',v:s.y,c:Lab.C.ep}]; }}
+  ],
+  continuous:true,
+  demo:function(s,p){ return Math.min(12,Math.max(3,2.2*Math.sqrt(2*p.h/p.g)*(p.e>0.05?3:1.2))); },
+  init:function(p){
+    const px=Math.min(330/p.h,360);
+    const s={t:0,y:p.h,v:0,bounces:0,done:false,
+      geo:{x0:430,px:px,groundY:430},Ep:0,Ek:0,E:0,Q:0,E0:0};
+    this.recalc(s,p); s.E0=s.E; return s;
+  },
+  recalc:function(s,p){
+    s.Ep=p.m*p.g*Math.max(0,s.y);
+    s.Ek=0.5*p.m*s.v*s.v;
+    s.E=s.Ep+s.Ek;
+    s.Q=Math.max(0,s.E0-s.E);
+  },
+  step:function(s,p,dt){
+    if(s.y<=0 && s.v<=0 && p.e<=0.02){ s.v=0; s.y=0; s.done=true; this.recalc(s,p); return; }
+    s.v-=p.g*dt;
+    s.y+=s.v*dt;
+    if(s.y<=0){
+      s.y=0;
+      if(p.e>0.02 && Math.abs(s.v)>0.35){ s.v=-p.e*s.v; s.bounces++; }
+      else { s.v=0; s.done=true; }
+    }
+    this.recalc(s,p);
+  },
+  barMax:function(s){ return s.E0*1.05||1; },
+  readout:function(s,p){
+    return [
+      ['离地高度 h',fmt(s.y,2),'m'],
+      ['速度 v',fmt(s.v,2),'m/s'],
+      ['重力势能 Eₚ',fmt(s.Ep,2),'J'],
+      ['动能 Eₖ',fmt(s.Ek,2),'J'],
+      ['机械能 E',fmt(s.E,2),'J'],
+      ['内能 Q',fmt(s.Q,2),'J'],
+      ['落地速度 √(2gh)',fmt(Math.sqrt(2*p.g*p.h),2),'m/s'],
+      ['反弹次数',s.bounces,'']
+    ];
+  },
+  bars:function(s){
+    const a=[{l:'重力势能',v:s.Ep,c:Lab.C.ep},{l:'动能',v:s.Ek,c:Lab.C.ek},{l:'总机械能',v:s.E,c:Lab.C.total}];
+    if(s.Q>0.01) a.push({l:'内能',v:s.Q,c:Lab.C.heat});
+    return a;
+  },
+  vel:function(s,p){ return [{l:'速度 v（向上为正）',v:s.v,c:Lab.C.ek}]; },
+  drag:{
+    pos:function(s,p){ return {x:s.geo.x0,y:s.geo.groundY-s.y*s.geo.px,r:26}; },
+    set:function(s,p,x,y,keepInit,noVel){
+      const gg=s.geo, ny=Lab.clamp((gg.groundY-y)/gg.px,0,p.h*1.5);
+      s.y=ny;
+      if(keepInit){ this.recalc(s,p); }
+      else { s.v=0; s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0; s.done=false; s.bounces=0; }
+    }
+  },
+  draw:function(g,s,p,D){
+    const gg=s.geo, gy=gg.groundY, cx=gg.x0, px=gg.px;
+    const by=gy-s.y*px;
+    Gfx.ground(g,60,gy,780,58,Lab.C.ground,0);
+    /* 释放高度参考线 */
+    Gfx.dashed(g,cx-120,gy-p.h*px,cx+90,gy-p.h*px,'#94a3b8',1.2,[5,5]);
+    Gfx.text(g,'h = '+fmt(p.h,1)+' m',cx-130,gy-p.h*px,{size:13,color:'#64748b',align:'right'});
+    /* 高度标注 */
+    if(s.y>0.02) Gfx.dimV(g,by,gy,cx+64,'h = '+fmt(s.y,2)+' m',Lab.C.ep);
+    /* 下落轨迹（虚线） */
+    Gfx.dashed(g,cx,gy-p.h*px,cx,gy,'#cbd5e1',1.5,[6,8]);
+    /* 小球 */
+    g.save(); g.beginPath(); g.arc(cx,by,20,0,Math.PI*2);
+    const grd=g.createRadialGradient(cx-6,by-7,3,cx,by,22);
+    grd.addColorStop(0,'#93c5fd'); grd.addColorStop(1,'#2563eb');
+    g.fillStyle=grd; g.fill(); g.strokeStyle='#1e40af'; g.lineWidth=2.5; g.stroke(); g.restore();
+    Gfx.text(g,fmt(p.m,1)+'kg',cx,by,{size:11,color:'#fff',align:'center',bold:true});
+    /* 速度矢量 */
+    if(Math.abs(s.v)>0.3){
+      const dir=s.v>0?1:-1, len=Math.min(80,Math.abs(s.v)*6);
+      Gfx.arrow(g,cx,by-26,cx,by-26+dir*len,Lab.C.ek,3,10);
+      Gfx.text(g,'v='+fmt(Math.abs(s.v),1)+'m/s',cx+10,by-26+dir*len/2,{size:12,color:'#c2410c'});
+    }
+    /* 状态卡 */
+    let st=s.done?'落地静止：重力势能全部变成内能':(Math.abs(s.v)<0.05?'最高点：势能最大，动能为 0':(s.v>0?'加速下落：重力势能 → 动能':'反弹上升：动能 → 重力势能'));
+    Gfx.text(g,st,660,40,{info:1,size:15,color:Lab.C.ink,align:'center',bold:true,bg:'#f1f5fd',border:'#dbe4f0',pad:9});
+    Gfx.text(g,p.e>0.02?'v反弹 = e·v碰前，e='+fmt(p.e,2):'v落地 = √(2gh) = '+fmt(Math.sqrt(2*p.g*p.h),2)+' m/s',660,68,
+      {info:1,size:13.5,color:'#0f766e',align:'center'});
+    Gfx.text(g,'Eₚ + Eₖ + Q = mgh = '+fmt(s.E0,2)+' J（总能量守恒）',660,94,{info:1,size:13,color:'#405578',align:'center'});
+  }
+});
+
+/* ============ 9. 滚摆：平动 + 转动动能 ============ */
+Lab.define({
+  id:'yoyo', name:'滚摆', tag:'平动动能 + 转动动能（补充）',
+  content:[80, 22, 880, 492],
+  intro:'滚摆（麦克斯韦滚摆）下落时重力势能转化为平动动能与转动动能，上升时又转回势能，可调摆轮质量、转轴半径与阻尼。',
+  params:[
+    {k:'g',  label:'重力环境 g', type:'select', v:10, options:Lab.G_OPTIONS},
+    {k:'m',  label:'摆轮质量 m', min:0.1,max:2,step:0.1,v:0.5,unit:'kg'},
+    {k:'h',  label:'释放高度 h', min:0.5,max:3,step:0.1,v:1.5,unit:'m'},
+    {k:'r',  label:'转轴半径 r', min:0.02,max:0.10,step:0.01,v:0.05,unit:'m',dec:2,note:'轴越细，下落越慢、转动动能占比越大'},
+    {k:'R',  label:'摆轮半径 R', min:0.05,max:0.30,step:0.01,v:0.15,unit:'m',dec:2,note:'轮盘越大，转动惯量越大'},
+    {k:'b',  label:'阻尼 b', min:0,max:1,step:0.05,v:0,unit:'kg/s',dec:2,note:'0 表示无阻尼'}
+  ],
+  formulas:['E<sub>p</sub> = mgh','E<sub>k平</sub> = ½mv²','E<sub>k转</sub> = ½Iω²','v = ωr','I = ½mR²'],
+  barLegend:'滚摆下落时重力势能变成两部分动能：平动（整体下降）与转动（绕轴旋转）。无阻尼时三者之和守恒。',
+  tips:[
+    '滚摆下落时<b>边降边转</b>：重力势能同时转化为<b>平动动能</b>和<b>转动动能</b>，到底端后再靠转动的惯性爬升回去。',
+    '约束关系 <b>v = ωr</b>：轴半径 r 越小，同样的下降高度 v 越小、ω 越大，更多能量分给转动。',
+    '把转动等效看成"新增的惯性"：<b>v = √(2gh/(1+I/(mr²)))</b>，所以滚摆比同高度自由落体慢。',
+    '有阻尼时机械能逐渐变成内能，每次上升高度越来越低，最后停下。'
+  ],
+  questions:[
+    '把转轴半径 r 减半，滚摆下落变快还是变慢？转动动能占比怎么变？',
+    '把摆轮半径 R 调大，转动惯量增大，下落会变慢吗？',
+    '把质量从 0.5 kg 加倍到 1 kg（r、R 不变），下落时间变吗？',
+    '加上阻尼后，三次往返的峰值高度怎么变？总能量守恒吗？'
+  ],
+  charts:[
+    {name:'能量',unit:'J',get:function(s,p){
+      return [{l:'重力势能',v:s.Ep,c:Lab.C.ep},{l:'平动动能',v:s.Ekt,c:Lab.C.ek},
+              {l:'转动动能',v:s.Ekr,c:Lab.C.ee},{l:'总机械能',v:s.E,c:Lab.C.total},{l:'内能',v:s.Q,c:Lab.C.heat}];
+    }},
+    {name:'下降高度',unit:'m',get:function(s,p){ return [{l:'已下降',v:p.h-s.y,c:Lab.C.ep}]; }}
+  ],
+  continuous:true,
+  demo:function(s,p){ return Math.min(14,Math.max(4,3.2*Math.sqrt(p.h/(p.g*0.3)))); },
+  init:function(p){
+    const px=Math.min(300/p.h,340);
+    const s={t:0,y:p.h,v:0,ang:0,done:false,
+      geo:{x0:430,px:px,groundY:430},Ep:0,Ekt:0,Ekr:0,E:0,Q:0,E0:0};
+    this.recalc(s,p); s.E0=s.E; return s;
+  },
+  recalc:function(s,p){
+    /* 等效质量法：I = ½ m R², ω = v/r → 转动动能 = ½ I (v/r)² = ¼ m (R/r)² v² */
+    const k=1+0.5*(p.R*p.R)/(p.r*p.r);
+    s.Ep=p.m*p.g*Math.max(0,s.y);
+    s.Ekt=0.5*p.m*s.v*s.v;
+    s.Ekr=s.Ekt*(k-1);
+    s.E=s.Ep+s.Ekt+s.Ekr;
+    s.Q=Math.max(0,s.E0-s.E);
+  },
+  step:function(s,p,dt){
+    const k=1+0.5*(p.R*p.R)/(p.r*p.r);
+    const a=-p.g/k - (p.b/p.m)*s.v;   /* 等效加速度 g/k：转动分走一部分能量 */
+    s.v+=a*dt;
+    s.y+=s.v*dt;
+    s.ang+=(s.v/p.r)*dt;
+    /* 底端 / 顶端反弹：只在真正撞到边界时反转；无阻尼(b=0)时完全弹性，机械能守恒 */
+    if(s.y<=0){ s.y=0; if(s.v<0) s.v=-s.v; }
+    if(s.y>=p.h){ s.y=p.h; if(s.v>0) s.v=-s.v; }
+    if(p.b>0 && Math.abs(s.v)<0.02 && Math.abs(a)<0.05){ s.v=0; s.done=true; }
+    this.recalc(s,p);
+  },
+  barMax:function(s){ return s.E0*1.05||1; },
+  readout:function(s,p){
+    const omega=Math.abs(s.v/p.r);
+    return [
+      ['离地高度 h',fmt(s.y,2),'m'],
+      ['平动速度 v',fmt(s.v,2),'m/s'],
+      ['角速度 ω',fmt(omega,1),'rad/s'],
+      ['重力势能 Eₚ',fmt(s.Ep,2),'J'],
+      ['平动动能',fmt(s.Ekt,2),'J'],
+      ['转动动能',fmt(s.Ekr,2),'J'],
+      ['机械能 E',fmt(s.E,2),'J'],
+      ['转动占比',fmt(s.E/(s.E+1e-9)*0+s.Ekr/Math.max(1e-9,s.Ekt+s.Ekr)*100,0),'%']
+    ];
+  },
+  bars:function(s){
+    return [{l:'重力势能',v:s.Ep,c:Lab.C.ep},{l:'平动动能',v:s.Ekt,c:Lab.C.ek},
+            {l:'转动动能',v:s.Ekr,c:Lab.C.ee},{l:'总机械能',v:s.E,c:Lab.C.total}];
+  },
+  vel:function(s,p){ return [{l:'平动速度 v',v:s.v,c:Lab.C.ek}]; },
+  drag:{
+    pos:function(s,p){ return {x:s.geo.x0,y:s.geo.groundY-s.y*s.geo.px,r:p.R*s.geo.px*1.8+8}; },
+    set:function(s,p,x,y,keepInit,noVel){
+      const gg=s.geo, ny=Lab.clamp((gg.groundY-y)/gg.px,0,p.h);
+      s.y=ny;
+      if(keepInit){ this.recalc(s,p); }
+      else { s.v=0; s.ang=0; s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0; s.done=false; }
+    }
+  },
+  draw:function(g,s,p,D){
+    const gg=s.geo, gy=gg.groundY, cx=gg.x0, px=gg.px, R=p.R*px*1.8;
+    const by=gy-s.y*px;
+    Gfx.ground(g,60,gy,780,56,Lab.C.ground,0);
+    /* 支架与绕绳 */
+    Gfx.ground(g,cx-3,60,6,20,'#64748b');
+    Gfx.line(g,cx,80,cx-90,80,'#475569',3);
+    Gfx.line(g,cx+90,80,cx,80,'#475569',3);
+    Gfx.text(g,'悬点',cx,52,{size:13,color:Lab.C.sub,align:'center'});
+    /* 两根绕绳（随下降放出） */
+    Gfx.line(g,cx-90,80,cx-90,by-10,'#94a3b8',1.6);
+    Gfx.line(g,cx+90,80,cx+90,by-10,'#94a3b8',1.6);
+    Gfx.dashed(g,cx,80,cx,gy,'#cbd5e1',1.5,[6,8]);
+    /* 滚摆：轮盘 + 中心轴，随 ang 旋转 */
+    g.save(); g.translate(cx,by); g.rotate(s.ang);
+    Gfx.wheel(g,0,0,R,'#7c3aed');
+    /* 轮盘上的辐条，体现旋转 */
+    g.strokeStyle='#f0abfc'; g.lineWidth=3;
+    for(let i=0;i<3;i++){ const a=i*Math.PI/3; g.beginPath(); g.moveTo(-R*0.8*Math.cos(a),-R*0.8*Math.sin(a)); g.lineTo(R*0.8*Math.cos(a),R*0.8*Math.sin(a)); g.stroke(); }
+    g.restore();
+    Gfx.text(g,fmt(p.m,1)+'kg',cx,by+R+18,{size:12,color:'#5b21b6',align:'center'});
+    /* 高度标注 */
+    if(s.y>0.02) Gfx.dimV(g,by,gy,cx+R+40,'h='+fmt(s.y,2)+' m',Lab.C.ep);
+    /* 状态卡 */
+    let st=s.done?'阻尼耗散完毕，滚摆静止':(s.v>0.05?'下降：势能 → 平动+转动动能':(s.v<-0.05?'上升：动能 → 势能':'最高点：势能最大'));
+    Gfx.text(g,st,660,40,{info:1,size:15,color:Lab.C.ink,align:'center',bold:true,bg:'#f1f5fd',border:'#dbe4f0',pad:9});
+    Gfx.text(g,'v = ωr，I = ½mR² → 下落比自由落体慢',660,68,{info:1,size:13.5,color:'#0f766e',align:'center'});
+    Gfx.text(g,'Eₚ + Eₖ平 + Eₖ转 + Q = 常量',660,94,{info:1,size:13,color:'#405578',align:'center'});
+  }
+});
+
+/* ============ 10. 蹦极：重力势能 → 动能 + 弹性势能 ============ */
+Lab.define({
+  id:'bungee', name:'蹦极', tag:'重力势能 → 动能 + 弹性势能（补充）',
+  content:[70, 22, 890, 492],
+  intro:'人从高处跳下，弹性绳超过原长后被拉伸，把人拉住又弹起。重力势能→动能→弹性势能反复转化，可调绳长、劲度系数与阻尼。',
+  params:[
+    {k:'g',  label:'重力环境 g', type:'select', v:10, options:Lab.G_OPTIONS},
+    {k:'m',  label:'人的质量 m', min:30,max:100,step:5,v:60,unit:'kg'},
+    {k:'L',  label:'绳原长 L₀', min:2,max:12,step:0.5,v:8,unit:'m'},
+    {k:'H',  label:'跳台高度 H', min:10,max:30,step:1,v:20,unit:'m'},
+    {k:'k',  label:'劲度系数 k', min:20,max:200,step:10,v:180,unit:'N/m'},
+    {k:'b',  label:'阻尼 b', min:0,max:200,step:10,v:40,unit:'N·s/m',dec:0,note:'模拟空气阻力与绳内摩擦'}
+  ],
+  formulas:['E<sub>p</sub> = mg(H−x)','E<sub>弹</sub> = ½k(Δl)²','E<sub>k</sub> = ½mv²','F<sub>弹</sub> = k·Δl','E<sub>p</sub>+E<sub>k</sub>+E<sub>弹</sub>+Q = E₀'],
+  barLegend:'起跳时只有重力势能。绳未拉直前势能转动能；绳拉直后弹性势能迅速增大，把人拉住。绿色总机械能减去内能后守恒。',
+  tips:[
+    '<b>绳拉直前</b>（下落 ≤ L₀）只受重力，近似自由落体；<b>绳拉直后</b>弹力 k·Δl 逐渐增大，到最低点弹力大于重力，人开始反弹。',
+    '最低点处 <b>速度为零、弹性势能最大</b>；此时重力势能最小，弹力最大。',
+    '没有阻尼时人会在空中反复上下振动，总机械能守恒；真实蹦极靠阻尼把机械能变成内能，振幅逐渐减小最后停在悬挂点。',
+    '最终静止时 <b>k·Δl = mg</b>，绳被拉长 Δl = mg/k——这就是为什么人最后会停在跳台下方一段距离处。'
+  ],
+  questions:[
+    '把劲度系数 k 调大，最低点位置更高还是更低？弹性势能最大值怎么变？',
+    '把阻尼 b 调到 0，人会一直弹下去吗？加上阻尼后呢？',
+    '人最终静止时绳伸长多少？用 mg/k 算一算，和读数对得上吗？'
+  ],
+  charts:[
+    {name:'能量',unit:'J',get:function(s,p){
+      return [{l:'重力势能',v:s.Ep,c:Lab.C.ep},{l:'动能',v:s.Ek,c:Lab.C.ek},
+              {l:'弹性势能',v:s.Ee,c:Lab.C.ee},{l:'总机械能',v:s.E,c:Lab.C.total},{l:'内能',v:s.Q,c:Lab.C.heat}];
+    }},
+    {name:'绳伸长',unit:'m',get:function(s,p){ return [{l:'伸长 Δl',v:s.dl,c:Lab.C.ee}]; }}
+  ],
+  continuous:true,
+  demo:function(s,p){ return Math.min(16,Math.max(6,10+p.b/40)); },
+  init:function(p){
+    const span=p.H+Math.min(6,p.m*p.g/p.k)+1;
+    const px=Math.min(360/span,420);
+    const s={t:0,x:0,v:0,done:false,
+      geo:{x0:430,px:px,top:70,span:span},Ep:0,Ek:0,Ee:0,E:0,Q:0,E0:0,dl:0};
+    this.recalc(s,p); s.E0=s.E; return s;
+  },
+  recalc:function(s,p){
+    s.dl=Math.max(0,s.x-p.L);
+    s.Ep=p.m*p.g*Math.max(0,p.H-s.x);
+    s.Ek=0.5*p.m*s.v*s.v;
+    s.Ee=0.5*p.k*s.dl*s.dl;
+    s.E=s.Ep+s.Ek+s.Ee;
+    s.Q=Math.max(0,s.E0-s.E);
+  },
+  step:function(s,p,dt){
+    /* x 向下为正；重力 +mg，弹力 -k·dl（绳拉直后），阻尼 -b·v */
+    let F=p.m*p.g;
+    if(s.x>p.L) F-=p.k*(s.x-p.L);
+    F-=p.b*s.v;
+    s.v+=F/p.m*dt;
+    s.x+=s.v*dt;
+    if(s.x<0){ s.x=0; s.v=0; }
+    /* 触地保护：落到 H 处少量反弹，多余机械能在碰撞中转成内能，避免穿过地面 */
+    if(s.x>=p.H){ s.x=p.H; if(s.v>0) s.v=-s.v*0.25; }
+    this.recalc(s,p);
+  },
+  barMax:function(s){ return s.E0*1.05||1; },
+  readout:function(s,p){
+    return [
+      ['已下落 x',fmt(s.x,2),'m'],
+      ['绳伸长 Δl',fmt(s.dl,2),'m'],
+      ['速度 v',fmt(s.v,2),'m/s'],
+      ['弹力 k·Δl',fmt(p.k*s.dl,0),'N'],
+      ['重力 mg',fmt(p.m*p.g,0),'N'],
+      ['重力势能',fmt(s.Ep,0),'J'],
+      ['动能',fmt(s.Ek,0),'J'],
+      ['弹性势能',fmt(s.Ee,0),'J'],
+      ['机械能 E',fmt(s.E,0),'J'],
+      ['内能 Q',fmt(s.Q,0),'J']
+    ];
+  },
+  bars:function(s){
+    const a=[{l:'重力势能',v:s.Ep,c:Lab.C.ep},{l:'动能',v:s.Ek,c:Lab.C.ek},{l:'弹性势能',v:s.Ee,c:Lab.C.ee},
+             {l:'总机械能',v:s.E,c:Lab.C.total}];
+    if(s.Q>0.01) a.push({l:'内能',v:s.Q,c:Lab.C.heat});
+    return a;
+  },
+  vel:function(s,p){ return [{l:'速度 v（向下为正）',v:s.v,c:Lab.C.ek}]; },
+  drag:{
+    pos:function(s,p){ return {x:s.geo.x0,y:s.geo.top+s.x*s.geo.px,r:20}; },
+    set:function(s,p,x,y,keepInit,noVel){
+      const gg=s.geo, nx=Lab.clamp((y-gg.top)/gg.px,0,gg.span);
+      s.x=nx;
+      if(keepInit){ this.recalc(s,p); }
+      else { s.v=0; s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0; s.done=false; }
+    }
+  },
+  draw:function(g,s,p,D){
+    const gg=s.geo, x0=gg.x0, px=gg.px, top=gg.top;
+    const py=top+s.x*px, topY=top, eqY=top+p.L*px;
+    /* 跳台 */
+    Gfx.ground(g,x0-120,top-16,240,16,'#64748b');
+    Gfx.text(g,'跳台 H='+fmt(p.H,0)+'m',x0-128,top-24,{size:12.5,color:'#64748b',align:'right'});
+    /* 绳原长参考线 */
+    Gfx.dashed(g,x0-40,eqY,x0+70,eqY,'#94a3b8',1.2,[5,5]);
+    Gfx.text(g,'绳拉直',x0-48,eqY,{size:12,color:'#7c3aed',align:'right'});
+    /* 弹性绳 */
+    if(s.x>0){
+      const natPx=p.L*px;
+      if(s.x<=p.L) Gfx.line(g,x0,topY,x0,py,'#7c3aed',2.4);
+      else Gfx.spring(g,x0,topY,x0,py,{coils:10,amp:12,lead:10,color:'#7c3aed',width:2.6});
+    }
+    /* 人（简化为圆头 + 身体） */
+    g.save();
+    g.beginPath(); g.arc(x0,py-14,9,0,Math.PI*2); g.fillStyle='#fbbf24'; g.fill(); g.strokeStyle='#b45309'; g.lineWidth=2; g.stroke();
+    Gfx.line(g,x0,py-5,x0,py+16,'#1d4ed8',4);
+    Gfx.line(g,x0,py+16,x0-10,py+30,'#1d4ed8',3);
+    Gfx.line(g,x0,py+16,x0+10,py+30,'#1d4ed8',3);
+    g.restore();
+    /* 伸长标注 */
+    if(s.dl>0.05) Gfx.dimV(g,eqY,py,x0+52,'Δl='+fmt(s.dl,2)+'m',Lab.C.ee);
+    /* 状态卡 */
+    let st=s.dl<=0?'绳未拉直：近似自由落体':(Math.abs(s.v)<0.1?'最低点：弹性势能最大':(s.v>0?'继续下落：势能→动能+弹性势能':'反弹上升'));
+    Gfx.text(g,st,660,40,{info:1,size:15,color:Lab.C.ink,align:'center',bold:true,bg:'#f1f5fd',border:'#dbe4f0',pad:9});
+    Gfx.text(g,s.dl>0?'弹力 = k·Δl = '+fmt(p.k*s.dl,0)+' N vs 重力 = '+fmt(p.m*p.g,0)+' N':'自由落体阶段：v = √(2gx)',660,68,
+      {info:1,size:13.5,color:'#0f766e',align:'center'});
+    Gfx.text(g,'最终静止：k·Δl = mg → Δl = '+fmt(p.m*p.g/p.k,2)+' m',660,94,{info:1,size:13,color:'#405578',align:'center'});
+  }
+});
+
+/* ============ 11. 蹦床：重力势能 ↔ 动能 ↔ 弹性势能 ============ */
+Lab.define({
+  id:'trampoline', name:'蹦床', tag:'重力势能 ↔ 弹性势能（补充）',
+  content:[70, 22, 890, 492],
+  intro:'人从高处落到蹦床上，床面下陷储存弹性势能，再把人弹起。可调下落高度、人的质量、蹦床劲度系数与阻尼。',
+  params:[
+    {k:'g',  label:'重力环境 g', type:'select', v:10, options:Lab.G_OPTIONS},
+    {k:'m',  label:'人的质量 m', min:20,max:100,step:5,v:50,unit:'kg'},
+    {k:'h',  label:'下落高度 h', min:0.5,max:4,step:0.1,v:1.5,unit:'m'},
+    {k:'k',  label:'蹦床劲度 k', min:500,max:3000,step:100,v:1500,unit:'N/m'},
+    {k:'b',  label:'阻尼 b', min:0,max:400,step:20,v:80,unit:'N·s/m',dec:0,note:'模拟蹦床内耗与空气阻力'}
+  ],
+  formulas:['E<sub>p</sub> = mg(h+y)','E<sub>k</sub> = ½mv²','E<sub>弹</sub> = ½ky²','F<sub>弹</sub> = ky','E<sub>p</sub>+E<sub>k</sub>+E<sub>弹</sub>+Q = E₀'],
+  barLegend:'空中只有重力势能和动能；接触床面后床下陷 y，弹性势能 ½ky² 增大，把人弹回。无阻尼时三者之和守恒。',
+  tips:[
+    '人在<b>空中最高点</b>势能最大、动能为零；<b>刚接触床面</b>速度最大、动能最大；<b>床面最低点</b>弹性势能最大、速度为零。',
+    '床面下陷 y 时弹力 <b>F = ky</b>：k 越大床越"硬"、下陷越浅，反之越软陷得越深。',
+    '没有阻尼时人会一直弹到原来高度，总机械能守恒；加入阻尼后每次弹起高度降低，最后静止在床面上。',
+    '静止时 <b>ky = mg</b>，床面下陷 y = mg/k——这是蹦床的静平衡位置。',
+    '能量图以<b>床面为高度起点</b>；床面下陷后人的重心低于起点，重力势能记为负值，不影响能量转化关系。'
+  ],
+  questions:[
+    '把蹦床劲度 k 加倍，床面最大下陷深度怎么变？弹性势能最大值怎么变？',
+    '把阻尼 b 调到 0，人能弹回原高度吗？加上阻尼后呢？',
+    '人静止时床面下陷多少？用 mg/k 算一算。'
+  ],
+  charts:[
+    {name:'能量',unit:'J',get:function(s,p){
+      return [{l:'重力势能',v:s.Ep,c:Lab.C.ep},{l:'动能',v:s.Ek,c:Lab.C.ek},
+              {l:'弹性势能',v:s.Ee,c:Lab.C.ee},{l:'总机械能',v:s.E,c:Lab.C.total},{l:'内能',v:s.Q,c:Lab.C.heat}];
+    }},
+    {name:'床面下陷',unit:'m',get:function(s,p){ return [{l:'下陷 y',v:s.y,c:Lab.C.ee}]; }}
+  ],
+  continuous:true,
+  demo:function(s,p){ return Math.min(14,Math.max(5,8+p.b/80)); },
+  init:function(p){
+    const yMax=p.h+Math.min(1.2,p.m*p.g/p.k)+0.4;
+    const px=Math.min(320/yMax,380);
+    const s={t:0,y:-p.h,v:0,done:false,
+      geo:{x0:430,px:px,bedY:400,yMax:yMax},Ep:0,Ek:0,Ee:0,E:0,Q:0,E0:0};
+    this.recalc(s,p); s.E0=s.E; return s;
+  },
+  recalc:function(s,p){
+    /* y=-h 起跳、y<0 人在空中、y>=0 床下陷；以床面为高度起点，床面以下 Ep 为负 */
+    const height=-s.y;         /* 离床面高度 = -y，初始 y=-h → 高度 h */
+    s.Ep=p.m*p.g*height;
+    s.Ek=0.5*p.m*s.v*s.v;
+    s.Ee=s.y>0?0.5*p.k*s.y*s.y:0;
+    s.E=s.Ep+s.Ek+s.Ee;
+    s.Q=Math.max(0,s.E0-s.E);
+  },
+  step:function(s,p,dt){
+    /* y 向下为正；床接触(y>=0)时弹力 -ky */
+    let F=p.m*p.g;
+    if(s.y>=0) F-=p.k*s.y;
+    F-=p.b*s.v*(s.y>=0?1:0.15);
+    s.v+=F/p.m*dt;
+    s.y+=s.v*dt;
+    this.recalc(s,p);
+  },
+  barMax:function(s){ return s.E0*1.05||1; },
+  readout:function(s,p){
+    return [
+      ['床面下陷 y',fmt(Math.max(0,s.y),2),'m'],
+      ['离床面高度',fmt(Math.max(0,-s.y),2),'m'],
+      ['速度 v',fmt(s.v,2),'m/s'],
+      ['弹力 ky',fmt(s.y>0?p.k*s.y:0,0),'N'],
+      ['重力 mg',fmt(p.m*p.g,0),'N'],
+      ['重力势能',fmt(s.Ep,0),'J'],
+      ['动能',fmt(s.Ek,0),'J'],
+      ['弹性势能',fmt(s.Ee,0),'J'],
+      ['机械能 E',fmt(s.E,0),'J'],
+      ['内能 Q',fmt(s.Q,0),'J']
+    ];
+  },
+  bars:function(s){
+    const a=[{l:'重力势能',v:s.Ep,c:Lab.C.ep},{l:'动能',v:s.Ek,c:Lab.C.ek},{l:'弹性势能',v:s.Ee,c:Lab.C.ee},
+             {l:'总机械能',v:s.E,c:Lab.C.total}];
+    if(s.Q>0.01) a.push({l:'内能',v:s.Q,c:Lab.C.heat});
+    return a;
+  },
+  vel:function(s,p){ return [{l:'速度 v（向下为正）',v:s.v,c:Lab.C.ek}]; },
+  drag:{
+    pos:function(s,p){ return {x:s.geo.x0,y:s.geo.bedY+s.y*s.geo.px,r:20}; },
+    set:function(s,p,x,y,keepInit,noVel){
+      const gg=s.geo, ny=Lab.clamp((y-gg.bedY)/gg.px,-gg.yMax,0.6);
+      s.y=ny;
+      if(keepInit){ this.recalc(s,p); }
+      else { s.v=0; s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0; s.done=false; }
+    }
+  },
+  draw:function(g,s,p,D){
+    const gg=s.geo, x0=gg.x0, px=gg.px, bedY=gg.bedY;
+    const personY=bedY+s.y*px;
+    /* 支架腿 */
+    Gfx.line(g,x0-140,bedY+30,x0-110,bedY+96,'#64748b',6);
+    Gfx.line(g,x0+140,bedY+30,x0+110,bedY+96,'#64748b',6);
+    Gfx.ground(g,60,bedY+96,760,14,'#94a3b8',0);
+    /* 床面：下陷时画成 V 形 */
+    const dip=Math.max(0,s.y*px);
+    g.save(); g.strokeStyle='#0d9488'; g.lineWidth=5; g.lineCap='round';
+    g.beginPath(); g.moveTo(x0-140,bedY); g.lineTo(x0,bedY+dip); g.lineTo(x0+140,bedY); g.stroke();
+    g.strokeStyle='rgba(13,148,136,.35)'; g.lineWidth=2;
+    g.beginPath(); g.moveTo(x0-140,bedY-4); g.lineTo(x0,bedY+dip-4); g.lineTo(x0+140,bedY-4); g.stroke();
+    g.restore();
+    /* 高度参考线 */
+    Gfx.dashed(g,x0-150,bedY-p.h*px,x0-90,bedY-p.h*px,'#94a3b8',1.2,[5,5]);
+    Gfx.text(g,'h='+fmt(p.h,1)+'m',x0-160,bedY-p.h*px,{size:12,color:'#64748b',align:'right'});
+    /* 人 */
+    g.save();
+    g.beginPath(); g.arc(x0,personY-14,9,0,Math.PI*2); g.fillStyle='#fbbf24'; g.fill(); g.strokeStyle='#b45309'; g.lineWidth=2; g.stroke();
+    Gfx.line(g,x0,personY-5,x0,personY+16,'#1d4ed8',4);
+    Gfx.line(g,x0,personY+16,x0-10,personY+30,'#1d4ed8',3);
+    Gfx.line(g,x0,personY+16,x0+10,personY+30,'#1d4ed8',3);
+    g.restore();
+    /* 下陷标注 */
+    if(s.y>0.03) Gfx.dimV(g,bedY,bedY+dip,x0+72,'y='+fmt(s.y,2)+'m',Lab.C.ee);
+    /* 状态卡 */
+    let st=s.y<0?'空中下落：势能 → 动能':(Math.abs(s.v)<0.1?'床面最低点：弹性势能最大':(s.v>0?'压缩床面：动能 → 弹性势能':'反弹上升'));
+    Gfx.text(g,st,660,40,{info:1,size:15,color:Lab.C.ink,align:'center',bold:true,bg:'#f1f5fd',border:'#dbe4f0',pad:9});
+    Gfx.text(g,s.y>0?'弹力 = ky = '+fmt(p.k*s.y,0)+' N vs 重力 = '+fmt(p.m*p.g,0)+' N':'接触床面前：近似自由落体',660,68,
+      {info:1,size:13.5,color:'#0f766e',align:'center'});
+    Gfx.text(g,'最终静止：ky = mg → y = '+fmt(p.m*p.g/p.k,2)+' m',660,94,{info:1,size:13,color:'#405578',align:'center'});
+  }
+});
+
 </script>
 
 <script>
