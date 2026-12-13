@@ -2381,8 +2381,8 @@ const YOYO_LAW_TABLE =
   '<tr><td>最高点</td><td>最大 / 最大</td><td>0</td><td>0</td><td>0</td><td>反向绕满（即将再解）</td></tr>'+
   '</tbody></table>';
 
-/* 最低点「瞬间转折」与顶端停顿的时长（秒） */
-const YOYO_TURN_T=0.10, YOYO_TOP_T=0.20;
+/* 最低点「瞬间转折」时长、到底停顿时长、顶端停顿时长（秒） */
+const YOYO_TURN_T=0.10, YOYO_HOLD_T=0.09, YOYO_TOP_T=0.20;
 
 /* ============ 9. 滚摆：重力势能 →（平动 + 转动）动能 → 重力势能 ============ */
 Lab.define({
@@ -2430,7 +2430,7 @@ Lab.define({
     const g=(p.g||10), k=1+0.5*(p.R*p.R)/(p.r*p.r);
     const td=Math.sqrt(2*p.h*g*k)/g;        /* 下降用时 */
     const tu=Math.PI*Math.sqrt(p.h/(2*g));  /* 上升用时 */
-    return Math.min(18,Math.max(5,2.6*(td+tu+YOYO_TURN_T+YOYO_TOP_T)));
+    return Math.min(18,Math.max(5,2.6*(td+tu+YOYO_TURN_T+YOYO_HOLD_T+YOYO_TOP_T)));
   },
   init:function(p){
     const px=Math.min(300/p.h,340);
@@ -2469,9 +2469,15 @@ Lab.define({
       /* 最低点「瞬间转折」：竖直速度归零，平动动能全部转入转动动能（总动能不变） */
       s.tT+=dt;
       const f=Lab.clamp(s.tT/YOYO_TURN_T,0,1);
-      s.v=s.v0*(1-f);
-      s.om=Math.sqrt(Math.max(0,2*Math.max(0,s.Eb-0.5*p.m*s.v*s.v)/I));
-      if(f>=1) this.startRise(s,p);
+      if(f<1){
+        s.v=s.v0*(1-f);
+        s.om=Math.sqrt(Math.max(0,2*Math.max(0,s.Eb-0.5*p.m*s.v*s.v)/I));
+      }else{
+        /* 到底停顿：v = 0、ω = 最大、绳完全解开 —— 与讲义表格「最低点」一行完全对应 */
+        s.v=0;
+        s.om=Math.sqrt(Math.max(0,2*s.Eb/I));
+      }
+      if(s.tT>=YOYO_TURN_T+YOYO_HOLD_T) this.startRise(s,p);
     }else if(s.mode==='up'){
       /* 上升：绳反向缠绕，转动带动平动；
          等效势场 U(y)=mg(y²/H−y) ⇒ a=g(1−2y/H)，所以 v 先增后减、ω 随高度线性减小 */
