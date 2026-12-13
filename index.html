@@ -3088,20 +3088,18 @@ Lab.define({
   },
   barMax:function(s){ return s.E0*1.05||1; },
   statusOf:function(s,p){
-    const sep = s.u>s.L0+1e-6;          /* 弹簧后端已离开挡板（但仍连在小车尾部） */
     if(p.scene==='C'){
-      if(s.hit) return '碰撞后：两车一起走（弹簧仍连在车尾）';
-      if(sep) return '弹簧恢复原长、后端离挡板：小车靠惯性前进';
+      if(s.hit) return '碰撞后：两车一起走';
+      if(s.c<=0.02) return '弹簧恢复原长：小车靠惯性匀速前进';
       return '弹簧推出小车 → 撞上右侧小车';
     }
     if(p.scene==='B'){
-      if(sep) return '弹簧恢复原长：小车滑回后会再压住它';
       if(s.v>0.05) return '上坡：弹性势能 / 动能 → 重力势能';
       if(s.v<-0.05) return '下坡：重力势能 → 动能';
       return (s.c>0.01 ? '滑回底部：重新压缩弹簧' : '最高点：动能最小、重力势能最大');
     }
     if(p.mu>0 && Math.abs(s.v)<0.02 && s.c<=0.02) return '已停止';
-    if(sep) return '弹簧恢复原长、后端离挡板：小车匀速前进（弹簧仍连在车尾）';
+    if(s.c<=0.02) return '弹簧恢复原长：小车靠惯性匀速前进';
     return '弹簧推出小车：弹性势能 → 动能';
   },
   readout:function(s,p){
@@ -3190,15 +3188,12 @@ Lab.define({
     Gfx.spring(g, P0.x,P0.y, P1.x,P1.y, {coils:coils, amp:11, lead:9, color:'#7c3aed', width:3.2});
     /* 后端的小钩：抵在挡板上时靠在挡板前，离墙后就是弹簧尾端的小钩 */
     Gfx.line(g, P0.x-nrm.x*7, P0.y-nrm.y*7, P0.x, P0.y, '#7c3aed', 3.2);
-    /* 压缩量标注；弹簧恢复原长、后端离开挡板时，直接把原因标在画面上 */
+    /* 压缩量标注 */
     const c=s.c;
     {
       const mx=(P0.x+P1.x)/2+nrm.x*25, my=(P0.y+P1.y)/2+nrm.y*25;
       if(c>0.005){
         Gfx.text(g,'x = '+fmt(c,2)+' m', mx,my,{size:12,color:'#6d28d9',align:'center',bg:'rgba(255,255,255,.9)',pad:3});
-      } else if(s.u>s.L0+1e-6){
-        Gfx.text(g,'弹簧已恢复原长', mx,my,{size:12,color:'#6d28d9',align:'center',
-          bg:'rgba(255,255,255,.94)',border:'#c4b5fd',pad:3});
       }
     }
     /* 右侧那辆静止小车（情形 C）：碰撞前停在 u2，碰撞后紧跟在小车后面一起走 */
