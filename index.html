@@ -163,7 +163,8 @@ input[type=range]{width:100%;height:22px;margin:0;accent-color:var(--accent);cur
 .status-line.done{color:#b45309;font-weight:700;}
 
 /* 场景 */
-.scene-wrap{position:relative;width:100%;aspect-ratio:900/720;min-height:430px;background:#fff;}
+/* 画布窗口整体缩到原来的 80%（含模型本身）：canvas 填满窗口，模型按内容自适应缩放会同步缩小；窗口居中，两侧留出等量空白 */
+.scene-wrap{position:relative;width:80%;margin:0 auto;aspect-ratio:900/720;min-height:344px;background:#fff;}
 #scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;}
 .scene-badge{
   margin-left:auto;background:rgba(255,255,255,.92);border:1px solid var(--line);
@@ -387,7 +388,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.21，构建于 2026-12-11 18:20">版本 <b>v1.21</b> · 2026-12-11</span>
+  <span class="ver" title="版本 v1.22，构建于 2026-12-13 20:39">版本 <b>v1.22</b> · 2026-12-13</span>
 </footer>
 
 <script>
