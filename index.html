@@ -300,7 +300,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
       </div>
     </div>
     <div class="hcard" style="margin-top:14px;">
-      <h3><span class="dot" style="background:var(--ee)"></span>十二个可交互模型</h3>
+      <h3><span class="dot" style="background:var(--ee)"></span>十三个可交互模型</h3>
       <p style="margin-bottom:10px;">按课堂推进顺序排列，点击任意卡片直接进入该模型。</p>
       <div class="model-list" id="modelTiles"></div>
     </div>
@@ -388,7 +388,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.22，构建于 2026-12-13 20:39">版本 <b>v1.22</b> · 2026-12-13</span>
+  <span class="ver" title="版本 v1.23，构建于 2026-12-13 20:53">版本 <b>v1.23</b> · 2026-12-13</span>
 </footer>
 
 <script>
@@ -2902,6 +2902,221 @@ Lab.define({
   }
 });
 
+</script>
+<script>
+/* ============ 13. 弹簧小车：弹性势能 → 动能 → 重力势能（任务单实验4） ============ */
+Lab.define({
+  id:'springCart', name:'弹簧小车', tag:'弹性势能 → 动能 → 重力势能',
+  content:function(p){ return p.scene==='B' ? [104,150,672,474] : [92,206,678,446]; },
+  intro:'压缩的弹簧推动小车。A 水平面：弹簧把小车推出后，弹性势能变成动能，小车匀速前进；B 斜面：弹簧把小车推上坡，弹性势能先变成动能、再变成重力势能，之后小车下滑、又把重力势能变回动能。可切换 A / B 观察能量转化。',
+  params:[
+    {k:'g',  label:'重力环境 g', type:'select', v:10, options:Lab.G_OPTIONS},
+    {k:'scene',label:'实验情形',type:'select',v:'A',options:[{t:'A 水平面',v:'A'},{t:'B 斜面',v:'B'}],note:'A＝水平轨道，B＝倾斜轨道'},
+    {k:'m', label:'小车质量 m', min:0.2,max:2,step:0.1,v:1,unit:'kg'},
+    {k:'k', label:'弹簧劲度系数 k', min:20,max:200,step:10,v:100,unit:'N/m'},
+    {k:'x0',label:'初始压缩量 x', min:0.05,max:0.30,step:0.01,v:0.20,unit:'m',dec:2},
+    {k:'theta',label:'斜面倾角 θ', min:10,max:40,step:1,v:30,unit:'°',note:'仅「B 斜面」时生效'},
+    {k:'mu', label:'摩擦系数 μ', min:0,max:0.30,step:0.01,v:0,unit:'',dec:2,note:'0 = 光滑（机械能守恒）'},
+    {k:'forces',label:'显示受力箭头',type:'switch',v:true,live:true}
+  ],
+  formulas:['E<sub>弹</sub> = ½kx²','E<sub>k</sub> = ½mv²','E<sub>p</sub> = mgh','弹力做正功：E<sub>弹</sub> → E<sub>k</sub>','光滑：E<sub>弹</sub> = E<sub>k</sub> + E<sub>p</sub>'],
+  barLegend:'条形图满格 = 释放前的总机械能（弹性势能）。A 水平面：弹性势能全部变成动能；B 斜面：弹性势能先变动能、再变重力势能。有摩擦时一部分变成内能。',
+  tips:[
+    'A 水平面：压缩的弹簧对小车做正功，<b>弹性势能减少、动能增加</b>；弹簧恢复原长后不再推小车，小车靠惯性匀速前进。',
+    'B 斜面：弹簧把小车推上坡，<b>弹性势能 → 动能 → 重力势能</b>；到最高点后小车下滑，<b>重力势能 → 动能</b>。',
+    '弹簧被压缩时，弹力方向与小车运动方向相同、做正功，所以弹性势能转化为其他形式的能。',
+    '把 μ 调大，小车上升的高度变低、最终停下——机械能通过摩擦变成了内能，总能量仍然守恒。'
+  ],
+  questions:[
+    'A 情形：把初始压缩量 x 调大，弹簧恢复原长时小车的速度怎么变？',
+    'B 情形：保持 k、x 不变，把倾角 θ 调小，小车能上升的高度变吗？沿斜面滑行的距离变吗？',
+    '把 μ 调大一些，小车上升的高度和最后停下的位置怎么变？'
+  ],
+  charts:[
+    {name:'能量',unit:'J',get:function(s,p){
+      return [{l:'弹性势能',v:s.Ee,c:Lab.C.ee},{l:'动能',v:s.Ek,c:Lab.C.ek},
+              {l:'重力势能',v:s.Ep,c:Lab.C.ep},{l:'机械能',v:s.E,c:Lab.C.total},{l:'内能',v:s.Q,c:Lab.C.heat}];
+    }},
+    {name:'高度',unit:'m',get:function(s,p){ return [{l:'上升高度 h',v:s.h,c:Lab.C.ep}]; }}
+  ],
+  continuous:true,
+  demo:function(s,p){ return p.scene==='B'?6:4; },
+  init:function(p){
+    const th = p.scene==='B' ? p.theta*Math.PI/180 : 0;
+    const L0=0.60;
+    const u0=Math.max(0.04,L0-p.x0);
+    const px = p.scene==='B'?168:186;
+    const geo = p.scene==='B'
+      ? {fx:150,fy:424,px:px,cw:104,ch:72,rampLen:(L0+1.9)*px,x2:0,sx:648,sy:182,sa:'right'}
+      : {fx:120,fy:372,px:px,cw:104,ch:72,rampLen:0,x2:636,sx:385,sy:226,sa:'center'};
+    const s={t:0,u:u0,v:0,done:false,L0:L0,u0:u0,th:th,Umax:L0+1.8,
+      Ee:0,Ek:0,Ep:0,E:0,Q:0,E0:0,h:0,geo:geo};
+    this.recalc(s,p); s.E0=s.E; return s;
+  },
+  recalc:function(s,p){
+    const sinT=Math.sin(s.th);
+    const c=Math.max(0,s.L0-s.u);
+    s.Ee=0.5*p.k*c*c;
+    s.Ek=0.5*p.m*s.v*s.v;
+    s.h=Math.max(0,s.u)*sinT;
+    s.Ep=p.m*p.g*s.h;
+    s.E=s.Ee+s.Ek+s.Ep;
+    s.Q=Math.max(0,s.E0-s.E);
+  },
+  step:function(s,p,dt){
+    const th=s.th, sinT=Math.sin(th), cosT=Math.cos(th);
+    const c=Math.max(0,s.L0-s.u);
+    const Fs=p.k*c;                 /* 弹力，沿 +u 方向（只在压缩时推） */
+    const Fg=p.m*p.g*sinT;          /* 沿 −u 方向的重力分量（斜面才有） */
+    const Ffmax=p.mu*p.m*p.g*cosT;  /* 最大静/滑动摩擦 */
+    let a;
+    if(Math.abs(s.v)>1e-4){
+      a=(Fs - Fg - Math.sign(s.v)*Ffmax)/p.m;
+    }else{
+      const net=Fs-Fg;
+      if(Math.abs(net)<=Ffmax+1e-9){ s.v=0; this.recalc(s,p); return; }  /* 静摩擦锁住 */
+      a=(net - Math.sign(net)*Ffmax)/p.m;
+    }
+    s.v+=a*dt;
+    s.u+=s.v*dt;
+    if(s.u<0){ s.u=0; if(s.v<0) s.v=0; }
+    if(s.u>s.Umax){ s.u=s.Umax; s.done=true; }   /* 到达轨道末端：演示窗口结束，保留速度、不虚增内能（与「人推箱子」一致） */
+    this.recalc(s,p);
+  },
+  barMax:function(s){ return s.E0*1.05||1; },
+  statusOf:function(s,p){
+    const c=Math.max(0,s.L0-s.u);
+    if(p.scene==='A'){
+      if(p.mu>0 && Math.abs(s.v)<0.02 && c<=0.02) return '已停止';
+      if(c<=0.02) return '匀速前进';
+      return '弹簧推出';
+    }
+    if(s.v>0.05) return '上坡中';
+    if(s.v<-0.05) return '下坡中';
+    return '折返点/静止';
+  },
+  readout:function(s,p){
+    const c=Math.max(0,s.L0-s.u);
+    return [
+      ['速度 v',fmt(Math.abs(s.v),2),'m/s'],
+      ['弹簧压缩量 x',fmt(c,2),'m'],
+      ['弹力 F = kx',fmt(p.k*c,1),'N'],
+      ['弹性势能 E弹',fmt(s.Ee,2),'J'],
+      ['动能 E动',fmt(s.Ek,2),'J'],
+      ['重力势能 Ep',fmt(s.Ep,2),'J'],
+      ['机械能 E',fmt(s.E,2),'J'],
+      ['上升高度 h',fmt(s.h,2),'m'],
+      ['运动状态',this.statusOf(s,p),'']
+    ];
+  },
+  bars:function(s){
+    return [{l:'弹性势能',v:s.Ee,c:Lab.C.ee},{l:'动能',v:s.Ek,c:Lab.C.ek},
+            {l:'重力势能',v:s.Ep,c:Lab.C.ep},{l:'机械能',v:s.E,c:Lab.C.total},{l:'内能',v:s.Q,c:Lab.C.heat}];
+  },
+  vel:function(s,p){ return [{l:'小车速度 v',v:s.v,c:Lab.C.ek,dir:[Math.cos(s.th),-Math.sin(s.th)]}]; },
+  cartPos:function(s,p){
+    const gg=s.geo, th=s.th, px=gg.px, w=gg.cw, h=gg.ch, r=w*0.13;
+    const dir={x:Math.cos(th),y:-Math.sin(th)};
+    const nrm={x:-Math.sin(th),y:-Math.cos(th)};
+    const along=s.u*px + w/2;
+    const off=h/2+1.55*r;
+    return {x:gg.fx+dir.x*along+nrm.x*off, y:gg.fy+dir.y*along+nrm.y*off,
+      w:w,h:h,th:th,dir:dir,nrm:nrm};
+  },
+  drag:{
+    pos:function(s,p){ const P=this.cartPos(s,p); return {x:P.x,y:P.y,r:P.w*0.55}; },
+    set:function(s,p,x,y,keepInit,noVel){
+      const gg=s.geo, th=s.th;
+      const dir={x:Math.cos(th),y:-Math.sin(th)};
+      const proj=((x-gg.fx)*dir.x+(y-gg.fy)*dir.y)/gg.px;
+      const uMin=Math.max(0.04,s.L0-0.30), uMax=s.L0-0.05;
+      const nu=Lab.clamp(proj, uMin, uMax);
+      const d=(nu>s.u)?1:(nu<s.u?-1:0);
+      s.u=nu;
+      if(keepInit){
+        s.v=0; this.recalc(s,p);
+        const Eavail=s.E0-s.Ee-s.Ep-s.Q;
+        const sp=Math.sqrt(Math.max(0,2*Eavail/p.m));
+        if(d!==0 && !noVel) s.v=d*sp;
+        this.recalc(s,p);
+      }else{
+        s.v=0; this.recalc(s,p); s.E0=s.E; s.Q=0; s.done=false;
+      }
+    }
+  },
+  draw:function(g,s,p,D){
+    const gg=s.geo, th=s.th, px=gg.px, w=gg.cw, h=gg.ch, r=w*0.13;
+    const dir={x:Math.cos(th),y:-Math.sin(th)};
+    const nrm={x:-Math.sin(th),y:-Math.cos(th)};
+    const fx=gg.fx, fy=gg.fy;
+    const warm=Lab.clamp(s.Q/Math.max(1e-6,s.E0),0,1);
+    /* 轨道 */
+    if(th<0.001){
+      Gfx.ground(g, fx-10, fy, (gg.x2-fx)+20, 46, p.mu>0?'#c08a52':Lab.C.ground, warm);
+    }else{
+      const top={x:fx+dir.x*gg.rampLen, y:fy+dir.y*gg.rampLen};
+      Gfx.ramp(g,[top.x,top.y],[fx,fy],top.x,warm);
+      Gfx.text(g,'θ = '+p.theta+'°', top.x-6, fy-8, {size:13,color:'#0f766e',align:'right',bold:true,bg:'rgba(255,255,255,.9)',pad:4});
+    }
+    /* 挡板 / 固定墙（竖直斜纹） */
+    Gfx.line(g, fx, fy, fx, fy-72, '#64748b', 8);
+    for(let yy=fy-72; yy<fy; yy+=13){ Gfx.line(g, fx-15, yy, fx, yy+12, '#94a3b8',1.6); }
+    /* 弹簧（沿轨道，从固定端到小车近端，外移一点贴在小车下半部） */
+    const springH=h*0.30;
+    const fsp={x:fx+nrm.x*springH, y:fy+nrm.y*springH};
+    const near={x:fx+dir.x*(s.u*px)+nrm.x*springH, y:fy+dir.y*(s.u*px)+nrm.y*springH};
+    const len=s.u*px;
+    const coils=Lab.clamp(Math.round(len/14),4,16);
+    Gfx.spring(g, fsp.x,fsp.y, near.x,near.y, {coils:coils, amp:11, lead:9, color:'#7c3aed', width:3.2});
+    /* 压缩量标注 */
+    const c=Math.max(0,s.L0-s.u);
+    if(c>0.005){
+      const mx=(fsp.x+near.x)/2+nrm.x*16, my=(fsp.y+near.y)/2+nrm.y*16;
+      Gfx.text(g,'x = '+fmt(c,2)+' m', mx,my,{size:12,color:'#6d28d9',align:'center',bg:'rgba(255,255,255,.9)',pad:3});
+    }
+    /* 小车 */
+    const P=this.cartPos(s,p);
+    Gfx.cart(g, P.x, P.y, w, h, -th, '#60a5fa');
+    Gfx.text(g, 'm = '+fmt(p.m,1)+' kg', P.x+nrm.x*(h/2+13), P.y+nrm.y*(h/2+13),
+      {size:12,color:'#1e3a8a',align:'center',bold:true,bg:'rgba(255,255,255,.92)',pad:3});
+    /* 受力箭头 */
+    if(p.forces){
+      const Fs=p.k*c;
+      if(Fs>0.5){
+        const L=Math.min(96,Fs*1.6+16);
+        Gfx.arrow(g,P.x,P.y, P.x+dir.x*L, P.y+dir.y*L, '#7c3aed',3,10);
+        Gfx.text(g,'F弹='+fmt(Fs,0)+'N', P.x+dir.x*(L+4)+nrm.x*10, P.y+dir.y*(L+4)+nrm.y*10-12,
+          {size:12,color:'#6d28d9',bold:true,bg:'rgba(255,255,255,.9)',pad:3});
+      }
+      if(p.mu>0 && Math.abs(s.v)>0.05){
+        const ff=p.mu*p.m*p.g*Math.cos(th), L=Math.min(80,ff*1.6+12), sgn=Math.sign(s.v);
+        Gfx.arrow(g,P.x,P.y, P.x-dir.x*sgn*L, P.y-dir.y*sgn*L, '#ea580c',3,10);
+        Gfx.text(g,'f='+fmt(ff,0)+'N', P.x-dir.x*sgn*(L+4)-nrm.x*10, P.y-dir.y*sgn*(L+4)-nrm.y*10+12,
+          {size:12,color:'#c2410c',bold:true,bg:'rgba(255,255,255,.9)',pad:3});
+      }
+      if(th>0.01){
+        const Lg=Math.min(80,p.m*p.g*1.1+14);
+        Gfx.arrow(g,P.x,P.y, P.x, P.y+Lg, '#ef4444',2.8,10);
+        Gfx.text(g,'G='+fmt(p.m*p.g,0)+'N', P.x+dir.x*18+nrm.x*6, P.y+Lg+14,{size:11.5,color:'#b91c1c',bg:'rgba(255,255,255,.9)',pad:3});
+      }
+    }
+    /* 状态卡 */
+    let st, col='#0f766e';
+    if(p.scene==='A'){
+      if(p.mu>0 && Math.abs(s.v)<0.02 && c<=0.02) st='已停止：动能被摩擦消耗为内能';
+      else if(c<=0.02) st='弹簧恢复原长：小车靠惯性匀速前进';
+      else st='弹簧正在推动小车：弹性势能 → 动能';
+    }else{
+      if(s.v>0.05) st='上坡：弹性势能 / 动能 → 重力势能';
+      else if(s.v<-0.05) st='下坡：重力势能 → 动能';
+      else st = (c>0.01 ? '静止：被摩擦锁在斜面上' : '最高点：动能最小、重力势能最大');
+    }
+    Gfx.text(g, st, gg.sx, gg.sy, {info:1,size:15,color:Lab.C.ink,align:gg.sa,bold:true,bg:'#f1f5fd',border:'#dbe4f0',pad:9});
+    const eq = p.mu>0 ? 'E弹 + E动 + Ep + 内能 = E₀ = '+fmt(s.E0,2)+' J'
+                      : 'E弹 + E动 + Ep = E₀ = '+fmt(s.E0,2)+' J（机械能守恒）';
+    Gfx.text(g, eq, gg.sx, gg.sy+28, {info:1,size:13,color:'#405578',align:gg.sa,bg:'rgba(255,255,255,.92)',pad:5});
+  }
+});
 </script>
 
 <script>
