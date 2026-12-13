@@ -2996,7 +2996,7 @@ Lab.define({
 Lab.define({
   id:'springCart', name:'弹簧小车', tag:'弹性势能 → 动能 → 重力势能',
   content:function(p){ return p.scene==='B' ? [104,150,672,474] : [92,206,690,446]; },
-  intro:'压缩的弹簧推动小车。弹簧一端抵在挡板上、另一端用卡扣连在小车尾部：被压缩时牢牢连着，恢复原长后卡扣脱开、弹簧不再拉长。A 水平面：弹簧把小车推出后，弹性势能变成动能，小车靠惯性匀速前进；B 斜面：弹簧把小车推上坡，弹性势能先变成动能、再变成重力势能，小车滑回后又重新压缩弹簧、被再次弹出——反复上下滑动；C 水平面·碰撞：右侧还放着一辆同质量的静止小车，被左侧小车撞上。',
+  intro:'压缩的弹簧推动小车。弹簧是小车自带的：前端用卡扣<b>永远连在小车尾部</b>，后端带小钩、被压缩时抵在挡板上（由挡板提供反作用力）；弹簧恢复原长后后端离开挡板、跟着小车走，全程不会被拉长。A 水平面：弹簧把小车推出后，弹性势能变成动能，小车靠惯性匀速前进；B 斜面：弹簧把小车推上坡，弹性势能先变成动能、再变成重力势能，小车滑回后又重新压缩弹簧、被再次弹出——反复上下滑动；C 水平面·碰撞：右侧还放着一辆同质量的静止小车，被左侧小车撞上。',
   params:[
     {k:'g',  label:'重力环境 g', type:'select', v:10, options:Lab.G_OPTIONS},
     {k:'scene',label:'实验情形',type:'select',v:'A',options:[{t:'A 水平面',v:'A'},{t:'B 斜面',v:'B'},{t:'C 水平面·碰撞',v:'C'}],note:'A＝水平轨道；B＝倾斜轨道（反复上下滑动）；C＝右侧另有一辆同质量静止小车被撞'},
@@ -3010,11 +3010,11 @@ Lab.define({
   formulas:['E<sub>弹</sub> = ½kx²','E<sub>k</sub> = ½mv²','E<sub>p</sub> = mgh','弹力做正功：E<sub>弹</sub> → E<sub>k</sub>','光滑：E<sub>弹</sub> = E<sub>k</sub> + E<sub>p</sub>','等质量相撞：碰后共同速度 v/2'],
   barLegend:'条形图满格 = 释放前的总机械能 E₀（弹性势能 + 重力势能）。A 水平面：弹性势能全部变成动能；B 斜面：弹性势能先变动能、再变重力势能，滑回时又变回弹性势能（反复）；C 碰撞：相撞损失的动能变成内能。有摩擦时也有一部分变成内能。',
   tips:[
-    '弹簧<b>一端抵在挡板上、另一端用卡扣连在小车尾部</b>：压缩时挡板提供反作用力，弹簧把小车推出去，对小车做<b>正功</b>，弹性势能转化为动能。',
-    'A 水平面：压缩的弹簧释放后弹性形变程度减小、弹性势能减小，小车速度增大、动能增大；弹簧恢复原长后不再推小车，小车靠惯性匀速前进。',
+    '弹簧是<b>小车自带的</b>：<b>前端用卡扣连在小车尾部</b>（全程连着，不会脱开），<b>后端带小钩抵在挡板上</b>；压缩时挡板提供反作用力，弹簧把小车推出去、对小车做<b>正功</b>，弹性势能转化为动能。',
+    'A 水平面：压缩的弹簧释放后弹性形变程度减小、弹性势能减小，小车速度增大、动能增大；弹簧恢复原长后不再推小车，小车靠惯性匀速前进（弹簧仍连在车尾，跟着一起走）。',
     'B 斜面：弹簧把小车推上坡（弹性势能→动能→重力势能）；小车滑回时重力势能变回动能，<b>又一次把弹簧压住</b>，弹簧再把它弹上去——<b>反复上下滑动</b>，弹簧一次次被压缩、一次次恢复原长。',
     'C 水平面·碰撞：右侧那辆同质量小车原本静止，被撞后两车<b>以 v/2 一起走</b>（动量守恒）；动能没有全部保留，损失的那部分变成内能（声音、碰撞形变）。',
-    '弹簧的长度最多等于它的自然长，<b>绝不会被拉长</b>：小车把弹簧拉到自然长以后，卡扣就脱开、弹簧与小车分开，小车独自运动；B 情形里小车滑回来，又会重新把弹簧压住。'
+    '弹簧的长度最多等于它的自然长，<b>绝不会被拉长</b>：小车把弹簧拉到自然长以后，弹簧后端的小钩就离开挡板、不再提供反作用力，但<b>弹簧仍然连在小车上</b>、跟着车一起走；B 情形里小车滑回来，后端重新抵住挡板，又把弹簧压住。'
   ],
   questions:[
     'A 情形：把初始压缩量 x 调大，弹簧恢复原长时小车的速度怎么变？',
@@ -3088,18 +3088,20 @@ Lab.define({
   },
   barMax:function(s){ return s.E0*1.05||1; },
   statusOf:function(s,p){
+    const sep = s.u>s.L0+1e-6;          /* 弹簧后端已离开挡板（但仍连在小车尾部） */
     if(p.scene==='C'){
-      if(s.hit) return '碰撞后：两车一起走';
-      if(s.c<=0.02) return '弹簧恢复原长：小车靠惯性匀速前进';
+      if(s.hit) return '碰撞后：两车一起走（弹簧仍连在车尾）';
+      if(sep) return '弹簧恢复原长、后端离挡板：小车靠惯性前进';
       return '弹簧推出小车 → 撞上右侧小车';
     }
     if(p.scene==='B'){
+      if(sep) return '弹簧恢复原长：小车滑回后会再压住它';
       if(s.v>0.05) return '上坡：弹性势能 / 动能 → 重力势能';
       if(s.v<-0.05) return '下坡：重力势能 → 动能';
       return (s.c>0.01 ? '滑回底部：重新压缩弹簧' : '最高点：动能最小、重力势能最大');
     }
     if(p.mu>0 && Math.abs(s.v)<0.02 && s.c<=0.02) return '已停止';
-    if(s.c<=0.02) return '弹簧恢复原长：小车靠惯性匀速前进';
+    if(sep) return '弹簧恢复原长、后端离挡板：小车匀速前进（弹簧仍连在车尾）';
     return '弹簧推出小车：弹性势能 → 动能';
   },
   readout:function(s,p){
@@ -3176,29 +3178,26 @@ Lab.define({
       const a={x:fx+nrm.x*t, y:fy+nrm.y*t};
       Gfx.line(g, a.x-dir.x*15-nrm.x*12, a.y-dir.y*15-nrm.y*12, a.x, a.y, '#94a3b8',1.6);
     }
-    /* 弹簧：后端抵在挡板上，前端用卡扣连着小车尾部。
-       弹簧长 = 挡板到小车尾部的距离，最长不超过自然长 L0（绝不伸长）。 */
+    /* 弹簧（小车自带）：前端<b>永远</b>用卡扣连在小车尾部；后端带小钩，
+       被压缩时抵在挡板上、由挡板提供反作用力把车推出去；
+       弹簧恢复原长后后端就离开挡板、随小车一起走——它绝不会伸长，也绝不与车脱开。 */
     const springH=h*0.30;
-    const uEnd=Math.min(s.u, s.L0);
-    const P0={x:fx+nrm.x*springH, y:fy+nrm.y*springH};
-    const P1={x:fx+dir.x*(uEnd*px)+nrm.x*springH, y:fy+dir.y*(uEnd*px)+nrm.y*springH};
-    const coils=Lab.clamp(Math.round(uEnd*px/14),3,16);
+    const uLen=Math.min(s.u, s.L0);                 /* 弹簧长度：最多等于自然长 */
+    const rEnd=Math.max(0, s.u-s.L0);                /* 后端沿轨道的坐标：抵挡板时为 0，离墙后随车走 */
+    const P0={x:fx+dir.x*(rEnd*px)+nrm.x*springH, y:fy+dir.y*(rEnd*px)+nrm.y*springH};
+    const P1={x:fx+dir.x*(s.u*px)+nrm.x*springH, y:fy+dir.y*(s.u*px)+nrm.y*springH};
+    const coils=Lab.clamp(Math.round(uLen*px/14),3,16);
     Gfx.spring(g, P0.x,P0.y, P1.x,P1.y, {coils:coils, amp:11, lead:9, color:'#7c3aed', width:3.2});
-    /* 弹簧后端的小挂钩：抵在挡板上（只是「接触」，不是焊死在墙上）——
-       与任务单配图 A 里弹簧左端朝挡板伸出的小钩一致；靠它把反作用力交给挡板，弹簧才能推小车。 */
-    const hookA={x:fx+dir.x*8+nrm.x*springH, y:fy+dir.y*8+nrm.y*springH};
-    Gfx.line(g, P0.x, P0.y, hookA.x, hookA.y, '#7c3aed', 3.2);
-    Gfx.line(g, hookA.x, hookA.y, hookA.x-nrm.x*7, hookA.y-nrm.y*7, '#7c3aed', 3.2);
-    /* 压缩量标注；弹簧恢复原长并与小车分开时，直接把原因标在画面上 */
+    /* 后端的小钩：抵在挡板上时靠在挡板前，离墙后就是弹簧尾端的小钩 */
+    Gfx.line(g, P0.x-nrm.x*7, P0.y-nrm.y*7, P0.x, P0.y, '#7c3aed', 3.2);
+    /* 压缩量标注；弹簧恢复原长、后端离开挡板时，直接把原因标在画面上 */
     const c=s.c;
     {
-      const mx=(P0.x+P1.x)/2+nrm.x*16, my=(P0.y+P1.y)/2+nrm.y*16;
+      const mx=(P0.x+P1.x)/2+nrm.x*25, my=(P0.y+P1.y)/2+nrm.y*25;
       if(c>0.005){
         Gfx.text(g,'x = '+fmt(c,2)+' m', mx,my,{size:12,color:'#6d28d9',align:'center',bg:'rgba(255,255,255,.9)',pad:3});
       } else if(s.u>s.L0+1e-6){
-        const sepTxt = (p.scene==='B') ? '弹簧已恢复原长：小车滑回后再压住它'
-                                      : '弹簧已恢复原长，与小车分开';
-        Gfx.text(g, sepTxt, mx,my,{size:12,color:'#6d28d9',align:'center',
+        Gfx.text(g,'弹簧已恢复原长', mx,my,{size:12,color:'#6d28d9',align:'center',
           bg:'rgba(255,255,255,.94)',border:'#c4b5fd',pad:3});
       }
     }
@@ -3217,12 +3216,11 @@ Lab.define({
     /* 小车 */
     const P=this.cartPos(s,p);
     Gfx.cart(g, P.x, P.y, w, h, -th, '#60a5fa');
-    /* 车尾的弹簧卡扣：弹簧前端与车尾之间的连接件（画在小车之后，才不会被车体盖住） */
-    if(s.u<=s.L0+1e-9){
-      Gfx.line(g, P1.x, P1.y, P1.x+nrm.x*20, P1.y+nrm.y*20, '#7c3aed', 5);
-      Gfx.line(g, P1.x+nrm.x*20-dir.x*5, P1.y+nrm.y*20-dir.y*5,
-                   P1.x+nrm.x*20+dir.x*5, P1.y+nrm.y*20+dir.y*5, '#7c3aed', 4);
-    }
+    /* 车尾的弹簧卡扣：弹簧前端与小车尾部之间的连接件（画在小车之后，才不会被车体盖住）。
+       弹簧是小车自带的，这个卡扣全程都在——弹簧永远连在小车上。 */
+    Gfx.line(g, P1.x, P1.y, P1.x+nrm.x*20, P1.y+nrm.y*20, '#7c3aed', 5);
+    Gfx.line(g, P1.x+nrm.x*20-dir.x*5, P1.y+nrm.y*20-dir.y*5,
+                 P1.x+nrm.x*20+dir.x*5, P1.y+nrm.y*20+dir.y*5, '#7c3aed', 4);
     Gfx.text(g, 'm = '+fmt(p.m,1)+' kg', P.x+nrm.x*(h/2+13), P.y+nrm.y*(h/2+13),
       {size:12,color:'#1e3a8a',align:'center',bold:true,bg:'rgba(255,255,255,.92)',pad:3});
     /* 受力箭头：从车身边缘往外画，避免压在车体上 */
@@ -3231,13 +3229,14 @@ Lab.define({
       if(Fs>0.5){
         let L=Math.min(96,Fs*1.6+16);
         let ax=P.x+dir.x*(w/2+2), ay=P.y+dir.y*(w/2+2);
-        let lx,ly;
+        let lx,ly,lal='left';
         if(p.scene==='C'){
           /* 右侧还有一辆车：箭头只画到它的前面，不压到车身上 */
           if(!s.hit){
             const gapPx=(s.u2-(s.u+s.wM))*px;
             L=Math.max(14,Math.min(L,gapPx-6));
-            lx=ax+dir.x*(L+4)+nrm.x*14; ly=ay+dir.y*(L+4)+nrm.y*14-8;
+            /* 标签右对齐、贴着箭头尖端向左排，绝不越过右侧小车 */
+            lx=ax+dir.x*L-3; ly=ay+dir.y*L+nrm.y*18-8; lal='right';
           }else{
             /* 相撞后两车贴在一起：箭头从弹簧前端（车尾）向右画 */
             ax=P1.x; ay=P1.y; L=Math.min(46,L);
@@ -3248,7 +3247,7 @@ Lab.define({
         }
         Gfx.arrow(g,ax,ay, ax+dir.x*L, ay+dir.y*L, '#7c3aed',3,10);
         Gfx.text(g,'F弹='+fmt(Fs,0)+'N', lx, ly,
-          {size:12,color:'#6d28d9',bold:true,bg:'rgba(255,255,255,.9)',pad:3});
+          {size:12,color:'#6d28d9',bold:true,align:lal,bg:'rgba(255,255,255,.92)',border:'#c4b5fd',pad:3});
       }
       if(p.mu>0 && Math.abs(s.v)>0.05){
         const ff=p.mu*s.mEff*p.g*Math.cos(th), L=Math.min(80,ff*1.6+12), sgn=Math.sign(s.v);
