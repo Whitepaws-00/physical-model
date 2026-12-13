@@ -222,6 +222,13 @@ input[type=range]{width:100%;height:22px;margin:0;accent-color:var(--accent);cur
 .teach-card ul{margin:0;padding-left:20px;}
 .teach-card li{font-size:13.5px;color:#3d4f6f;margin-bottom:6px;}
 .teach-card li b{color:#1b3057;}
+.teach-card li.no-bullet{list-style:none;margin-left:-20px;}
+.law-table{width:100%;border-collapse:collapse;margin:2px 0 4px;font-size:13px;line-height:1.5;}
+.law-table th,.law-table td{border:1px solid #dbe4f0;padding:7px 8px;text-align:center;vertical-align:middle;}
+.law-table th{background:#eef3fa;color:#14213d;font-weight:600;}
+.law-table tbody tr:nth-child(even){background:#f7fbff;}
+.law-table tbody td:first-child{font-weight:600;color:#1b3057;white-space:nowrap;}
+.law-card-note{font-size:12.5px;color:#5a6c8c;margin:6px 0 0;}
 .q-num{display:inline-block;background:var(--accent-soft);color:var(--accent-ink);border-radius:6px;padding:0 6px;font-weight:700;margin-right:5px;}
 footer{text-align:center;color:#8b9ab3;font-size:12px;padding:6px 0 20px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;}
 footer .fsep{opacity:.45;}
@@ -372,6 +379,11 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
       </div>
     </div>
 
+    <div class="card" id="lawCard" hidden>
+      <div class="card-hd"><h3 id="lawTitle">运动规律速查</h3><span class="hint" id="lawHint"></span></div>
+      <div class="card-bd" id="lawBody"></div>
+    </div>
+
     <div class="teach-grid">
       <div class="card teach-card">
         <div class="card-hd"><h3>本课要点</h3></div>
@@ -388,7 +400,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.31，构建于 2026-12-14 00:20">版本 <b>v1.31</b> · 2026-12-13</span>
+  <span class="ver" title="版本 v1.32，构建于 2026-12-14 01:30">版本 <b>v1.32</b> · 2026-12-14</span>
 </footer>
 
 <script>
@@ -2357,11 +2369,26 @@ Lab.define({
   }
 });
 
-/* ============ 9. 滚摆：平动 + 转动动能 ============ */
+/* 滚摆运动规律速查表：与讲义上「五阶段」表格逐格对应 */
+const YOYO_LAW_TABLE =
+  '<table class="law-table"><thead><tr>'+
+  '<th>运动阶段</th><th>高度 / 重力势能</th><th>平动速度（竖直方向）</th>'+
+  '<th>转动速度（角速度）</th><th>总动能大小</th><th>绳子状态</th></tr></thead><tbody>'+
+  '<tr><td>最高点</td><td>最大 / 最大</td><td>0（静止释放）</td><td>0</td><td>0</td><td>绕满（即将解开）</td></tr>'+
+  '<tr><td>下降过程</td><td>降低 / 减小</td><td>增大（向下加速）</td><td>增大（越转越快）</td><td>增大</td><td>逐渐解开</td></tr>'+
+  '<tr><td>最低点</td><td>最低 / 最小</td><td>0（瞬间转折）</td><td>最大</td><td>最大（全力转动能）</td><td>完全解开</td></tr>'+
+  '<tr><td>上升过程</td><td>升高 / 增大</td><td>增大后减小（向上）</td><td>减小（越转越慢）</td><td>减小</td><td>逐渐反向缠满</td></tr>'+
+  '<tr><td>最高点</td><td>最大 / 最大</td><td>0</td><td>0</td><td>0</td><td>反向绕满（即将再解）</td></tr>'+
+  '</tbody></table>';
+
+/* 最低点「瞬间转折」与顶端停顿的时长（秒） */
+const YOYO_TURN_T=0.10, YOYO_TOP_T=0.20;
+
+/* ============ 9. 滚摆：重力势能 →（平动 + 转动）动能 → 重力势能 ============ */
 Lab.define({
   id:'yoyo', name:'滚摆', tag:'平动动能 + 转动动能（补充）',
   content:[80, 22, 880, 492],
-  intro:'滚摆（麦克斯韦滚摆）下落时重力势能转化为平动动能与转动动能，上升时又转回势能，可调摆轮质量、转轴半径与阻尼。',
+  intro:'滚摆（麦克斯韦滚摆）下落时重力势能转化为平动动能与转动动能，到底端瞬间转折后再上升回去；可调摆轮质量、转轴半径与阻尼。',
   params:[
     {k:'g',  label:'重力环境 g', type:'select', v:10, options:Lab.G_OPTIONS},
     {k:'m',  label:'摆轮质量 m', min:0.1,max:2,step:0.1,v:0.5,unit:'kg'},
@@ -2370,20 +2397,25 @@ Lab.define({
     {k:'R',  label:'摆轮半径 R', min:0.05,max:0.30,step:0.01,v:0.15,unit:'m',dec:2,note:'轮盘越大，转动惯量越大'},
     {k:'b',  label:'阻尼 b', min:0,max:1,step:0.05,v:0,unit:'kg/s',dec:2,note:'0 表示无阻尼'}
   ],
-  formulas:['E<sub>p</sub> = mgh','E<sub>k平</sub> = ½mv²','E<sub>k转</sub> = ½Iω²','v = ωr','I = ½mR²'],
-  barLegend:'滚摆下落时重力势能变成两部分动能：平动（整体下降）与转动（绕轴旋转）。无阻尼时三者之和守恒。',
+  formulas:['E<sub>p</sub> = mgh','E<sub>k平</sub> = ½mv²','E<sub>k转</sub> = ½Iω²','I = ½mR²','下降：v = ωr'],
+  barLegend:'滚摆下落时重力势能变成两部分动能：平动（整体下降）与转动（绕轴旋转）。到最低点竖直速度瞬间归零，平动动能全部转入转动动能；上升时转动反过来带动平动。无阻尼时 Eₚ + Eₖ平 + Eₖ转 守恒。',
+  lawTitle:'滚摆运动规律速查（教材简化模型）',
+  lawHint:'五个阶段逐格对照',
+  lawTable:YOYO_LAW_TABLE+'<p class="law-card-note">表中「最低点竖直速度 = 0」「总动能全部表现为转动动能」是教材的简化处理；本模型按同一套规律演示，画面读数与曲线可与上表逐格对照。</p>',
   tips:[
-    '滚摆下落时<b>边降边转</b>：重力势能同时转化为<b>平动动能</b>和<b>转动动能</b>，到底端后再靠转动的惯性爬升回去。',
-    '速度页签里同时画了两条曲线：<b>平动速度 v</b>（左轴 m/s，橙色实线）与<b>角速度 ω</b>（右轴 rad/s，紫色虚线）。滚动不打滑 ⇒ <b>ω = v/r</b>，所以<b>两条曲线形状完全重合</b>，右轴读数就是左轴读数乘 1/r（默认 r = 0.05 m 时 ω 是 v 的 20 倍）。',
-    '约束关系 <b>v = ωr</b>：轴半径 r 越小，同样的下降高度 v 越小、ω 越大，更多能量分给转动。',
-    '把转动等效看成"新增的惯性"：<b>v = √(2gh/(1+I/(mr²)))</b>，所以滚摆比同高度自由落体慢。',
-    '有阻尼时机械能逐渐变成内能，每次上升高度越来越低，最后停下。'
+    '滚摆下落时<b>边降边转</b>：重力势能同时转化为<b>平动动能</b>（整体下降）和<b>转动动能</b>（绕轴旋转），滚动不打滑时 <b>v = ωr</b>，所以越往下转得越快。',
+    '到底端是<b>瞬间转折</b>：竖直速度瞬间归零，<b>平动动能全部转入转动动能</b>，此刻转动动能达到最大（全力转动）、绳完全解开。',
+    '上升阶段<b>由转动带动平动</b>：转动动能一路减小，平动速度<b>先增大后减小</b>，重力势能一路增大，回到顶端时全部还原成势能（绳反向绕满）。',
+    '理想化提示：真实麦克斯韦滚摆在最低点轮心仍有一定速度；本模型按教材的<b>简化模型</b>处理（最低点竖直速度为零），便于看清「平动 ⇄ 转动」的能量转化。',
+    '把转动等效看成「新增的惯性」：<b>v = √(2gh/(1+I/(mr²)))</b>，所以滚摆比同高度自由落体慢。',
+    '有阻尼时下降段损失机械能（变成内能），于是每次上升的高度都比上一次低，最后停住。'
   ],
   questions:[
     '把转轴半径 r 减半，滚摆下落变快还是变慢？转动动能占比怎么变？',
     '把摆轮半径 R 调大，转动惯量增大，下落会变慢吗？',
     '把质量从 0.5 kg 加倍到 1 kg（r、R 不变），下落时间变吗？',
-    '加上阻尼后，三次往返的峰值高度怎么变？总能量守恒吗？'
+    '加上阻尼后，三次往返的峰值高度怎么变？总能量守恒吗？',
+    '在最低点，滚摆的平动动能和转动动能分别是多少？哪一个最大？'
   ],
   charts:[
     {name:'能量',unit:'J',get:function(s,p){
@@ -2393,46 +2425,118 @@ Lab.define({
     {name:'下降高度',unit:'m',get:function(s,p){ return [{l:'已下降',v:p.h-s.y,c:Lab.C.ep}]; }}
   ],
   continuous:true,
-  demo:function(s,p){ return Math.min(14,Math.max(4,3.2*Math.sqrt(p.h/(p.g*0.3)))); },
+  demo:function(s,p){
+    /* 一个来回 ≈ 下降 + 转折 + 上升 + 顶端停顿，演示约 2.6 个来回 */
+    const g=(p.g||10), k=1+0.5*(p.R*p.R)/(p.r*p.r);
+    const td=Math.sqrt(2*p.h*g*k)/g;        /* 下降用时 */
+    const tu=Math.PI*Math.sqrt(p.h/(2*g));  /* 上升用时 */
+    return Math.min(18,Math.max(5,2.6*(td+tu+YOYO_TURN_T+YOYO_TOP_T)));
+  },
   init:function(p){
     const px=Math.min(300/p.h,340);
     const s={t:0,y:p.h,v:0,ang:0,done:false,
+      mode:'down',                          /* down 下降 → turn 最低点转折 → up 上升 → top 顶端停顿 */
+      H:p.h, om:0, spin:-1, wb:0, Eb:0, v0:0, tT:0, tTop:0,
       geo:{x0:430,px:px,groundY:430},Ep:0,Ekt:0,Ekr:0,E:0,Q:0,E0:0};
     this.recalc(s,p); s.E0=s.E; return s;
   },
   recalc:function(s,p){
-    /* 等效质量法：I = ½ m R², ω = v/r → 转动动能 = ½ I (v/r)² = ¼ m (R/r)² v² */
-    const k=1+0.5*(p.R*p.R)/(p.r*p.r);
+    /* I = ½mR²；平动动能 ½mv²，转动动能 ½Iω²（ω 单独积分，不再用 v/r 反推） */
+    const I=0.5*p.m*p.R*p.R;
     s.Ep=p.m*p.g*Math.max(0,s.y);
     s.Ekt=0.5*p.m*s.v*s.v;
-    s.Ekr=s.Ekt*(k-1);
+    s.Ekr=0.5*I*s.om*s.om;
     s.E=s.Ep+s.Ekt+s.Ekr;
     s.Q=Math.max(0,s.E0-s.E);
   },
   step:function(s,p,dt){
-    const k=1+0.5*(p.R*p.R)/(p.r*p.r);
-    const a=-p.g/k - (p.b/p.m)*s.v;   /* 等效加速度 g/k：转动分走一部分能量 */
-    s.v+=a*dt;
-    s.y+=s.v*dt;
-    s.ang+=(s.v/p.r)*dt;
-    /* 底端 / 顶端反弹：只在真正撞到边界时反转；无阻尼(b=0)时完全弹性，机械能守恒 */
-    if(s.y<=0){ s.y=0; if(s.v<0) s.v=-s.v; }
-    if(s.y>=p.h){ s.y=p.h; if(s.v>0) s.v=-s.v; }
-    if(p.b>0 && Math.abs(s.v)<0.02 && Math.abs(a)<0.05){ s.v=0; s.done=true; }
+    /* 细分积分：单步 dt 偏大时能量会有微小漂移，这里每帧再分 4 小步，曲线更贴合守恒 */
+    const NS=4, h=dt/NS;
+    for(let i=0;i<NS;i++) this.sub(s,p,h);
     this.recalc(s,p);
   },
+  sub:function(s,p,dt){
+    const I=0.5*p.m*p.R*p.R;
+    const k=1+0.5*(p.R*p.R)/(p.r*p.r);
+    if(s.mode==='down'){
+      /* 下降：绳逐渐放出，轮子滚动不打滑 ⇒ ω=|v|/r；
+         等效加速度 g/k —— 转动分走一部分重力势能，所以比自由落体慢 */
+      const a=-p.g/k-(p.b/p.m)*s.v;
+      s.v+=a*dt; s.y+=s.v*dt;
+      s.om=Math.abs(s.v)/p.r; s.spin=-1;
+      if(s.y<=0){ s.y=0; this.atBottom(s,p); }
+    }else if(s.mode==='turn'){
+      /* 最低点「瞬间转折」：竖直速度归零，平动动能全部转入转动动能（总动能不变） */
+      s.tT+=dt;
+      const f=Lab.clamp(s.tT/YOYO_TURN_T,0,1);
+      s.v=s.v0*(1-f);
+      s.om=Math.sqrt(Math.max(0,2*Math.max(0,s.Eb-0.5*p.m*s.v*s.v)/I));
+      if(f>=1) this.startRise(s,p);
+    }else if(s.mode==='up'){
+      /* 上升：绳反向缠绕，转动带动平动；
+         等效势场 U(y)=mg(y²/H−y) ⇒ a=g(1−2y/H)，所以 v 先增后减、ω 随高度线性减小 */
+      const H=Math.max(1e-6,s.H);
+      const a=p.g*(1-2*s.y/H);
+      s.v+=a*dt; s.y+=s.v*dt;
+      s.om=Math.max(0,s.wb*(1-s.y/H)); s.spin=1;
+      if(s.y>=H-0.002){
+        s.y=H; s.v=0; s.om=0; s.mode='top'; s.tTop=0;
+      }else if(s.v<0){
+        s.mode='down'; s.spin=-1; s.om=0;
+      }
+    }else if(s.mode==='top'){
+      s.tTop+=dt;
+      if(s.tTop>=YOYO_TOP_T){ s.mode='down'; s.spin=-1; }
+    }
+    s.ang+=s.spin*s.om*dt;
+  },
+  /* 到达最低点：记下此刻的总动能，准备瞬间转折 */
+  atBottom:function(s,p){
+    const I=0.5*p.m*p.R*p.R;
+    s.Eb=0.5*p.m*s.v*s.v+0.5*I*s.om*s.om;   /* 底端势能为 0，总动能 = 平动 + 转动 */
+    s.v0=s.v;
+    s.mode='turn'; s.tT=0;
+  },
+  /* 最低点转折完成：平动动能全部变成转动动能，转动速度达到最大 */
+  startRise:function(s,p){
+    const I=0.5*p.m*p.R*p.R;
+    s.mode='up'; s.spin=1; s.v=0;
+    s.wb=Math.sqrt(Math.max(0,2*s.Eb/I));    /* 最低点的角速度（最大） */
+    s.H=Math.max(1e-6,s.Eb/(p.m*p.g));      /* 这一次能上升到的最高点 */
+    s.om=s.wb;
+    if(p.b>0 && (s.H<0.05 || s.Eb<0.03*s.E0)){  /* 阻尼耗散殆尽，停在底端 */
+      s.done=true; s.v=0; s.om=0; s.mode='down'; s.spin=-1;
+    }
+  },
   barMax:function(s){ return s.E0*1.05||1; },
+  stringState:function(s,p){
+    if(s.mode==='top') return '反向绕满';
+    if(s.mode==='turn') return '完全解开';
+    if(s.mode==='down'){
+      if(s.y<=1e-6) return '完全解开';
+      return (s.y>=s.H-0.002)?'绕满':'逐渐解开';
+    }
+    return (s.y>=s.H-0.002)?'反向绕满':'逐渐反向缠满';
+  },
+  phaseText:function(s,p){
+    if(s.mode==='top')  return '最高点：势能最大、动能为零 · 绳反向绕满（即将再解）';
+    if(s.mode==='turn') return '最低点：瞬间转折 —— 竖直速度归零，动能全部转为转动动能';
+    if(s.mode==='down') return '下降：绳逐渐解开，边降边转（势能 → 平动 + 转动）';
+    return '上升：绳反向缠满，转动带动平动（动能 → 势能）';
+  },
   readout:function(s,p){
-    const omega=Math.abs(s.v/p.r);
+    const Ek=s.Ekt+s.Ekr;
     return [
       ['离地高度 h',fmt(s.y,2),'m'],
-      ['平动速度 v',fmt(Math.abs(s.v),2),'m/s'],
-      ['角速度 ω',fmt(omega,1),'rad/s'],
+      ['平动速度 v（竖直）',fmt(Math.abs(s.v),2),'m/s'],
+      ['角速度 ω',fmt(s.om,1),'rad/s'],
       ['重力势能 Eₚ',fmt(s.Ep,2),'J'],
-      ['平动动能',fmt(s.Ekt,2),'J'],
-      ['转动动能',fmt(s.Ekr,2),'J'],
+      ['平动动能 Eₖ平',fmt(s.Ekt,2),'J'],
+      ['转动动能 Eₖ转',fmt(s.Ekr,2),'J'],
+      ['总动能 Eₖ',fmt(Ek,2),'J'],
       ['机械能 E',fmt(s.E,2),'J'],
-      ['转动占比',fmt(s.E/(s.E+1e-9)*0+s.Ekr/Math.max(1e-9,s.Ekt+s.Ekr)*100,0),'%']
+      ['转动占比',fmt(Ek>1e-9?s.Ekr/Ek*100:0,0),'%'],
+      ['绳子状态',this.stringState(s,p),'']
     ];
   },
   bars:function(s){
@@ -2440,20 +2544,23 @@ Lab.define({
             {l:'转动动能',v:s.Ekr,c:Lab.C.ee},{l:'总机械能',v:s.E,c:Lab.C.total}];
   },
   vel:function(s,p){
-    /* 速度页签同时画两条曲线：平动速度 v（左轴 m/s）与角速度 ω（右轴 rad/s）。
-       滚动不打滑 ⇒ ω = v/r，两条曲线形状完全相同，只是纵轴量纲不同。 */
+    /* 速度页签同时画两条曲线：左轴竖直平动速度 v（下落为负），右轴角速度 ω（rad/s）。
+       下降段滚动不打滑 ⇒ ω=|v|/r；最低点之后由转动带动平动，两条曲线不再重合。 */
     return [
       {l:'平动速度 v（左轴 m/s）',v:s.v,c:Lab.C.ek,dir:[0,-1]},
-      {l:'角速度 ω（右轴 rad/s）',v:s.v/p.r,c:Lab.C.ee,axis2:true,dash:true}
+      {l:'角速度 ω（右轴 rad/s）',v:s.om,c:Lab.C.ee,axis2:true,dash:true}
     ];
   },
   drag:{
     pos:function(s,p){ return {x:s.geo.x0,y:s.geo.groundY-s.y*s.geo.px,r:p.R*s.geo.px*1.8+8}; },
     set:function(s,p,x,y,keepInit,noVel){
-      const gg=s.geo, ny=Lab.clamp((gg.groundY-y)/gg.px,0,p.h);
+      const gg=s.geo, ny=Lab.clamp((gg.groundY-y)/gg.px,0.05,p.h);
       s.y=ny;
       if(keepInit){ this.recalc(s,p); }
-      else { s.v=0; s.ang=0; s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0; s.done=false; }
+      else {
+        s.v=0; s.ang=0; s.om=0; s.spin=-1; s.mode='down'; s.H=ny; s.E0=0;
+        this.recalc(s,p); s.E0=s.E; s.Q=0; s.done=false;
+      }
     }
   },
   draw:function(g,s,p,D){
@@ -2465,9 +2572,10 @@ Lab.define({
     Gfx.line(g,cx,80,cx-90,80,'#475569',3);
     Gfx.line(g,cx+90,80,cx,80,'#475569',3);
     Gfx.text(g,'悬点',cx,52,{size:13,color:Lab.C.sub,align:'center'});
-    /* 两根绕绳（随下降放出） */
-    Gfx.line(g,cx-90,80,cx-90,by-10,'#94a3b8',1.6);
-    Gfx.line(g,cx+90,80,cx+90,by-10,'#94a3b8',1.6);
+    /* 两根绕绳：下降时是「放出」（灰），上升时是「反向缠满」（橙） */
+    const strCol=(s.mode==='up'||s.mode==='top')?'#f97316':'#94a3b8';
+    Gfx.line(g,cx-90,80,cx-90,by-10,strCol,1.6);
+    Gfx.line(g,cx+90,80,cx+90,by-10,strCol,1.6);
     Gfx.dashed(g,cx,80,cx,gy,'#cbd5e1',1.5,[6,8]);
     /* 滚摆：轮盘 + 中心轴，随 ang 旋转 */
     g.save(); g.translate(cx,by); g.rotate(s.ang);
@@ -2480,10 +2588,12 @@ Lab.define({
     /* 高度标注 */
     if(s.y>0.02) Gfx.dimV(g,by,gy,cx+R+40,'h='+fmt(s.y,2)+' m',Lab.C.ep);
     /* 状态卡 */
-    let st=s.done?'阻尼耗散完毕，滚摆静止':(s.v>0.05?'下降：势能 → 平动+转动动能':(s.v<-0.05?'上升：动能 → 势能':'最高点：势能最大'));
-    Gfx.text(g,st,660,40,{info:1,size:15,color:Lab.C.ink,align:'center',bold:true,bg:'#f1f5fd',border:'#dbe4f0',pad:9});
-    Gfx.text(g,'v = ωr，I = ½mR² → 下落比自由落体慢',660,68,{info:1,size:13.5,color:'#0f766e',align:'center'});
-    Gfx.text(g,'Eₚ + Eₖ平 + Eₖ转 + Q = 常量',660,94,{info:1,size:13,color:'#405578',align:'center'});
+    Gfx.text(g,this.phaseText(s,p),660,40,
+      {info:1,size:14.5,color:Lab.C.ink,align:'center',bold:true,bg:'#f1f5fd',border:'#dbe4f0',pad:9});
+    Gfx.text(g,'I = ½mR² · Eₖ转 = ½Iω² · 最低点：Eₖ转 = Eₖ总',660,70,
+      {info:1,size:13,color:'#0f766e',align:'center'});
+    Gfx.text(g,'Eₚ + Eₖ平 + Eₖ转 + Q = 常量',660,96,
+      {info:1,size:13,color:'#405578',align:'center'});
   }
 });
 
@@ -3393,6 +3503,7 @@ Lab.define({
     infoBtn:el('btnInfo'),
     readouts:el('readouts'), bars:el('bars'), barLegend:el('barLegend'),
     tips:el('tipsList'), questions:el('questionList'), clock:el('clock'),
+    lawCard:el('lawCard'), lawTitle:el('lawTitle'), lawHint:el('lawHint'), lawBody:el('lawBody'),
     status:el('statusLine'), play:el('btnPlay'), step:el('btnStep'), reset:el('btnReset'),
     extraCard:el('extraCard'), extraTitle:el('extraTitle'), extraBody:el('extraBody')
   };
@@ -3537,13 +3648,22 @@ Lab.define({
     });
     syncFormulaStrip();      /* 切换模型后公式条跟随「公式定律」开关 */
     dom.tips.innerHTML=''; (def.tips||[]).forEach(function(t){
-      const li=document.createElement('li'); li.innerHTML=t; dom.tips.appendChild(li);
+      const li=document.createElement('li');
+      if(/^\s*<table/i.test(t)) li.className='no-bullet';   /* 规律表整块展示，不要项目符号 */
+      li.innerHTML=t; dom.tips.appendChild(li);
     });
     dom.questions.innerHTML=''; (def.questions||[]).forEach(function(q,i){
       const li=document.createElement('li'); li.innerHTML='<span class="q-num">'+(i+1)+'</span>'+q; dom.questions.appendChild(li);
     });
     if(def.setupExtra) def.setupExtra(dom.extraCard,dom.extraTitle,dom.extraBody,function(){return {s:st,p:p};});
     else dom.extraCard.hidden=true;
+    /* 「运动规律速查」整宽卡片：部分模型（如滚摆）自带一张规律对照表 */
+    if(def.lawTable){
+      dom.lawTitle.textContent=def.lawTitle||'运动规律速查';
+      dom.lawHint.textContent=def.lawHint||'';
+      dom.lawBody.innerHTML=def.lawTable;
+      dom.lawCard.hidden=false;
+    }else dom.lawCard.hidden=true;
     chartIdx=0;
     /* 速度并入可切换视窗并放在最前面；模型自带的旧「速度」页签去掉，避免重复 */
     const modelTabs=(def.charts||[{name:'能量',unit:'J',get:function(s,pp){return (def.bars(s,pp)||[]).map(function(b){return {l:b.l,v:b.v,c:b.c};});}}])
