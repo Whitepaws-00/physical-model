@@ -388,7 +388,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.28，构建于 2026-12-13 23:40">版本 <b>v1.28</b> · 2026-12-13</span>
+  <span class="ver" title="版本 v1.29，构建于 2026-12-13 23:45">版本 <b>v1.29</b> · 2026-12-13</span>
 </footer>
 
 <script>
@@ -1979,9 +1979,11 @@ Lab.define({
       Gfx.dashed(g,bx-26,by,ox-195,by,'#94a3b8',1.2,[4,4]);
       Gfx.dimV(g,by,lowY,ox-195,'h = '+fmt(s.hNow,2)+' m',Lab.C.ep);
     }
-    /* 角度 */
+    /* 角度弧：从竖直向下扫向摆线所在的一侧。
+       摆球坐标 bx=ox+R·sin(th)、by=oy+R·cos(th) ⇒ 摆线在画布上的方向角是 π/2−th，
+       所以弧线终点必须是 π/2−th；th>0 时终点小于起点，需 counterclockwise=true。 */
     g.save(); g.strokeStyle=Lab.C.ee; g.lineWidth=2;
-    g.beginPath(); g.arc(ox,oy,54,Math.PI/2,Math.PI/2+s.th,s.th<0); g.stroke(); g.restore();
+    g.beginPath(); g.arc(ox,oy,54,Math.PI/2,Math.PI/2-s.th,s.th>0); g.stroke(); g.restore();
     Gfx.text(g,'θ='+fmt(s.th*180/Math.PI,1)+'°',ox+58,oy+70,
       {size:14,color:'#6d28d9',bold:true,bg:'rgba(255,255,255,.92)',pad:5});
     /* 受力 */
