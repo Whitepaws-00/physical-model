@@ -388,7 +388,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.29，构建于 2026-12-13 23:45">版本 <b>v1.29</b> · 2026-12-13</span>
+  <span class="ver" title="版本 v1.30，构建于 2026-12-13 23:55">版本 <b>v1.30</b> · 2026-12-13</span>
 </footer>
 
 <script>
@@ -710,13 +710,17 @@ class TimeChart{
     this.zeroLabel='';   /* 有值则该图始终标出 v = 0 */
     this.tMax=0;        /* >0 时横轴固定为 0 ~ tMax，不再滚动展开 */
     this.yRange=null;   /* 非空时纵轴固定为该量程（{lo,hi}），不随播放进度缩放 */
+    this.yRange2=null;  /* 次轴（右轴）固定量程：给 axis2 序列用（同一页签里的第二种量纲） */
   }
   clear(){ this.buf.length=0; }
   push(t, vals){ this.buf.push({t:t, v:vals}); if(this.buf.length>this.max) this.buf.shift(); }
   /* 在 scene 画布的指定矩形（CSS 像素）内绘制；返回几何信息，供回放圆圈定位与命中测试 */
   drawIn(g,rect,series,tNow){
     var x=rect.x,y=rect.y,w=rect.w,h=rect.h;
-    var padL=48,padR=14,padT=8,padB=20;
+    /* 次轴（右轴）：同一页签里要同时看两种不同量纲的曲线时启用（如滚摆：平动速度 m/s 与角速度 rad/s） */
+    var has2=false;
+    for(var si=0;si<series.length;si++) if(series[si].axis2) has2=true;
+    var padL=48,padR=has2?48:14,padT=8,padB=20;
     var pw=w-padL-padR, ph=h-padT-padB;
     if(pw<30||ph<24) return null;
     var t0=0, t1=this.tMax>0?this.tMax:Math.max(4,tNow);
@@ -727,6 +731,7 @@ class TimeChart{
       lo=this.yRange.lo; hi=this.yRange.hi;
     }else{
       for(var i=0;i<pts.length;i++) for(var j=0;j<pts[i].v.length;j++){
+        if(series[j]&&series[j].axis2) continue;   /* 次轴的量不参与主轴量程 */
         var v=pts[i].v[j]; if(!isFinite(v)) continue;
         if(v<lo) lo=v; if(v>hi) hi=v;
       }
@@ -739,6 +744,24 @@ class TimeChart{
       if(hi<zp) hi=zp;
     }
     var span=hi-lo; hi+=span*0.10; if(lo<0) lo-=span*0.10; span=hi-lo;
+    /* ---- 次轴（右轴）量程：与主轴同样的留白规则，保证两条曲线的 v=0 位置重合 ---- */
+    var lo2=0, hi2=0;
+    if(has2){
+      if(this.yRange2 && isFinite(this.yRange2.lo) && isFinite(this.yRange2.hi) && this.yRange2.hi>=this.yRange2.lo){
+        lo2=this.yRange2.lo; hi2=this.yRange2.hi;
+      }else{
+        for(var i3=0;i3<pts.length;i3++) for(var j3=0;j3<pts[i3].v.length;j3++){
+          if(!(series[j3]&&series[j3].axis2)) continue;
+          var v3=pts[i3].v[j3]; if(!isFinite(v3)) continue;
+          if(v3<lo2) lo2=v3; if(v3>hi2) hi2=v3;
+        }
+      }
+      if(hi2-lo2<0.5) hi2=lo2+1;
+      var zp2=Math.max(0.25,(hi2-lo2)*0.08);
+      if(lo2>-zp2) lo2=-zp2;
+      if(hi2<zp2) hi2=zp2;
+      var sp2=hi2-lo2; hi2+=sp2*0.10; if(lo2<0) lo2-=sp2*0.10;
+    }
     var px0=x+padL, py0=y+padT;
     g.save();
     g.fillStyle='#fbfdff'; Gfx.roundRect(g,x,y,w,h,8); g.fill();
@@ -758,8 +781,21 @@ class TimeChart{
       g.textAlign='center'; g.textBaseline='top';
       g.fillText((t0+(t1-t0)*k2/6).toFixed(1)+'s',xx,py0+ph+5);
     }
+    /* 次轴（右轴）刻度：与次轴曲线同色，便于对照读数 */
+    if(has2){
+      g.save();
+      g.font='11.5px "Microsoft YaHei",sans-serif'; g.textAlign='left'; g.textBaseline='middle';
+      for(var k3=0;k3<=4;k3++){
+        var yy3=py0+ph*k3/4;
+        var val2=hi2-(hi2-lo2)*k3/4;
+        g.fillStyle='#a78bfa';
+        g.fillText((Math.abs(val2)>=100?val2.toFixed(0):val2.toFixed(1)),px0+pw+5,yy3);
+      }
+      g.restore();
+    }
     function X(t){ return px0+(t-t0)/((t1-t0)||1)*pw; }
     function Y(v){ return py0+(hi-v)/((hi-lo)||1)*ph; }
+    function Y2(v){ return py0+(hi2-v)/((hi2-lo2)||1)*ph; }
     /* v–t 图无论是否出现负速度，都在图中明确标出 v = 0 */
     if(this.zeroLabel || (lo<0&&hi>0)){
       g.save();
@@ -783,12 +819,13 @@ class TimeChart{
     g.save(); g.beginPath(); g.rect(px0,py0,pw,ph); g.clip();  /* 超出横轴上限的部分不溢出 */
     for(var s=0;s<series.length;s++){
       if(!pts.length) break;
+      var Ys=(series[s].axis2&&has2)?Y2:Y;      /* 次轴序列用右轴量程 */
       g.beginPath(); g.strokeStyle=series[s].c; g.lineWidth=2.4; g.lineJoin='round';
       if(series[s].dash) g.setLineDash([6,4]); else g.setLineDash([]);
       var started=false;
       for(var i2=0;i2<pts.length;i2++){
         var v2=pts[i2].v[s]; if(!isFinite(v2)) continue;
-        var xx2=X(pts[i2].t), yy2=Y(v2);
+        var xx2=X(pts[i2].t), yy2=Ys(v2);
         if(!started){ g.moveTo(xx2,yy2); started=true; } else g.lineTo(xx2,yy2);
       }
       g.stroke(); g.setLineDash([]);
@@ -2337,6 +2374,7 @@ Lab.define({
   barLegend:'滚摆下落时重力势能变成两部分动能：平动（整体下降）与转动（绕轴旋转）。无阻尼时三者之和守恒。',
   tips:[
     '滚摆下落时<b>边降边转</b>：重力势能同时转化为<b>平动动能</b>和<b>转动动能</b>，到底端后再靠转动的惯性爬升回去。',
+    '速度页签里同时画了两条曲线：<b>平动速度 v</b>（左轴 m/s，橙色实线）与<b>角速度 ω</b>（右轴 rad/s，紫色虚线）。滚动不打滑 ⇒ <b>ω = v/r</b>，所以<b>两条曲线形状完全重合</b>，右轴读数就是左轴读数乘 1/r（默认 r = 0.05 m 时 ω 是 v 的 20 倍）。',
     '约束关系 <b>v = ωr</b>：轴半径 r 越小，同样的下降高度 v 越小、ω 越大，更多能量分给转动。',
     '把转动等效看成"新增的惯性"：<b>v = √(2gh/(1+I/(mr²)))</b>，所以滚摆比同高度自由落体慢。',
     '有阻尼时机械能逐渐变成内能，每次上升高度越来越低，最后停下。'
@@ -2401,7 +2439,14 @@ Lab.define({
     return [{l:'重力势能',v:s.Ep,c:Lab.C.ep},{l:'平动动能',v:s.Ekt,c:Lab.C.ek},
             {l:'转动动能',v:s.Ekr,c:Lab.C.ee},{l:'总机械能',v:s.E,c:Lab.C.total}];
   },
-  vel:function(s,p){ return [{l:'平动速度 v',v:s.v,c:Lab.C.ek,dir:[0,-1]}]; },
+  vel:function(s,p){
+    /* 速度页签同时画两条曲线：平动速度 v（左轴 m/s）与角速度 ω（右轴 rad/s）。
+       滚动不打滑 ⇒ ω = v/r，两条曲线形状完全相同，只是纵轴量纲不同。 */
+    return [
+      {l:'平动速度 v（左轴 m/s）',v:s.v,c:Lab.C.ek,dir:[0,-1]},
+      {l:'角速度 ω（右轴 rad/s）',v:s.v/p.r,c:Lab.C.ee,axis2:true,dash:true}
+    ];
+  },
   drag:{
     pos:function(s,p){ return {x:s.geo.x0,y:s.geo.groundY-s.y*s.geo.px,r:p.R*s.geo.px*1.8+8}; },
     set:function(s,p,x,y,keepInit,noVel){
@@ -3309,7 +3354,7 @@ Lab.define({
   const chart=new TimeChart();   /* 速度 / 能量 / 路程共用的可切换曲线，直接画在模型画布内 */
 
   let current=null, def=null, st=null, p={}, playing=false, speed=1;
-  let sampleAcc=0, lastTs=0, chartIdx=0, seriesDefs=[], barsDef=[], buffers=[], chartRanges=[];
+  let sampleAcc=0, lastTs=0, chartIdx=0, seriesDefs=[], barsDef=[], buffers=[], chartRanges=[], chartRanges2=[];
   let sceneW=0, sceneH=0, dpr=1;
   /* 画布视图变换与拖动物体所需状态 */
   let view={s:1,ox:0,oy:0}, dragging=false, wasPlaying=false, wasDone=false;
@@ -3483,7 +3528,7 @@ Lab.define({
      这样播放过程中坐标轴不再随进度缩放，曲线峰谷位置一目了然。 */
   function scanChartRanges(keepOld){
     const oldRanges=chartRanges;          /* 旧量程：演示中拖动物体时只放大不缩小 */
-    chartRanges=[];
+    chartRanges=[]; chartRanges2=[];
     if(!def||!seriesDefs.length) return;
     let s2;
     try{
@@ -3495,14 +3540,20 @@ Lab.define({
     const N=Math.max(1,Math.ceil(T/DT));
     const K=Math.max(1,Math.ceil(N/1500));   /* 最多取 1500 个采样点，兼顾峰值精度与速度 */
     const acc=seriesDefs.map(function(){ return {lo:Infinity,hi:-Infinity}; });
+    const acc2=seriesDefs.map(function(){ return {lo:Infinity,hi:-Infinity}; });   /* 次轴（右轴）量程 */
     for(let k=0;k<=N;k++){
       if(k%K===0 || k===N){
         for(let i=0;i<seriesDefs.length;i++){
           let vals; try{ vals=seriesDefs[i].get(s2,p); }catch(e){ continue; }
           for(let j=0;j<vals.length;j++){
             const v=vals[j].v; if(!isFinite(v)) continue;
-            if(v<acc[i].lo) acc[i].lo=v;
-            if(v>acc[i].hi) acc[i].hi=v;
+            if(vals[j].axis2){                       /* 次轴序列单独累计，不影响主轴 */
+              if(v<acc2[i].lo) acc2[i].lo=v;
+              if(v>acc2[i].hi) acc2[i].hi=v;
+            }else{
+              if(v<acc[i].lo) acc[i].lo=v;
+              if(v>acc[i].hi) acc[i].hi=v;
+            }
           }
         }
       }
@@ -3512,12 +3563,20 @@ Lab.define({
     /* 已经画出来的历史数据也并入量程，保证曲线任何时候都不会被裁掉 */
     for(let i=0;i<buffers.length;i++){
       const buf=buffers[i]; if(!buf) continue;
+      /* 历史缓冲只存数值，序列的 axis2 标记要从 seriesDefs 现取 */
+      let flags=[];
+      try{ flags=(seriesDefs[i].get(st,p)||[]).map(function(x){return !!x.axis2;}); }catch(e){}
       for(let j=0;j<buf.length;j++){
         const vv=buf[j].v; if(!vv) continue;
         for(let k2=0;k2<vv.length;k2++){
           const v=vv[k2]; if(!isFinite(v)) continue;
-          if(v<acc[i].lo) acc[i].lo=v;
-          if(v>acc[i].hi) acc[i].hi=v;
+          if(flags[k2]){
+            if(v<acc2[i].lo) acc2[i].lo=v;
+            if(v>acc2[i].hi) acc2[i].hi=v;
+          }else{
+            if(v<acc[i].lo) acc[i].lo=v;
+            if(v>acc[i].hi) acc[i].hi=v;
+          }
         }
       }
     }
@@ -3525,6 +3584,10 @@ Lab.define({
       if(!isFinite(a.lo)||!isFinite(a.hi)||a.hi<a.lo) return (keepOld&&oldRanges[i])?oldRanges[i]:null;
       const old=(keepOld&&oldRanges[i])?oldRanges[i]:null;
       if(old) return {lo:Math.min(old.lo,a.lo),hi:Math.max(old.hi,a.hi)};
+      return {lo:a.lo,hi:a.hi};
+    });
+    chartRanges2=acc2.map(function(a){
+      if(!isFinite(a.lo)||!isFinite(a.hi)||a.hi<a.lo) return null;
       return {lo:a.lo,hi:a.hi};
     });
   }
@@ -3688,6 +3751,7 @@ Lab.define({
     /* 只有「速度」页签标出 v = 0（并把 0 纳入量程），能量 / 路程页签不标 */
     chart.zeroLabel=(seriesDefs[chartIdx] && seriesDefs[chartIdx].name==='速度')?'v = 0':'';
     chart.yRange=chartRanges[chartIdx]||null;   /* 固定量程：整段演示的最大/最小值 */
+    chart.yRange2=chartRanges2[chartIdx]||null; /* 次轴（右轴）量程：给 axis2 序列用 */
     const ser=chartSeries();
     chart.buf=buffers[chartIdx]||[];
 
