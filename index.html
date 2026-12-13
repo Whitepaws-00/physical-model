@@ -388,7 +388,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.26，构建于 2026-12-13 22:25">版本 <b>v1.26</b> · 2026-12-13</span>
+  <span class="ver" title="版本 v1.27，构建于 2026-12-13 23:05">版本 <b>v1.27</b> · 2026-12-13</span>
 </footer>
 
 <script>
@@ -2747,6 +2747,7 @@ Lab.define({
   tips:[
     '小球在左侧释放后，重力势能变成动能；冲上右侧斜面又变回重力势能——降低多少高度，就升高多少高度（光滑时）。',
     '把右侧斜面调得越缓，小球在右侧跑得越远，但到达的高度总等于释放高度 h——与右侧倾角 α 无关。',
+    '摩擦处处存在：左侧斜面、水平段、右侧斜面都有摩擦力，方向与运动方向相反；小球磨过哪个表面，哪个表面就逐渐变暖（变暖的那部分就是变成了内能）。',
     '把右侧倾角调到 0°（水平面）：小球永远达不到原高度，于是一直运动下去——说明运动不需要力来维持。',
     '伽利略由此推断：如果没有摩擦，运动的物体将保持原来的速度一直运动——这就是惯性，为牛顿第一定律打下基础。'
   ],
@@ -2772,7 +2773,7 @@ Lab.define({
   init:function(p){
     const G=galileoGeom(p);
     const s={t:0,u:0,v:0,y:p.h,done:false,hRight:0,tRight:0,
-      E0:p.m*p.g*p.h,Ep:0,Ek:0,E:0,Q:0,
+      E0:p.m*p.g*p.h,Ep:0,Ek:0,E:0,Q:0,qL:0,qF:0,qR:0,
       geo:{px:G.px,sinB:G.sinB,cosB:G.cosB,tanB:G.tanB,BETA:G.BETA,L1:G.L1,L0:G.L0,L2:G.L2,Rv:G.Rv,
         flat:G.flat,al:G.al,sinA:G.sinA,cosA:G.cosA,groundY:G.groundY,originX:G.originX,xBase:G.xBase,
         worldW:G.worldW,maxY:G.maxY,statusX:G.statusX,statusY:G.statusY,conclY:G.conclY,tipY:G.tipY,box:G.box}};
@@ -2797,6 +2798,19 @@ Lab.define({
     else if(u<gg.L1+gg.L0-1e-9 || gg.flat) a=-p.mu*p.g*sg;    /* 水平段 / α≈0 的水平跑道 */
     else a=-p.g*gg.sinA-p.mu*p.g*gg.cosA*sg;
     s.v+=a*dt; s.u+=s.v*dt;
+    /* 摩擦生热按段累计：左斜面 / 水平段 / 右斜面各记各的热量，
+       三个表面各自按"被小球磨过"的程度变暖（斜面上同样能看到摩擦） */
+    if(p.mu>0){
+      const u1=s.u;
+      if(u1!==u){
+        const um=(u+u1)*0.5;
+        let seg=0, cg=gg.cosB;
+        if(um>=gg.L1+gg.L0){ seg=gg.flat?1:2; cg=gg.flat?1:gg.cosA; }
+        else if(um>=gg.L1){ seg=1; cg=1; }
+        const dq=p.mu*p.m*p.g*Math.abs(u1-u)*cg;
+        if(seg===0) s.qL+=dq; else if(seg===1) s.qF+=dq; else s.qR+=dq;
+      }
+    }
     if(s.u<0){ s.u=0; if(s.v<0) s.v=0; }                    /* 左斜面顶端边界 */
     const uMax=gg.L1+gg.L0+gg.L2;
     if(s.u>uMax){ s.u=uMax; if(s.v>0) s.v=0; }
@@ -2856,6 +2870,7 @@ Lab.define({
       let best=cands[0],bd=1e9;
       cands.forEach(function(c){const d=Math.hypot(mx-c.x,my-c.y); if(d<bd){bd=d;best=c;}});
       s.u=best.u; s.v=0; s.done=false; s.hRight=0; s.tRight=0;
+      s.qL=0; s.qF=0; s.qR=0;
       this.recalc(s,p);
     }
   },
@@ -2866,15 +2881,26 @@ Lab.define({
     const xL=gg.L1*gg.cosB, xE=xL+gg.L0, rightEdge=gg.box[2]-8;   /* 地面铺满内容框，α 大时右侧不留突兀空白 */
     /* 高度虚线的右端点：右斜面表面正好升到 h 的位置（α≈0 时就是跑道末端） */
     const xTop=gg.flat?gg.worldW:xE+gg.Rv/1.06;
-    /* 地面 */
-    Gfx.ground(g,SX(-8),gy,rightEdge-SX(-8),50,p.mu>0.001?'#b98a5a':Lab.C.ground,0);
+    /* 摩擦生热：三个表面（左侧斜面 / 水平段 / 右侧斜面）各自按"已吸收的热量"
+       占"被完整磨过一次"的比例变暖 —— 斜面上同样能看到摩擦，不是只有平面 */
+    const qMaxL=p.mu*p.m*p.g*gg.cosB*gg.L1;        /* 左斜面滑到底能产生的热量 */
+    const qMaxF=p.mu*p.m*p.g*gg.L0;                 /* 水平段走过一趟的热量 */
+    const qMaxR=p.mu*p.m*p.g*gg.cosA*(gg.L2/1.06);  /* 右斜面爬到 h 的热量 */
+    const warmL=Lab.clamp(s.qL/Math.max(1e-6,qMaxL),0,1);
+    const warmF=Lab.clamp(s.qF/Math.max(1e-6,qMaxF),0,1);
+    const warmR=Lab.clamp(s.qR/Math.max(1e-6,qMaxR),0,1);
+    /* 地面（水平段） */
+    Gfx.ground(g,SX(-8),gy,rightEdge-SX(-8),50,p.mu>0.001?'#b98a5a':Lab.C.ground,warmF);
     /* 左斜面 */
-    Gfx.ramp(g,[SX(0),SY(p.h)],[SX(xL),SY(0)],SX(0),0);
+    Gfx.ramp(g,[SX(0),SY(p.h)],[SX(xL),SY(0)],SX(0),warmL);
     /* 右斜面：α>0 画坡，α≈0 即为水平跑道 */
     if(!gg.flat){
       const dx=gg.L2*gg.cosA, dy=gg.L2*gg.sinA;
-      Gfx.ramp(g,[SX(xE+dx),SY(dy)],[SX(xE),SY(0)],SX(xE+dx),0);
-      Gfx.text(g,'α = '+p.alpha+'°',SX(xE)+14,SY(0)-13,{size:13.5,color:'#0f766e',align:'left',bold:true,bg:'rgba(255,255,255,.9)',pad:4});
+      Gfx.ramp(g,[SX(xE+dx),SY(dy)],[SX(xE),SY(0)],SX(xE+dx),warmR);
+      /* α 标注放进坡面三角形内部：坡脚外侧要留给摩擦力标注 */
+      Gfx.text(g,'α = '+p.alpha+'°',
+        (SX(xE)+SX(xE+dx))/2+Math.sin(gg.al)*26, (SY(0)+SY(dy))/2+Math.cos(gg.al)*26,
+        {size:13.5,color:'#0f766e',align:'center',bold:true,bg:'rgba(255,255,255,.92)',pad:4});
     }else{
       Gfx.text(g,'α = '+p.alpha+'°（水平跑道）',SX(xE)+14,SY(0)-13,{size:13.5,color:'#0f766e',align:'left',bold:true,bg:'rgba(255,255,255,.9)',pad:4});
     }
@@ -2920,6 +2946,28 @@ Lab.define({
       else if(s.u<gg.L1 && below<=SY(0)-28){ lx=P.sx; ly=below; la='center'; }  /* 左斜面同样放球下方：左上角留给「右侧最高 h′」标签 */
       else { lx=(P.sx+ex)/2+12; ly=(P.sy+ey)/2-8; la='left'; }
       Gfx.text(g,lbl,lx,ly,{size:13,color:'#c2410c',bold:true,align:la,bg:'rgba(255,247,237,.95)',pad:4});
+    }
+    /* 摩擦力：画在球当前所在的那一段上（斜面上同样有摩擦），方向与运动相反 */
+    if(p.mu>0.001 && Math.abs(s.v)>0.05){
+      let tx,ty,cg;
+      if(s.u<gg.L1){ tx=gg.cosB; ty=-gg.sinB; cg=gg.cosB; }
+      else if(s.u<gg.L1+gg.L0 || gg.flat){ tx=1; ty=0; cg=1; }
+      else { tx=gg.cosA; ty=gg.sinA; cg=gg.cosA; }
+      const sgn=s.v>0?1:-1;
+      const f=p.mu*p.m*p.g*cg, len=Math.min(80,26+f*5);
+      const fx0=P.sx-tx*sgn*(P.r+4), fy0=P.sy+ty*sgn*(P.r+4);
+      let fx1=fx0-tx*sgn*len, fy1=fy0+ty*sgn*len;
+      /* 箭头超出内容框就等比缩短（贴到坡顶时不会画到框外） */
+      const boxL=gg.box[0]+6;
+      if(fx1<boxL){ const k=(boxL-fx0)/Math.max(1e-6,fx1-fx0); fx1=fx0+(fx1-fx0)*k; fy1=fy0+(fy1-fy0)*k; }
+      Gfx.arrow(g,fx0,fy0,fx1,fy1,'#ea580c',2.8,10);
+      /* 摩擦力标注用统一的标签避让机制，自动避开 h′/α/速度等已有文字框 */
+      const lbl='f = '+fmt(f,2)+' N';
+      g.save(); g.font='700 12px "Microsoft YaHei","PingFang SC",sans-serif';
+      const lw=g.measureText(lbl).width+8; g.restore();
+      const lp=Gfx.place((fx0+fx1)/2,(fy0+fy1)/2,15,lw,21,gg.box[2],gg.box[3]);
+      Gfx.text(g,lbl,lp.x,lp.y,{size:12,color:'#c2410c',bold:true,align:lp.align,
+        bg:'rgba(255,255,255,.94)',border:'#fdba74',pad:4});
     }
     /* 状态卡（固定在画面顶部居中，不随小球移动） */
     let st;
