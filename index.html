@@ -2921,6 +2921,7 @@ Lab.define({
       let lx,ly,la;
       if(onRight && below<=SY(0)-28){ lx=P.sx; ly=below; la='center'; }
       else if(ex+104>boxR){ lx=P.sx+P.r; ly=P.sy-P.r-15; la='right'; }
+      else if(s.u<gg.L1 && below<=SY(0)-28){ lx=P.sx; ly=below; la='center'; }  /* 左斜面同样放球下方：左上角留给「右侧最高 h′」标签 */
       else { lx=(P.sx+ex)/2+12; ly=(P.sy+ey)/2-8; la='left'; }
       Gfx.text(g,lbl,lx,ly,{size:13,color:'#c2410c',bold:true,align:la,bg:'rgba(255,247,237,.95)',pad:4});
     }
