@@ -388,7 +388,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.24，构建于 2026-12-13 21:30">版本 <b>v1.24</b> · 2026-12-13</span>
+  <span class="ver" title="版本 v1.25，构建于 2026-12-13 22:20">版本 <b>v1.25</b> · 2026-12-13</span>
 </footer>
 
 <script>
@@ -2702,25 +2702,34 @@ Lab.define({
 });
 
 /* ============ 12. 伽利略斜面：力不是维持运动的原因 ============ */
-/* 统一几何：按「左斜面 + 水平段 + 右斜面」的世界总宽自适应 px，
-   让两侧斜面（含 α=0 的水平跑道）全程留在同一视野里，不再用相机跟随。
-   内容外接框紧贴图形（宽度与其它模型同一量级 ~580 的设计单位），文字大小才不会被缩掉。 */
+/* 统一几何：以 α=15°（图二参数）时的左侧斜面大小为**基准**。
+   - α ≥ 15°：px 固定 = 基准值，调 α 只改变右侧斜面的长短与陡缓，左斜面大小完全不动；
+   - α < 15° ：右侧斜面要升到同样的 h 会变得很长、超出视野，此时整体等比缩小（不是平移追踪），
+     把整段轨道一次装进画面，小球始终不会跑出视野；
+   - α ≤ 3° ：右侧按水平跑道处理（跑道长度与 α=15° 时的横向长度相同，正好填满视野）。
+   内容外接框宽度固定（约 570 设计单位，与其它模型同量级），画面在框内水平居中。 */
 function galileoGeom(p){
   const BETA=Math.PI/6;
   const sinB=Math.sin(BETA), cosB=Math.cos(BETA), tanB=Math.tan(BETA);
   const L1=p.h/sinB, L0=0.40*p.h;                       /* 左斜面长、水平段长 */
   const al=p.alpha*Math.PI/180, sinA=Math.sin(al), cosA=Math.cos(al);
-  const flat=sinA<=0.02;                                /* α≈0：右侧是水平跑道，没有坡 */
+  const flat=p.alpha<=3;                                /* α≤3°：右侧按水平跑道处理 */
   const L2=flat?1e4:(p.h/sinA)*1.06;                    /* 右斜面：刚好能让小球升到 h 略有余量 */
-  const Rv=flat?2.6*p.h:L2*cosA;                        /* 视野内右侧横向长度（水平跑道 / 坡长投影） */
+  /* 以 h 为单位的基准（α=15°）：左斜面 + 水平段 + 右斜面到 h 的横向总长 */
+  const xBaseU=cosB/sinB+0.40;                          /* 2.1321 */
+  const REF_RV=1.06*Math.cos(Math.PI/12)/Math.sin(Math.PI/12);   /* 3.9561：α=15° 时右侧横向长度 */
+  const REF_WW=xBaseU+REF_RV;                           /* 6.0882 */
   const xBase=L1*cosB+L0;
+  const Rv=flat?REF_RV*p.h:L2*cosA;                     /* 视野内右侧横向长度 */
   const worldW=xBase+Rv;                                /* 视野内世界总宽 */
   const maxY=Math.max(p.h, flat?0:L2*sinA);
-  const originX=42, availW=506, TOP=12, TEXT_H=112, FOOT=52;
-  let px=Math.min(availW/Math.max(0.1,worldW), 300/Math.max(0.2,maxY));
-  px=Math.max(px,6);
+  const BOXL=10, availW=506, PAD=32, TOP=12, TEXT_H=112, FOOT=52;
+  const pxRef=availW/(REF_WW*p.h);                      /* 基准比例：左斜面像素高度恒为 REF 时的 px */
+  const px=Math.max(4,Math.min(pxRef, availW/Math.max(0.1,worldW)));
+  const worldPx=worldW*px;
+  const originX=BOXL+PAD;                               /* 左斜面左端固定在框内同一位置，调 α 时它不动 */
   const groundY=TOP+TEXT_H+maxY*px;                     /* 顶部留出三行说明的空间 */
-  const box=[originX-32, TOP, originX+worldW*px+32, groundY+FOOT];
+  const box=[BOXL, TOP, BOXL+availW+2*PAD, groundY+FOOT];
   const statusX=(box[0]+box[2])/2;
   const statusY=TOP+22, conclY=TOP+50, tipY=TOP+76;     /* 三行说明固定在画面顶部 */
   return {BETA,sinB,cosB,tanB,L1,L0,L2,Rv,flat,al,sinA,cosA,xBase,worldW,maxY,groundY,originX,px,
@@ -2770,14 +2779,14 @@ Lab.define({
       E0:p.m*p.g*p.h,Ep:0,Ek:0,E:0,Q:0,
       geo:{px:G.px,sinB:G.sinB,cosB:G.cosB,tanB:G.tanB,BETA:G.BETA,L1:G.L1,L0:G.L0,L2:G.L2,Rv:G.Rv,
         flat:G.flat,al:G.al,sinA:G.sinA,cosA:G.cosA,groundY:G.groundY,originX:G.originX,xBase:G.xBase,
-        worldW:G.worldW,maxY:G.maxY,statusX:G.statusX,statusY:G.statusY,conclY:G.conclY,tipY:G.tipY}};
+        worldW:G.worldW,maxY:G.maxY,statusX:G.statusX,statusY:G.statusY,conclY:G.conclY,tipY:G.tipY,box:G.box}};
     this.recalc(s,p); return s;
   },
   recalc:function(s,p){
     const gg=s.geo, u=s.u;
     let y;
     if(u<gg.L1) y=p.h-u*gg.sinB;
-    else if(u<gg.L1+gg.L0) y=0;
+    else if(u<gg.L1+gg.L0 || gg.flat) y=0;   /* α≤3° 时跑道画成水平，物理也按水平算，避免凭空增势能 */
     else y=(u-gg.L1-gg.L0)*gg.sinA;
     y=Math.max(0,y); s.y=y;
     if(u>=gg.L1+gg.L0){ s.hRight=Math.max(s.hRight,y); s.tRight=Math.max(s.tRight,u-gg.L1-gg.L0); }
@@ -2832,8 +2841,9 @@ Lab.define({
     let xm,ym,nx,ny;
     if(u<g.L1){ xm=u*g.cosB; ym=p.h-u*g.sinB; nx=g.sinB; ny=g.cosB; }
     else if(u<g.L1+g.L0){ xm=g.L1*g.cosB+(u-g.L1); ym=0; nx=0; ny=1; }
+    else if(g.flat){ xm=g.xBase+(u-g.L1-g.L0); ym=0; nx=0; ny=1; }   /* 水平跑道画成水平 */
     else { const t=u-g.L1-g.L0; xm=g.xBase+t*g.cosA; ym=t*g.sinA; nx=-g.sinA; ny=g.cosA; }
-    const rp=Lab.clamp(0.055*g.px,9,17);
+    const rp=Lab.clamp(0.10*p.h*g.px,5,17);      /* 随左斜面像素高度等比缩放，缩小时小球不会显得过大 */
     return {sx:g.originX+xm*g.px+nx*rp, sy:g.groundY-ym*g.px-ny*rp,
       xm:xm, ym:ym, r:rp, nx:nx, ny:ny};
   },
@@ -2857,7 +2867,7 @@ Lab.define({
     const gg=s.geo, px=gg.px, gy=gg.groundY, ox=gg.originX;
     const SX=function(xm){ return ox+xm*px; };
     const SY=function(ym){ return gy-ym*px; };
-    const xL=gg.L1*gg.cosB, xE=xL+gg.L0, rightEdge=SX(gg.worldW)+30;
+    const xL=gg.L1*gg.cosB, xE=xL+gg.L0, rightEdge=gg.box[2]-8;   /* 地面铺满内容框，α 大时右侧不留突兀空白 */
     /* 高度虚线的右端点：右斜面表面正好升到 h 的位置（α≈0 时就是跑道末端） */
     const xTop=gg.flat?gg.worldW:xE+gg.Rv/1.06;
     /* 地面 */
@@ -2898,7 +2908,7 @@ Lab.define({
       else if(s.u<gg.L1+gg.L0 || gg.flat){tx=1;ty=0;}
       else {tx=gg.cosA;ty=gg.sinA;}
       const sgn=s.v>0?1:-1, len=Math.min(120,24+Math.abs(s.v)*9);
-      const boxR=SX(gg.worldW)+28;
+      const boxR=gg.box[2]-6;
       const x0=P.sx+tx*sgn*(P.r+3), y0=P.sy-ty*sgn*(P.r+3);
       let ex=x0+tx*sgn*len, ey=y0-ty*sgn*len;
       if(ex>boxR-4){ const k=Math.max(0,(boxR-4-x0)/Math.max(1e-6,ex-x0)); ex=x0+(ex-x0)*k; ey=y0+(ey-y0)*k; }
