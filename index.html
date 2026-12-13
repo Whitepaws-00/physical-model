@@ -400,7 +400,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.32，构建于 2026-12-14 01:30">版本 <b>v1.32</b> · 2026-12-14</span>
+  <span class="ver" title="版本 v1.33，构建于 2026-12-14 02:20">版本 <b>v1.33</b> · 2026-12-14</span>
 </footer>
 
 <script>
@@ -2732,28 +2732,30 @@ Lab.define({
 /* ============ 11. 蹦床：重力势能 ↔ 动能 ↔ 弹性势能 ============ */
 Lab.define({
   id:'trampoline', name:'蹦床', tag:'重力势能 ↔ 弹性势能（补充）',
-  content:[70, 22, 890, 492],
+  content:[52, 14, 906, 492],
   intro:'人从高处落到蹦床上，床面下陷储存弹性势能，再把人弹起。可调下落高度、人的质量、蹦床劲度系数与阻尼。',
   params:[
     {k:'g',  label:'重力环境 g', type:'select', v:10, options:Lab.G_OPTIONS},
     {k:'m',  label:'人的质量 m', min:20,max:100,step:5,v:50,unit:'kg'},
     {k:'h',  label:'下落高度 h', min:0.5,max:4,step:0.1,v:1.5,unit:'m'},
-    {k:'k',  label:'蹦床劲度 k', min:500,max:3000,step:100,v:1500,unit:'N/m'},
+    {k:'k',  label:'蹦床劲度 k', min:1000,max:12000,step:100,v:3000,unit:'N/m',note:'k 越大床面越硬、下陷越浅'},
     {k:'b',  label:'阻尼 b', min:0,max:400,step:20,v:80,unit:'N·s/m',dec:0,note:'模拟蹦床内耗与空气阻力'}
   ],
   formulas:['E<sub>p</sub> = mg(h+y)','E<sub>k</sub> = ½mv²','E<sub>弹</sub> = ½ky²','F<sub>弹</sub> = ky','E<sub>p</sub>+E<sub>k</sub>+E<sub>弹</sub>+Q = E₀'],
   barLegend:'空中只有重力势能和动能；接触床面后床下陷 y，弹性势能 ½ky² 增大，把人弹回。无阻尼时三者之和守恒。',
   tips:[
     '人在<b>空中最高点</b>势能最大、动能为零；<b>刚接触床面</b>速度最大、动能最大；<b>床面最低点</b>弹性势能最大、速度为零。',
-    '床面下陷 y 时弹力 <b>F = ky</b>：k 越大床越"硬"、下陷越浅，反之越软陷得越深。',
+    '床面下陷 y 时弹力 <b>F = ky</b>：k 越大床越"硬"、下陷越浅，反之越软陷得越深（k 的可调范围 1000～12000 N/m，够把「软」和「硬」都演示出来）。',
     '没有阻尼时人会一直弹到原来高度，总机械能守恒；加入阻尼后每次弹起高度降低，最后静止在床面上。',
     '静止时 <b>ky = mg</b>，床面下陷 y = mg/k——这是蹦床的静平衡位置。',
+    '最大下陷由能量关系 <b>½ky² = mg(h+y)</b> 决定，比静平衡下陷大得多；画面比例同时照顾「下落高度」和「最大下陷」，<b>人落到最低点也不会钻到地面以下</b>。',
     '能量图以<b>床面为高度起点</b>；床面下陷后人的重心低于起点，重力势能记为负值，不影响能量转化关系。'
   ],
   questions:[
     '把蹦床劲度 k 加倍，床面最大下陷深度怎么变？弹性势能最大值怎么变？',
     '把阻尼 b 调到 0，人能弹回原高度吗？加上阻尼后呢？',
-    '人静止时床面下陷多少？用 mg/k 算一算。'
+    '人静止时床面下陷多少？用 mg/k 算一算。',
+    '同一个人从 1.5 m 高处落到蹦床上，k 调大到原来的 4 倍，最大下陷深度大约变成原来的几分之几？'
   ],
   charts:[
     {name:'能量',unit:'J',get:function(s,p){
@@ -2765,10 +2767,14 @@ Lab.define({
   continuous:true,
   demo:function(s,p){ return Math.min(14,Math.max(5,8+p.b/80)); },
   init:function(p){
-    const yMax=p.h+Math.min(1.2,p.m*p.g/p.k)+0.4;
-    const px=Math.min(320/yMax,380);
+    const mg=p.m*p.g;
+    /* 动态最大下陷：½ky² = mg(h+y) ⇒ y = [mg + √(m²g² + 2kmgh)]/k
+       （注意这比静平衡下陷 mg/k 大得多，画面比例必须按它来算） */
+    const yMax=(mg+Math.sqrt(mg*mg+2*p.k*mg*p.h))/p.k;
+    /* 每米多少像素：既要让「下落高度 h」放得下，也要让「最大下陷」不越过地面 */
+    const px=Math.min(165/p.h,190/yMax,330);
     const s={t:0,y:-p.h,v:0,done:false,
-      geo:{x0:430,px:px,bedY:400,yMax:yMax},Ep:0,Ek:0,Ee:0,E:0,Q:0,E0:0};
+      geo:{x0:430,px:px,bedY:250,groundY:470,yMax:yMax},Ep:0,Ek:0,Ee:0,E:0,Q:0,E0:0};
     this.recalc(s,p); s.E0=s.E; return s;
   },
   recalc:function(s,p){
@@ -2781,13 +2787,18 @@ Lab.define({
     s.Q=Math.max(0,s.E0-s.E);
   },
   step:function(s,p,dt){
+    /* 细分积分：床面弹簧振荡较快，单步 dt 偏大会让能量出现可见漂移 */
+    const NS=8, h=dt/NS;
+    for(let i=0;i<NS;i++) this.sub(s,p,h);
+    this.recalc(s,p);
+  },
+  sub:function(s,p,dt){
     /* y 向下为正；床接触(y>=0)时弹力 -ky */
     let F=p.m*p.g;
     if(s.y>=0) F-=p.k*s.y;
     F-=p.b*s.v*(s.y>=0?1:0.15);
     s.v+=F/p.m*dt;
     s.y+=s.v*dt;
-    this.recalc(s,p);
   },
   barMax:function(s){ return s.E0*1.05||1; },
   readout:function(s,p){
@@ -2814,29 +2825,30 @@ Lab.define({
   drag:{
     pos:function(s,p){ return {x:s.geo.x0,y:s.geo.bedY+s.y*s.geo.px,r:20}; },
     set:function(s,p,x,y,keepInit,noVel){
-      const gg=s.geo, ny=Lab.clamp((y-gg.bedY)/gg.px,-gg.yMax,0.6);
+      /* 上限只到动态最大下陷（再往下人就到地面以下了），下限允许拖到落点之上 */
+      const gg=s.geo, ny=Lab.clamp((y-gg.bedY)/gg.px,-(p.h+0.4),gg.yMax*0.95);
       s.y=ny;
       if(keepInit){ this.recalc(s,p); }
       else { s.v=0; s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0; s.done=false; }
     }
   },
   draw:function(g,s,p,D){
-    const gg=s.geo, x0=gg.x0, px=gg.px, bedY=gg.bedY;
+    const gg=s.geo, x0=gg.x0, px=gg.px, bedY=gg.bedY, gy=gg.groundY;
     const personY=bedY+s.y*px;
-    /* 支架腿 */
-    Gfx.line(g,x0-140,bedY+30,x0-110,bedY+96,'#64748b',6);
-    Gfx.line(g,x0+140,bedY+30,x0+110,bedY+96,'#64748b',6);
-    Gfx.ground(g,60,bedY+96,760,14,'#94a3b8',0);
+    /* 支架腿：床面离地较高，脚最低点也不会没入地面 */
+    Gfx.line(g,x0-150,bedY+24,x0-116,gy,'#64748b',6);
+    Gfx.line(g,x0+150,bedY+24,x0+116,gy,'#64748b',6);
+    Gfx.ground(g,60,gy,760,14,'#94a3b8',0);
     /* 床面：下陷时画成 V 形 */
     const dip=Math.max(0,s.y*px);
     g.save(); g.strokeStyle='#0d9488'; g.lineWidth=5; g.lineCap='round';
-    g.beginPath(); g.moveTo(x0-140,bedY); g.lineTo(x0,bedY+dip); g.lineTo(x0+140,bedY); g.stroke();
+    g.beginPath(); g.moveTo(x0-150,bedY); g.lineTo(x0,bedY+dip); g.lineTo(x0+150,bedY); g.stroke();
     g.strokeStyle='rgba(13,148,136,.35)'; g.lineWidth=2;
-    g.beginPath(); g.moveTo(x0-140,bedY-4); g.lineTo(x0,bedY+dip-4); g.lineTo(x0+140,bedY-4); g.stroke();
+    g.beginPath(); g.moveTo(x0-150,bedY-4); g.lineTo(x0,bedY+dip-4); g.lineTo(x0+150,bedY-4); g.stroke();
     g.restore();
     /* 高度参考线 */
-    Gfx.dashed(g,x0-150,bedY-p.h*px,x0-90,bedY-p.h*px,'#94a3b8',1.2,[5,5]);
-    Gfx.text(g,'h='+fmt(p.h,1)+'m',x0-160,bedY-p.h*px,{size:12,color:'#64748b',align:'right'});
+    Gfx.dashed(g,x0-160,bedY-p.h*px,x0-100,bedY-p.h*px,'#94a3b8',1.2,[5,5]);
+    Gfx.text(g,'h='+fmt(p.h,1)+'m',x0-170,bedY-p.h*px,{size:12,color:'#64748b',align:'right'});
     /* 人：空中伸直；触床后屈膝缓冲、重心随髋部下沉。脚始终站在床面 V 尖端 */
     g.save();
     const restY=Math.max(0.001,p.m*p.g/p.k);             /* 静平衡下陷量，作为屈膝参考尺度 */
