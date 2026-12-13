@@ -400,7 +400,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.33，构建于 2026-12-14 02:20">版本 <b>v1.33</b> · 2026-12-14</span>
+  <span class="ver" title="版本 v1.34，构建于 2026-12-14 03:10">版本 <b>v1.34</b> · 2026-12-14</span>
 </footer>
 
 <script>
@@ -2604,9 +2604,23 @@ Lab.define({
 });
 
 /* ============ 10. 蹦极：重力势能 → 动能 + 弹性势能 ============ */
+/* 蹦极几何：跳台在 top，地面在 top+H·px（跳台下方 H 米）。
+   画面比例同时照顾「绳原长线」与「地面」，保证整段运动都在画内。 */
+function bungeeGeom(p){
+  const top=70;
+  const span=p.H+Math.min(6,p.m*p.g/p.k)+1;
+  const px=Math.min(360/span,420);
+  const groundY=top+p.H*px;              /* 地面 */
+  return {top:top,px:px,span:span,groundY:groundY,box:[70,22,890,groundY+54]};
+}
+/* 最低点定格时长（秒）：让「最低点速度为零」在画面上看得见 */
+const BUNGEE_HOLD=0.12;
+/* 地面缓冲垫（安全网）：软弹簧 + 阻尼，接触后平滑减速、速度平滑过零，不会出现竖直突跳 */
+const BUNGEE_KG=12000, BUNGEE_CG=260;
+
 Lab.define({
   id:'bungee', name:'蹦极', tag:'重力势能 → 动能 + 弹性势能（补充）',
-  content:[70, 22, 890, 492],
+  content:function(p){ return bungeeGeom(p).box; },
   intro:'人从高处跳下，弹性绳超过原长后被拉伸，把人拉住又弹起。重力势能→动能→弹性势能反复转化，可调绳长、劲度系数与阻尼。',
   params:[
     {k:'g',  label:'重力环境 g', type:'select', v:10, options:Lab.G_OPTIONS},
@@ -2620,14 +2634,17 @@ Lab.define({
   barLegend:'起跳时只有重力势能。绳未拉直前势能转动能；绳拉直后弹性势能迅速增大，把人拉住。绿色总机械能减去内能后守恒。',
   tips:[
     '<b>绳拉直前</b>（下落 ≤ L₀）只受重力，近似自由落体；<b>绳拉直后</b>弹力 k·Δl 逐渐增大，到最低点弹力大于重力，人开始反弹。',
-    '最低点处 <b>速度为零、弹性势能最大</b>；此时重力势能最小，弹力最大。',
+    '最低点处 <b>速度为零、弹性势能最大</b>；此时重力势能最小，弹力最大。<b>最低点会自动定格 0.12 s</b>（位置不动、速度读数显示「v = 0.00 m/s · 静止」），就是为了把这一瞬间看清楚。',
+    '画面下方画出了<b>地面</b>（跳台下方 H 米），右侧读数里的<b>「离地余量」</b>实时显示人离地面还有多远：绳越软（k 越小）、人越重，余量越小；余量变成 0 就说明<b>人先撞到地面</b>了。',
+    '地面铺的是<b>缓冲垫</b>（软弹簧 + 阻尼）：落到地面后不是硬碰硬，而是被垫子慢慢顶回来，<b>速度平滑地过零</b>，所以速度曲线在最低点是圆润的谷底、不是竖直的突跳；被垫子吸收的动能变成内能（能量条上的「内能」会增加）。',
     '没有阻尼时人会在空中反复上下振动，总机械能守恒；真实蹦极靠阻尼把机械能变成内能，振幅逐渐减小最后停在悬挂点。',
     '最终静止时 <b>k·Δl = mg</b>，绳被拉长 Δl = mg/k——这就是为什么人最后会停在跳台下方一段距离处。'
   ],
   questions:[
     '把劲度系数 k 调大，最低点位置更高还是更低？弹性势能最大值怎么变？',
     '把阻尼 b 调到 0，人会一直弹下去吗？加上阻尼后呢？',
-    '人最终静止时绳伸长多少？用 mg/k 算一算，和读数对得上吗？'
+    '人最终静止时绳伸长多少？用 mg/k 算一算，和读数对得上吗？',
+    '把质量调到 100 kg 或把 k 调到最小，看「离地余量」会不会变成 0？触地时发生了什么？'
   ],
   charts:[
     {name:'能量',unit:'J',get:function(s,p){
@@ -2639,10 +2656,11 @@ Lab.define({
   continuous:true,
   demo:function(s,p){ return Math.min(16,Math.max(6,10+p.b/40)); },
   init:function(p){
-    const span=p.H+Math.min(6,p.m*p.g/p.k)+1;
-    const px=Math.min(360/span,420);
+    const gg=bungeeGeom(p);
     const s={t:0,x:0,v:0,done:false,
-      geo:{x0:430,px:px,top:70,span:span},Ep:0,Ek:0,Ee:0,E:0,Q:0,E0:0,dl:0};
+      holdT:0,holdKind:'',Qw:0,
+      geo:{x0:430,px:gg.px,top:gg.top,span:gg.span,groundY:gg.groundY},
+      Ep:0,Ek:0,Ee:0,Ee2:0,E:0,Q:0,E0:0,dl:0};
     this.recalc(s,p); s.E0=s.E; return s;
   },
   recalc:function(s,p){
@@ -2650,25 +2668,46 @@ Lab.define({
     s.Ep=p.m*p.g*Math.max(0,p.H-s.x);
     s.Ek=0.5*p.m*s.v*s.v;
     s.Ee=0.5*p.k*s.dl*s.dl;
-    s.E=s.Ep+s.Ek+s.Ee;
-    s.Q=Math.max(0,s.E0-s.E);
+    s.Ee2=s.x>p.H?0.5*BUNGEE_KG*(s.x-p.H)*(s.x-p.H):0;   /* 地面缓冲垫的弹性势能 */
+    s.E=s.Ep+s.Ek+s.Ee+s.Ee2;
+    s.Q=s.Qw;
   },
   step:function(s,p,dt){
-    /* x 向下为正；重力 +mg，弹力 -k·dl（绳拉直后），阻尼 -b·v */
+    /* 细分积分：单步太大会让机械能读数出现可见抖动，这里每帧再分 16 小步 */
+    const NS=16, h=dt/NS;
+    for(let i=0;i<NS;i++) this.sub(s,p,h);
+    this.recalc(s,p);
+  },
+  sub:function(s,p,dt){
+    /* 定格：位置与速度都不变，只让时间走 —— 让「最低点速度为零」看得见 */
+    if(s.holdT>0){ s.holdT-=dt; if(s.holdT<=0) s.holdKind=''; return; }
+    /* x 向下为正；重力 +mg，绳的弹力 -k·dl，阻尼 -b·v */
     let F=p.m*p.g;
     if(s.x>p.L) F-=p.k*(s.x-p.L);
+    /* 地面缓冲垫：人落到地面以下一点点时，垫子软软地顶回来，速度平滑过零 */
+    let damp=p.b;
+    if(s.x>p.H){
+      F-=BUNGEE_KG*(s.x-p.H);
+      if(s.v>0){ F-=BUNGEE_CG*s.v; damp+=BUNGEE_CG; }
+    }
     F-=p.b*s.v;
+    s.Qw+=damp*s.v*s.v*dt;          /* 阻尼做功累计 = 内能（单调增加，不会忽有忽无） */
+    const v0=s.v, x0=s.x;
     s.v+=F/p.m*dt;
     s.x+=s.v*dt;
+    /* 最低点：竖直速度由正变负的那一瞬间 —— 位置回到速度仍为正的那一帧、速度归零并定格 0.12 s */
+    if(v0>0 && s.v<=0){
+      s.v=0; s.x=x0;
+      s.holdT=BUNGEE_HOLD;
+      s.holdKind=(s.x>=p.H-1e-6)?'touch':'bottom';
+    }
     if(s.x<0){ s.x=0; s.v=0; }
-    /* 触地保护：落到 H 处少量反弹，多余机械能在碰撞中转成内能，避免穿过地面 */
-    if(s.x>=p.H){ s.x=p.H; if(s.v>0) s.v=-s.v*0.25; }
-    this.recalc(s,p);
   },
   barMax:function(s){ return s.E0*1.05||1; },
   readout:function(s,p){
     return [
       ['已下落 x',fmt(s.x,2),'m'],
+      ['离地余量',fmt(Math.max(0,p.H-s.x),2),'m'],
       ['绳伸长 Δl',fmt(s.dl,2),'m'],
       ['速度 v',fmt(Math.abs(s.v),2),'m/s'],
       ['弹力 k·Δl',fmt(p.k*s.dl,0),'N'],
@@ -2676,6 +2715,7 @@ Lab.define({
       ['重力势能',fmt(s.Ep,0),'J'],
       ['动能',fmt(s.Ek,0),'J'],
       ['弹性势能',fmt(s.Ee,0),'J'],
+      ['缓冲垫势能',fmt(s.Ee2,0),'J'],
       ['机械能 E',fmt(s.E,0),'J'],
       ['内能 Q',fmt(s.Q,0),'J']
     ];
@@ -2683,6 +2723,7 @@ Lab.define({
   bars:function(s){
     const a=[{l:'重力势能',v:s.Ep,c:Lab.C.ep},{l:'动能',v:s.Ek,c:Lab.C.ek},{l:'弹性势能',v:s.Ee,c:Lab.C.ee},
              {l:'总机械能',v:s.E,c:Lab.C.total}];
+    if(s.Ee2>0.01) a.push({l:'缓冲垫势能',v:s.Ee2,c:'#06b6d4'});
     if(s.Q>0.01) a.push({l:'内能',v:s.Q,c:Lab.C.heat});
     return a;
   },
@@ -2693,18 +2734,23 @@ Lab.define({
       const gg=s.geo, nx=Lab.clamp((y-gg.top)/gg.px,0,gg.span);
       s.x=nx;
       if(keepInit){ this.recalc(s,p); }
-      else { s.v=0; s.E0=0; this.recalc(s,p); s.E0=s.E; s.Q=0; s.done=false; }
+      else { s.v=0; s.E0=0; s.holdT=0; s.holdKind=''; s.Qw=0; this.recalc(s,p); s.E0=s.E; s.Q=0; s.done=false; }
     }
   },
   draw:function(g,s,p,D){
-    const gg=s.geo, x0=gg.x0, px=gg.px, top=gg.top;
+    const gg=s.geo, x0=gg.x0, px=gg.px, top=gg.top, gy=gg.groundY;
     const py=top+s.x*px, topY=top, eqY=top+p.L*px;
     /* 跳台 */
     Gfx.ground(g,x0-120,top-16,240,16,'#64748b');
     Gfx.text(g,'跳台 H='+fmt(p.H,0)+'m',x0-128,top-24,{size:12.5,color:'#64748b',align:'right'});
-    /* 绳原长参考线 */
-    Gfx.dashed(g,x0-40,eqY,x0+70,eqY,'#94a3b8',1.2,[5,5]);
-    Gfx.text(g,'绳拉直',x0-48,eqY,{size:12,color:'#7c3aed',align:'right'});
+    /* 地面缓冲垫：跳台下方 H 米。画出来，触地才看得见；人陷入垫子里也看得见 */
+    Gfx.ground(g,70,gy,820,52,'#94a3b8',0);
+    Gfx.text(g,'地面缓冲垫',82,gy+26,{size:11.5,color:'#64748b'});
+    /* 绳原长参考线（绳比跳台还长时不必画，绳根本来不及拉直） */
+    if(eqY<gy-4){
+      Gfx.dashed(g,x0-40,eqY,x0+70,eqY,'#94a3b8',1.2,[5,5]);
+      Gfx.text(g,'绳拉直',x0-48,eqY,{size:12,color:'#7c3aed',align:'right'});
+    }
     /* 弹性绳 */
     if(s.x>0){
       const natPx=p.L*px;
@@ -2720,8 +2766,16 @@ Lab.define({
     g.restore();
     /* 伸长标注 */
     if(s.dl>0.05) Gfx.dimV(g,eqY,py,x0+52,'Δl='+fmt(s.dl,2)+'m',Lab.C.ee);
+    /* 离地余量标注 */
+    if(s.x<p.H-0.4) Gfx.dimV(g,py,gy,x0-52,'离地 '+fmt(p.H-s.x,2)+'m',Lab.C.sub);
     /* 状态卡 */
-    let st=s.dl<=0?'绳未拉直：近似自由落体':(Math.abs(s.v)<0.1?'最低点：弹性势能最大':(s.v>0?'继续下落：势能→动能+弹性势能':'反弹上升'));
+    let st;
+    if(s.holdKind==='touch') st='触地缓冲：速度为零 —— 地面缓冲垫把动能吸收掉（定格观察）';
+    else if(s.holdKind==='bottom') st='最低点：速度为零 —— 动能全部变成弹性势能（定格观察）';
+    else if(s.x>p.H-1e-6) st='地面缓冲中：缓冲垫软软地顶回来，速度平滑过零';
+    else if(s.dl<=0) st='绳未拉直：近似自由落体';
+    else if(s.v>0) st='继续下落：势能 → 动能 + 弹性势能';
+    else st='反弹上升：动能 → 势能 + 弹性势能';
     Gfx.text(g,st,660,40,{info:1,size:15,color:Lab.C.ink,align:'center',bold:true,bg:'#f1f5fd',border:'#dbe4f0',pad:9});
     Gfx.text(g,s.dl>0?'弹力 = k·Δl = '+fmt(p.k*s.dl,0)+' N vs 重力 = '+fmt(p.m*p.g,0)+' N':'自由落体阶段：v = √(2gx)',660,68,
       {info:1,size:13.5,color:'#0f766e',align:'center'});
