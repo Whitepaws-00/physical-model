@@ -388,7 +388,7 @@ footer .ver b{font-weight:600;color:#7d8ca8;}
 <footer>
   <span>单文件离线运行 · 无外部依赖 · 可直接拷贝到教室电脑或 U 盘</span>
   <span class="fsep">·</span>
-  <span class="ver" title="版本 v1.25，构建于 2026-12-13 22:20">版本 <b>v1.25</b> · 2026-12-13</span>
+  <span class="ver" title="版本 v1.26，构建于 2026-12-13 22:25">版本 <b>v1.26</b> · 2026-12-13</span>
 </footer>
 
 <script>
@@ -2297,8 +2297,8 @@ Lab.define({
     /* 释放高度参考线 */
     Gfx.dashed(g,cx-120,gy-p.h*px,cx+90,gy-p.h*px,'#94a3b8',1.2,[5,5]);
     Gfx.text(g,'h = '+fmt(p.h,1)+' m',cx-130,gy-p.h*px,{size:13,color:'#64748b',align:'right'});
-    /* 高度标注 */
-    if(s.y>0.02) Gfx.dimV(g,by,gy,cx+64,'h = '+fmt(s.y,2)+' m',Lab.C.ep);
+    /* 高度标注：标签放在标尺线右边（球在标尺线左侧，标签朝左会压住小球） */
+    if(s.y>0.02) Gfx.dimV(g,by,gy,cx+64,'h = '+fmt(s.y,2)+' m',Lab.C.ep,'right');
     /* 下落轨迹（虚线） */
     Gfx.dashed(g,cx,gy-p.h*px,cx,gy,'#cbd5e1',1.5,[6,8]);
     /* 小球 */
@@ -2307,12 +2307,8 @@ Lab.define({
     grd.addColorStop(0,'#93c5fd'); grd.addColorStop(1,'#2563eb');
     g.fillStyle=grd; g.fill(); g.strokeStyle='#1e40af'; g.lineWidth=2.5; g.stroke(); g.restore();
     Gfx.text(g,fmt(p.m,1)+'kg',cx,by,{size:11,color:'#fff',align:'center',bold:true});
-    /* 速度矢量 */
-    if(Math.abs(s.v)>0.3){
-      const dir=s.v>0?1:-1, len=Math.min(80,Math.abs(s.v)*6);
-      Gfx.arrow(g,cx,by-26,cx,by-26+dir*len,Lab.C.ek,3,10);
-      Gfx.text(g,'v='+fmt(Math.abs(s.v),1)+'m/s',cx+10,by-26+dir*len/2,{size:12,color:'#c2410c'});
-    }
+    /* 速度矢量由统一的「物体旁速度标签」绘制（drawVelTag）：它按 v 的正负自动决定箭头朝上还是朝下，
+       方向永远正确，也不会与本模型再画第二支箭头造成重复、方向打架。 */
     /* 状态卡 */
     let st=s.done?'落地静止：重力势能全部变成内能':(Math.abs(s.v)<0.05?'最高点：势能最大，动能为 0':(s.v>0?'加速下落：重力势能 → 动能':'反弹上升：动能 → 重力势能'));
     Gfx.text(g,st,660,40,{info:1,size:15,color:Lab.C.ink,align:'center',bold:true,bg:'#f1f5fd',border:'#dbe4f0',pad:9});
@@ -2964,10 +2960,11 @@ Lab.define({
     {k:'forces',label:'显示受力箭头',type:'switch',v:true,live:true}
   ],
   formulas:['E<sub>弹</sub> = ½kx²','E<sub>k</sub> = ½mv²','E<sub>p</sub> = mgh','弹力做正功：E<sub>弹</sub> → E<sub>k</sub>','光滑：E<sub>弹</sub> = E<sub>k</sub> + E<sub>p</sub>'],
-  barLegend:'条形图满格 = 释放前的总机械能（弹性势能）。A 水平面：弹性势能全部变成动能；B 斜面：弹性势能先变动能、再变重力势能。有摩擦时一部分变成内能。',
+  barLegend:'条形图满格 = 释放前的总机械能 E₀（弹性势能 + 重力势能）。A 水平面：弹性势能全部变成动能；B 斜面：弹性势能先变动能、再变重力势能。有摩擦时一部分变成内能。',
   tips:[
     'A 水平面：压缩的弹簧对小车做正功，<b>弹性势能减少、动能增加</b>；弹簧恢复原长后不再推小车，小车靠惯性匀速前进。',
     'B 斜面：弹簧把小车推上坡，<b>弹性势能 → 动能 → 重力势能</b>；到最高点后小车下滑，<b>重力势能 → 动能</b>。',
+    '弹簧装在小车尾部：它只会被<b>压缩</b>或回到<b>自然长度</b>，绝不会被拉长；恢复原长后弹簧就与小车脱离，不再推车。',
     '弹簧被压缩时，弹力方向与小车运动方向相同、做正功，所以弹性势能转化为其他形式的能。',
     '把 μ 调大，小车上升的高度变低、最终停下——机械能通过摩擦变成了内能，总能量仍然守恒。'
   ],
@@ -2987,29 +2984,38 @@ Lab.define({
   demo:function(s,p){ return p.scene==='B'?6:4; },
   init:function(p){
     const th = p.scene==='B' ? p.theta*Math.PI/180 : 0;
-    const L0=0.60;
-    const u0=Math.max(0.04,L0-p.x0);
-    const px = p.scene==='B'?168:186;
+    /* 弹簧自然长 L0 与「弹簧后端—挡板」的空隙 GAP（米）。
+       弹簧后端固定在轨道上距挡板 GAP 处，右端连在小车尾部：
+       弹簧长 = 小车尾部位置 − GAP，小车压过来就是压缩，推出去就是回弹，
+       长度永远不会超过自然长 L0 —— 与任务单配图一致（弹簧不与墙相连）。 */
+    const L0=0.80, GAP=0.20;
+    const u0=Math.max(0.04, L0+GAP-p.x0);
+    const px = p.scene==='B'?168:170;
+    const Umax = p.scene==='B' ? (L0+1.8) : 2.40;
     const geo = p.scene==='B'
-      ? {fx:150,fy:424,px:px,cw:104,ch:72,rampLen:(L0+1.9)*px,x2:0,sx:648,sy:182,sa:'right'}
+      ? {fx:150,fy:424,px:px,cw:104,ch:72,rampLen:Umax*px,x2:0,sx:648,sy:182,sa:'right'}
       : {fx:120,fy:372,px:px,cw:104,ch:72,rampLen:0,x2:636,sx:385,sy:226,sa:'center'};
-    const s={t:0,u:u0,v:0,done:false,L0:L0,u0:u0,th:th,Umax:L0+1.8,
-      Ee:0,Ek:0,Ep:0,E:0,Q:0,E0:0,h:0,geo:geo};
+    const s={t:0,u:u0,v:0,done:false,L0:L0,GAP:GAP,u0:u0,th:th,Umax:Umax,sprFree:false,c:p.x0,
+      Ee:0,Ek:0,Ep:0,E:0,Q:0,E0:0,h:0,hAbs:0,geo:geo};
     this.recalc(s,p); s.E0=s.E; return s;
   },
   recalc:function(s,p){
     const sinT=Math.sin(s.th);
-    const c=Math.max(0,s.L0-s.u);
+    /* 弹簧状态单调推进：被压缩 → 恢复原长后永久脱离小车（不再重新咬合），也绝不会被拉长 */
+    if(!s.sprFree && s.u>=s.L0+s.GAP-1e-9) s.sprFree=true;
+    const c = s.sprFree ? 0 : Math.max(0, s.L0+s.GAP-s.u);
+    s.c=c;
     s.Ee=0.5*p.k*c*c;
     s.Ek=0.5*p.m*s.v*s.v;
-    s.h=Math.max(0,s.u)*sinT;
-    s.Ep=p.m*p.g*s.h;
+    s.hAbs=Math.max(0,s.u)*sinT;                 /* 离轨道底端的高度：用于重力势能 */
+    s.h=Math.max(0,(s.u-s.u0))*sinT;             /* 相对出发点的上升高度：用于读数与曲线 */
+    s.Ep=p.m*p.g*s.hAbs;
     s.E=s.Ee+s.Ek+s.Ep;
     s.Q=Math.max(0,s.E0-s.E);
   },
   step:function(s,p,dt){
     const th=s.th, sinT=Math.sin(th), cosT=Math.cos(th);
-    const c=Math.max(0,s.L0-s.u);
+    const c = s.sprFree ? 0 : Math.max(0, s.L0+s.GAP-s.u);
     const Fs=p.k*c;                 /* 弹力，沿 +u 方向（只在压缩时推） */
     const Fg=p.m*p.g*sinT;          /* 沿 −u 方向的重力分量（斜面才有） */
     const Ffmax=p.mu*p.m*p.g*cosT;  /* 最大静/滑动摩擦 */
@@ -3023,13 +3029,14 @@ Lab.define({
     }
     s.v+=a*dt;
     s.u+=s.v*dt;
-    if(s.u<0){ s.u=0; if(s.v<0) s.v=0; }
+    /* 撞到挡板：停在挡板处并保留速度读数（与「到达轨道末端」同一处理，不虚增内能） */
+    if(s.u<0){ s.u=0; if(s.v<0){ s.done=true; } }
     if(s.u>s.Umax){ s.u=s.Umax; s.done=true; }   /* 到达轨道末端：演示窗口结束，保留速度、不虚增内能（与「人推箱子」一致） */
     this.recalc(s,p);
   },
   barMax:function(s){ return s.E0*1.05||1; },
   statusOf:function(s,p){
-    const c=Math.max(0,s.L0-s.u);
+    const c=s.c;
     if(p.scene==='A'){
       if(p.mu>0 && Math.abs(s.v)<0.02 && c<=0.02) return '已停止';
       if(c<=0.02) return '匀速前进';
@@ -3040,7 +3047,7 @@ Lab.define({
     return '折返点/静止';
   },
   readout:function(s,p){
-    const c=Math.max(0,s.L0-s.u);
+    const c=s.c;
     return [
       ['速度 v',fmt(Math.abs(s.v),2),'m/s'],
       ['弹簧压缩量 x',fmt(c,2),'m'],
@@ -3073,7 +3080,7 @@ Lab.define({
       const gg=s.geo, th=s.th;
       const dir={x:Math.cos(th),y:-Math.sin(th)};
       const proj=((x-gg.fx)*dir.x+(y-gg.fy)*dir.y)/gg.px;
-      const uMin=Math.max(0.04,s.L0-0.30), uMax=s.L0-0.05;
+      const uMin=Math.max(0.04,s.L0+s.GAP-0.30), uMax=s.L0+s.GAP-0.05;
       const nu=Lab.clamp(proj, uMin, uMax);
       const d=(nu>s.u)?1:(nu<s.u?-1:0);
       s.u=nu;
@@ -3084,7 +3091,7 @@ Lab.define({
         if(d!==0 && !noVel) s.v=d*sp;
         this.recalc(s,p);
       }else{
-        s.v=0; this.recalc(s,p); s.E0=s.E; s.Q=0; s.done=false;
+        s.v=0; s.sprFree=false; this.recalc(s,p); s.E0=s.E; s.Q=0; s.done=false;
       }
     }
   },
@@ -3102,46 +3109,60 @@ Lab.define({
       Gfx.ramp(g,[top.x,top.y],[fx,fy],top.x,warm);
       Gfx.text(g,'θ = '+p.theta+'°', top.x-6, fy-8, {size:13,color:'#0f766e',align:'right',bold:true,bg:'rgba(255,255,255,.9)',pad:4});
     }
-    /* 挡板 / 固定墙（竖直斜纹） */
-    Gfx.line(g, fx, fy, fx, fy-72, '#64748b', 8);
-    for(let yy=fy-72; yy<fy; yy+=13){ Gfx.line(g, fx-15, yy, fx, yy+12, '#94a3b8',1.6); }
-    /* 弹簧（沿轨道，从固定端到小车近端，外移一点贴在小车下半部） */
+    /* 挡板 / 固定墙：垂直于轨道（B 情形也垂直于斜面，与任务单配图一致） */
+    const wallTop={x:fx+nrm.x*74, y:fy+nrm.y*74};
+    Gfx.line(g, fx, fy, wallTop.x, wallTop.y, '#64748b', 8);
+    for(let t=8;t<=74;t+=13){
+      const a={x:fx+nrm.x*t, y:fy+nrm.y*t};
+      Gfx.line(g, a.x-dir.x*15-nrm.x*12, a.y-dir.y*15-nrm.y*12, a.x, a.y, '#94a3b8',1.6);
+    }
+    /* 弹簧：右端连在小车尾部，左端与挡板之间留出空隙（不与墙相连）；
+       长度 = 自然长 − 压缩量；小车越过自然长后弹簧停在自然长处，绝不会被拉长 */
     const springH=h*0.30;
-    const fsp={x:fx+nrm.x*springH, y:fy+nrm.y*springH};
-    const near={x:fx+dir.x*(s.u*px)+nrm.x*springH, y:fy+dir.y*(s.u*px)+nrm.y*springH};
-    const len=s.u*px;
-    const coils=Lab.clamp(Math.round(len/14),4,16);
-    Gfx.spring(g, fsp.x,fsp.y, near.x,near.y, {coils:coils, amp:11, lead:9, color:'#7c3aed', width:3.2});
+    const uRear=s.GAP;                                /* 弹簧后端（沿轨道的米数） */
+    const uFront=Math.min(s.u, s.GAP+s.L0);           /* 弹簧前端：超过自然长就停在自然长处 */
+    const lenM=Math.max(0,uFront-uRear);
+    const P0={x:fx+dir.x*(uRear*px)+nrm.x*springH, y:fy+dir.y*(uRear*px)+nrm.y*springH};
+    const P1={x:fx+dir.x*(uFront*px)+nrm.x*springH, y:fy+dir.y*(uFront*px)+nrm.y*springH};
+    const coils=Lab.clamp(Math.round(lenM*px/14),3,14);
+    Gfx.spring(g, P0.x,P0.y, P1.x,P1.y, {coils:coils, amp:11, lead:9, color:'#7c3aed', width:3.2});
     /* 压缩量标注 */
-    const c=Math.max(0,s.L0-s.u);
+    const c=s.c;
     if(c>0.005){
-      const mx=(fsp.x+near.x)/2+nrm.x*16, my=(fsp.y+near.y)/2+nrm.y*16;
+      const mx=(P0.x+P1.x)/2+nrm.x*16, my=(P0.y+P1.y)/2+nrm.y*16;
       Gfx.text(g,'x = '+fmt(c,2)+' m', mx,my,{size:12,color:'#6d28d9',align:'center',bg:'rgba(255,255,255,.9)',pad:3});
     }
     /* 小车 */
     const P=this.cartPos(s,p);
     Gfx.cart(g, P.x, P.y, w, h, -th, '#60a5fa');
+    /* 小车尾部的弹簧卡扣（与任务单配图一致） */
+    if(s.u<=s.GAP+s.L0+1e-9){
+      Gfx.line(g, P1.x, P1.y, P1.x+nrm.x*17, P1.y+nrm.y*17, '#7c3aed', 4.5);
+    }
     Gfx.text(g, 'm = '+fmt(p.m,1)+' kg', P.x+nrm.x*(h/2+13), P.y+nrm.y*(h/2+13),
       {size:12,color:'#1e3a8a',align:'center',bold:true,bg:'rgba(255,255,255,.92)',pad:3});
-    /* 受力箭头 */
+    /* 受力箭头：从车身边缘往外画，避免压在车体上 */
     if(p.forces){
       const Fs=p.k*c;
       if(Fs>0.5){
         const L=Math.min(96,Fs*1.6+16);
-        Gfx.arrow(g,P.x,P.y, P.x+dir.x*L, P.y+dir.y*L, '#7c3aed',3,10);
-        Gfx.text(g,'F弹='+fmt(Fs,0)+'N', P.x+dir.x*(L+4)+nrm.x*10, P.y+dir.y*(L+4)+nrm.y*10-12,
+        const ax=P.x+dir.x*(w/2+2), ay=P.y+dir.y*(w/2+2);
+        Gfx.arrow(g,ax,ay, ax+dir.x*L, ay+dir.y*L, '#7c3aed',3,10);
+        Gfx.text(g,'F弹='+fmt(Fs,0)+'N', ax+dir.x*(L+4)+nrm.x*12, ay+dir.y*(L+4)+nrm.y*12-10,
           {size:12,color:'#6d28d9',bold:true,bg:'rgba(255,255,255,.9)',pad:3});
       }
       if(p.mu>0 && Math.abs(s.v)>0.05){
         const ff=p.mu*p.m*p.g*Math.cos(th), L=Math.min(80,ff*1.6+12), sgn=Math.sign(s.v);
-        Gfx.arrow(g,P.x,P.y, P.x-dir.x*sgn*L, P.y-dir.y*sgn*L, '#ea580c',3,10);
-        Gfx.text(g,'f='+fmt(ff,0)+'N', P.x-dir.x*sgn*(L+4)-nrm.x*10, P.y-dir.y*sgn*(L+4)-nrm.y*10+12,
+        const bx=P.x-dir.x*(w/2+2), by=P.y-dir.y*(w/2+2);
+        Gfx.arrow(g,bx,by, bx-dir.x*sgn*L, by-dir.y*sgn*L, '#ea580c',3,10);
+        Gfx.text(g,'f='+fmt(ff,0)+'N', bx-dir.x*sgn*(L+4)-nrm.x*12, by-dir.y*sgn*(L+4)-nrm.y*12+10,
           {size:12,color:'#c2410c',bold:true,bg:'rgba(255,255,255,.9)',pad:3});
       }
       if(th>0.01){
         const Lg=Math.min(80,p.m*p.g*1.1+14);
-        Gfx.arrow(g,P.x,P.y, P.x, P.y+Lg, '#ef4444',2.8,10);
-        Gfx.text(g,'G='+fmt(p.m*p.g,0)+'N', P.x+dir.x*18+nrm.x*6, P.y+Lg+14,{size:11.5,color:'#b91c1c',bg:'rgba(255,255,255,.9)',pad:3});
+        const gy0=P.y+Math.sin(th)*w/2+Math.cos(th)*h/2;      /* 小车最低点：重力箭头从车身下缘往下画 */
+        Gfx.arrow(g, P.x, gy0, P.x, gy0+Lg, '#ef4444',2.8,10);
+        Gfx.text(g,'G='+fmt(p.m*p.g,0)+'N', P.x+18, gy0+Lg+14,{size:11.5,color:'#b91c1c',bg:'rgba(255,255,255,.9)',pad:3});
       }
     }
     /* 状态卡 */
